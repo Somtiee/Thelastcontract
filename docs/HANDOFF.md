@@ -133,3 +133,141 @@ Expected inputs:
 - `bindingList()` / `ACTION_LABELS` in `src/core/Input.ts` (includes `R` = Shockwave).
 - `SETTINGS_SCHEMA` fields `mouseSensitivity`, `invertY`, `cameraShake` are already persisted. Read them with `settings.get().mouseSensitivity` etc.
 - Add `three-mesh-bvh` back to `src/content/credits.json` once it ships.
+
+## Prompt 03 — The Veyra Archives: book reader, canon content, dossiers, biographies and spoiler protection — Thu 17 Dec 2026, 23:55 WAT
+
+### Status
+**DONE.** Every acceptance item passes in this container: `npm run verify` and `npm run smoke` (31/31).
+
+### Files changed
+- **Canon data:**
+  - `src/content/timeline.json`: every dated event in bible §2, with `canon` {livesLost 37, blackoutDays 3, keyActivation 03:12, unrestBegins 03:40, charterClause 14}.
+  - `src/content/factions.json`.
+  - `src/content/characters.json`: rewritten. It has all 9 characters with codename/contract number, age, role, look, voice signature, publicBio, sealedBio, `sealedLines`, dossier (subject, known associates, last seen, risk) and `portrait: null`.
+  - `src/content/types.ts`.
+- **The book:** `src/content/book/00-foreword.md` … `12-afterword.md`. That is 13 chapters, in bible §13 order.
+- **The reader:** `src/book/index.ts`, `Reader.ts`, `parse.ts`, `content.ts`, `unlocks.ts`, `storage.ts` and `reader.css`.
+- **Wiring:**
+  - `src/main.ts`: on the `archives` state it runs `import('./book')`; the old fallback notice is gone.
+  - `src/core/StateMachine.ts`: archives → game is now allowed.
+  - `src/core/Settings.ts`: new `bookTextSize` setting.
+  - `src/narrative/Store.ts`: new `contractComplete(id)`.
+- **Tools:**
+  - `tools/canon-check.mjs`
+  - `tools/book-words.mjs`
+  - `package.json`: added `canon-check` and `book:words`, both now part of `verify`.
+- **Tests:**
+  - `tests/unit/book.test.ts` (new)
+  - `tests/e2e/archives.spec.ts` (new)
+  - `tests/e2e/title.spec.ts`: the Archives item now opens the reader, and Esc leaves it.
+- **Screenshots:** `docs/screens/03/`.
+
+### Features implemented
+- **Lazy reader.** `src/book/` loads only through dynamic `import()` once the Archives open. The book text is bundled into that chunk by `import.meta.glob(..., '?raw')`.
+- **Contents page:**
+  - each chapter has its number, title, subtitle, reading time and a lock icon if any part is still sealed;
+  - "Continue reading";
+  - the bookmarks list.
+- **Layout:**
+  - a two-page spread at ≥1280 px, a single column below that;
+  - pages are paginated with CSS columns, and a page turn is just a `translate3d`;
+  - Cormorant at 19 px (medium; small/large are 17/22 px) with a measure of about 66 characters;
+  - drop caps, small-caps running heads and hairlines;
+  - marginalia in an italic ink hand, set in the margin on spreads and inline with a rule on narrow screens;
+  - a red progress ribbon;
+  - a folio line: chapter, pages, minutes left.
+- **Controls:**
+  - ←/→ (also A/D, PgUp/PgDn, Space) turn pages;
+  - Home opens the contents;
+  - Esc/Backspace goes back one step: page → contents → title;
+  - B toggles a bookmark;
+  - page edges and arrow buttons are clickable;
+  - A/A/A sets the text size;
+  - **Play** is on every page. It continues the save if one exists, otherwise it starts a new game.
+- **Storage:** `crownfall.book.v1` = `{v, last {chapter, frac}, bookmarks[], broken[]}`. A reload restores the chapter and page. A resize keeps your place.
+- **Seals:**
+  - A sealed part shows as a frosted cover: "SEALED — SPOILERS", the section label, a hint such as "Opens after Contract 005", and **Break the seal**, which asks for confirmation through the kit's `confirmModal`.
+  - Sealed text is never put in the DOM.
+  - Auto-unlocks read only the store's public API (`narrative.contractComplete`, `narrative.state().endingsSeen`):
+    - Contract 005 done opens Ch 8 and the sealed parts of Ch 6 and Ch 7;
+    - each ending opens its Three Futures essay;
+    - any ending opens the afterword and "Clear and Quiet".
+  - Contracts 001–004 open their character's sealed lines in Persons of Interest.
+  - **Re-seal all** clears only manual breaks. Seals opened by progress stay open.
+- **Persons of Interest** (Ch 9) is generated from `characters.json`, so the book and the game share one source.
+- **Reader and title:** the title's `hide()` stops the rain while the reader is open.
+- **Canon check** (`npm run canon-check`) scans the book and the content JSON for:
+  - years not in the timeline;
+  - clock times not in the timeline;
+  - casualty counts ≠ 37 ("N lives" always; "N people" only in sentences with a loss word);
+  - ages that don't match the year (only in sentences naming exactly one character; this book has 1 such sentence);
+  - misspelled canon names (edit distance ≤1, or ≤2 for names of 7+ letters, with an allow-list);
+  - mixed first and last names.
+
+### Tests run
+- `npm run verify`: typecheck, canon-check, book:words, vitest 51/51, build, budget, secrets, urls. **All pass.**
+- `npm run smoke`: **31/31 pass**, including 10 new Archives tests.
+- Canon-check mutation tests (unit, run on temp copies of the repo): 37→36, "Lucian", age 47, VC 184 and 03:45 each make it exit 1.
+
+### Test results
+- **Word count: 14,917** (≥12,000). Every chapter in the plan is present. Sealed words: ch06 461, ch07 680, ch08 1,019, ch09 415, ch10 1,050, ch11 411, afterword 215.
+- **Fresh storage, network blocked:** the Archives open from the title, and Playwright walks every page of all 13 chapters at 1920×1080 (102 pages). No page has vertical overflow.
+- **c005Complete:** Ch 8 is unsealed, and the Three Futures stay sealed (3 seals).
+- **`endingsSeen ['A']`:** only "The Guardian" unseals (2 seals remain), and Ch 8 stays sealed.
+- **Manual break:** cancelling the confirmation keeps the seal; a confirmed break persists through a reload; Re-seal all closes it again.
+- **Reload and bookmarks:** a reload restores the chapter and page; the bookmark persists and is listed on the contents page.
+- **Book chunk:** not requested before the Archives open, and requested once they do. No non-local requests.
+
+### Browser verification
+Chromium (Playwright) on the preview build. Screenshots are in `docs/screens/03/` at 1920×1080, 1366×768, 2560×1440, 3440×1440 and 1024×640: `contents-*`, `chapter-*` (Ch 2 with a margin note) and `seal-*` (Ch 6 appendix). The tests check:
+- the header and footer don't overflow;
+- margin notes stay inside the book;
+- the spread/single layout switches at 1280 px.
+
+I inspected them by eye. No clipped text was found. At 1024×640 the contents list scrolls under the footer, which is intended.
+
+### Performance
+- Book chunk: JS 110.8 KB (**39.9 KB gz**) + CSS 10.4 KB (3.0 KB gz). The cap is 400 KB gz.
+- Title budget unchanged: title-reachable 0.59 MiB (9 refs), entry 24 KB gz.
+- Page turn: worst scripted cost **0.30 ms** over 102 pages, a transform only with no layout (budget <16 ms).
+- The rain is paused while the reader is open.
+
+### Assets generated / credits spent
+- **None. 0 credits.** fal is not approved in `docs/SERVICES.md`, so there are no illustrations (an optional cut-line item).
+- The book text and canon data are own work, written from the bible. No ledger rows are needed.
+- Guidance source: the `@opengamehq/skills` 1.12.2 npm pack read in Prompt 02. The docs were not re-fetched for this prompt.
+
+### Excerpts
+**Ch 1, first two paragraphs:**
+> Before it was a city, Veyra was an argument about where the river ended. The Sel comes down out of the north brown and slow, and somewhere in its last forty miles it loses its nerve and becomes a delta: a hundred channels, none of them certain, braiding and unbraiding through reed-flats that are land in summer and sea in winter. The first charts of the coast do not mark a river mouth at all. They mark a smudge and a warning. Ships were advised to keep their distance and their soundings.
+>
+> People came anyway, because a river that cannot decide where to end is a river that cannot be owned, and in those years that was worth a great deal. The first settlers were traders who wanted a harbour no inland lord could tax. They built a quay of driven oak piles on the one stretch of firm silt they could find, and the quay became a market, and the market became a street. That street is still there. It runs crooked from the old fish steps to the tram depot, and if you walk it after rain you can feel, through your shoes, the places where the oak gave a little and the stone was laid again on top. Old Veyra has always been built on top of itself.
+
+**Ch 8, opening (sealed until Contract 005):**
+> This chapter was added after the type for the rest of the book was set. It is printed on a different paper, and if you run your thumb along the edge of the book you can feel where it begins. I wrote it in the week after the Hollow List was finished, from my own notes, from the five people on the list who agreed to speak to me, and from a sixth file that was given to me by the person who wrote it.
+
+**Stories from the Rain, "The Pump-Crew's Daughter":**
+> Odile was nine the first winter her father let her into the pump cathedral, and she spent most of it asleep.
+>
+> Not on purpose. It was the noise. The great engines of the lower galleries do not roar, as people on the hill imagine; they breathe. …
+
+### Known defects
+- The canon check's age rule only tests sentences that name exactly one character, so it covered 1 age in this book. It is a heuristic, not a parser.
+- The sealed parts of Ch 6 and Ch 7 are slightly under their targets (461/500 and 680/700 words).
+- 03:12 appears in an unsealed story, following bible §13's story plan.
+- Entering the game still shows Prompt 01's placeholder ("Prologue loads in Prompt 06").
+
+### Cut-line items dropped
+- Illustrations (fal not approved).
+- The optional fourth story, "Lamp-Lighting".
+
+### Remaining work
+- Prompt 06 (Hollow List UI) and Prompt 07 (dialogue, portraits) should read `characters.json` and `timeline.json` rather than copy them. When portraits are made, set `portrait` paths there.
+- Any new prose or JSON must pass `npm run canon-check`.
+- When contracts finish, set `c00NComplete` (or `resolveContract`) and `endingsSeen` through the store, and the book unlocks follow.
+
+### Next prompt: Prompt 04 (Wraith, controller, camera, interaction), or Prompt 05 if 04 is already running in session A
+Expected inputs from this prompt:
+- `characters.json` (rig names and looks for the NPC silhouettes).
+- `narrative.contractComplete(id)`.
+- The state machine now allows archives → game.
