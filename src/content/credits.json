@@ -11,7 +11,6 @@
       "heading": "Built with",
       "lines": [
         "Three.js — MIT licence",
-        "three-mesh-bvh — MIT licence",
         "Vite and TypeScript — MIT and Apache-2.0 licences",
         "OpenGame SDK — OpenGame"
       ]
