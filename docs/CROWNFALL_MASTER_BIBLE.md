@@ -1,8 +1,10 @@
-# THE LAST CONTRACT: CROWNFALL — GAME BIBLE
+# THE LAST CONTRACT: CROWNFALL — MASTER BIBLE
 
 **FIVE CONTRACTS. ONE CITY. NO INNOCENT DECISIONS.**
 
-Version 1.0 · Written 17 Dec 2026 · Status: **CANON**. This is the single source of truth. Every execution prompt, every line of dialogue, every lore page and every asset follows this document. If something here conflicts with a later idea, change this file first and then build the idea.
+Version 1.2 · Written 17 Dec 2026 · Revised 17 Dec 2026 (consistency pass; execution library added)
+
+Companion files: `docs/CROWNFALL_EXECUTION_PROMPTS.md` (the 12 build prompts), `docs/CROWNFALL_PROMPT_INDEX.md` (order and status), `docs/HANDOFF.md` (live build status, created by Prompt 01), `docs/ASSET_LEDGER.md` (asset provenance). · Status: **CANON**. This is the single source of truth. Every execution prompt, every line of dialogue, every lore page and every asset follows this document. If something here conflicts with a later idea, change this file first and then build the idea.
 
 Labels used in this document:
 - **[ASSUMPTION]**: something we assume but have not checked. Check it before relying on it.
@@ -232,9 +234,9 @@ Each contract ends in one of three **Resolutions**, chosen in the final conversa
 |---|---|---|
 | **DELIVER** | Hand the person and their evidence to the Directorate (Mara's network). | Directorate +2, Public −1, relationship with the person −1 to −2 |
 | **SURRENDER** | Give them and their evidence to the Dominion (Lucien's Stewards). | Dominion +2, Public −1, relationship −1 to −2 |
-| **SHELTER** | Hide them with Old Veyra's councils and keep their testimony for the public. | Public +2, both factions −1, relationship +2. **Grants Testimony.** |
+| **SHELTER** | Hide them with Old Veyra's councils and keep their testimony for the public. | Public +2, both factions −1, relationship +2, **rel.nera +1** (HOLLOW is watching). **Grants Testimony.** |
 
-Exceptions: in Contract 002 the person *is* the Dominion's leader, and in 004 the person is a Directorate minister, so those contracts have custom options (below). Each contract also has a **Mind check** dialogue option (needs MIND tier 1+, or a found clue) that unlocks extra information or a better outcome.
+Exceptions: in Contract 002 the person *is* the Dominion's leader, and in 004 the person is a Directorate minister, so those contracts have custom options (below). Each contract also has an **Insight** (✦) dialogue option that unlocks extra information or a better outcome. It appears if the player has **MIND II** *or* has found that option's linked clue (§5.10), so clue-hunters without MIND II are never locked out. Unless a contract says otherwise (C002 and C004 have custom effects), every SHELTER also gives rel.nera +1; DELIVER and SURRENDER leave rel.nera unchanged.
 
 ### 5.2 Hidden state (everything tracked)
 ```
@@ -260,13 +262,13 @@ shard_revealed    bool (set in C5)
 
 ### 5.4 CONTRACT 001 — THE ARCHITECT (Old Veyra, ≈3 min)
 - **Intro (HOLLOW):** *"Contract 001. Dr. Sera Venn. She built a crown with no head. Ask her who gave it one."*
-- **Objective:** reach the flooded Civic Records Hall; get past the tenants' watch (non-hostile; use **Echo Sense** to find the service route or talk your way in with a MIND option); restore the pump power (an environmental puzzle: three valves, timed with Phase Dash); find Sera.
+- **Objective:** reach the flooded Civic Records Hall; get past the tenants' watch (non-hostile; use **Echo Sense** to find the service route, or talk your way in: an ordinary dialogue option with no ability gate); restore the pump power (an environmental puzzle: three valves, timed with Phase Dash); find Sera.
 - **Encounter:** Warden drones arrive halfway, tracking Wraith's harness signature. A short fight in the flooded hall (shallow water, splashes, flickering lights).
 - **Conversation highlights:**
   - Sera recognises Wraith from his voice. *"The ghost. You were on the approvals. Don't look at me like that, I read everything."* (First hint of complicity; Wraith deflects: *"I read less."*)
   - Explains Crownfall's original purpose.
   - **Revelation:** the activation logs show the Key fired **before** the unrest (03:12 vs 03:40).
-  - MIND option: *"Who else knew the timing?"* → she names "a minister's continuity office", which leads to C004.
+  - ✦ Insight option (MIND II or clue 3, the tenant's diary): *"Who else knew the timing?"* → she names "a minister's continuity office", which leads to C004.
 - **Decision:** DELIVER (Directorate wants her back to "finish" Crownfall) / SURRENDER (Lucien wants her to rewire the Underline grid) / SHELTER (tenants hide her; Testimony: `sera_logs`).
 - **Consequence:** If SHELTER, Old Veyra's streetlights stay on in later visits (Sera repairs them). If DELIVER, Directorate checkpoints in Old Veyra double. If SURRENDER, red Dominion lanterns spread into Old Veyra.
 
@@ -277,7 +279,7 @@ shard_revealed    bool (set in C5)
   - Lucien's offer: become his Right Hand.
   - His parable of the pumps.
   - **Revelation:** he admits taking Directorate money for the VC 211 unrest. He has the **ledger**.
-  - MIND option (or clue: the Horizon serial): *"Your Hounds were hijacked tonight. Someone in the Directorate wants you to blame me."* → Lucien trusts Wraith more (+1 rel).
+  - ✦ Insight option (MIND II or clue 5, the Horizon serial): *"Your Hounds were hijacked tonight. Someone in the Directorate wants you to blame me."* → Lucien trusts Wraith more (+1 rel).
 - **Decision (custom):**
   - **ACCEPT HIS HAND** (Dominion +3, rel.lucien +2, Directorate −2; Lucien hands over a ledger *copy*, but it's edited to hide his own name. MIND reveals this.)
   - **DELIVER HIM** (bring him in to Mara: Directorate +3, Dominion −3, rel −3; a short combat escape with his bodyguard Hounds; the ledger goes to the Directorate.)
@@ -292,7 +294,7 @@ shard_revealed    bool (set in C5)
   - Ivo is terrified, then furious: *"You. You were there."*
   - **Revelation:** the photographs show Night Division uniforms directing crowds *toward* the barricade, and Wraith pulling people *away*. Ivo: *"You were the only uniform going the wrong way."*
   - He mentions his backer: "a woman with a lamp pendant". (Nera clue.)
-  - MIND option: notice the photo timestamp matches Sera's log (03:12), which binds the evidence together (+clue).
+  - ✦ Insight option (MIND II or clue 3, the tenant's diary): notice the photo timestamp matches Sera's log (03:12). This binds the evidence together and records clue 8 if it wasn't already found.
 - **Decision:** DELIVER / SURRENDER / SHELTER (Testimony `ivo_photos`).
 - **Consequence:** if sheltered, Ivo's broadsheet appears pasted on walls across all districts (public posters you can read). If delivered or surrendered, posters of "the rogue operative" (Wraith) appear instead.
 
@@ -303,16 +305,16 @@ shard_revealed    bool (set in C5)
   - Rusk is unafraid: *"The office expected you. The office expected you three years ago."*
   - **Revelation:** she puts the VC 209 framework on the desk, signed by Wraith. Then the Ratification Order: **his countersignature blank.**
   - Wraith's first unguarded line: *"I signed it because they told me it was a lock. I found out it was a key."*
-  - MIND option: get her to admit the payments channel went through "continuity liaison" = Mara.
+  - ✦ Insight option (MIND II or clue 9, the Ministry memo): get her to admit the payments channel went through "continuity liaison", meaning Mara.
 - **Decision (custom):**
   - **DELIVER (to her own inquiry, under guard)**: Directorate +2, rel.rusk +1, the inquiry will bury it. Effectively she walks.
   - **SURRENDER (to Lucien)**: Dominion +3, Directorate −3. Lucien will use her as leverage.
-  - **SHELTER (take her signed Order to the public)**: needs at least one prior Testimony, or the MIND option, to convince her she's finished. Public +2, Directorate −2, Testimony `rusk_order`. She resigns live on the broadcast screens (a visible city change).
+  - **SHELTER (take her signed Order to the public)**: needs at least one prior Testimony, or the ✦ Insight option above, to convince her she's finished. Public +2, Directorate −2, Testimony `rusk_order`. She resigns live on the broadcast screens (a visible city change).
 - **Consequence:** Glass District façades flicker between Directorate propaganda and Ivo's posters, depending on outcomes.
 
 ### 5.8 CONTRACT 005 — THE HANDLER (Night Division rooftop hangar, Glass District, ≈3 min)
 - **Intro (HOLLOW, voice glitching, more personal):** *"Contract 005. Mara Voss. She put you in the ground. Ask her why you're still breathing."*
-- **Objective:** climb the hangar tower (vertical traversal showcase). Mara waits on the landing deck in the rain. **A duel**: Mara also wears a Resonance harness. A stylised one-on-one with 2 phases. She parries and taunts. At 50% she stops: *"Enough. I didn't come here to win."*
+- **Objective:** climb the hangar tower (vertical traversal showcase). Mara waits on the landing deck in the rain. **A duel of harnesses**: Mara also wears a Resonance harness, and every strike lands on her **harness field**, a visible shell of light around her, never on her body. A stylised one-on-one with 2 phases. She parries and taunts. When the field is at 50% she lowers it herself: *"Enough. I didn't come here to win."*
 - **Conversation highlights:**
   - Mara: she declared him dead to keep him alive.
   - **Revelation 1:** she ran the payment channel on Rusk's orders.
@@ -334,7 +336,7 @@ shard_revealed    bool (set in C5)
 - **The final choice: what to do with the Crown Shard.** See §6.
 
 ### 5.10 Environmental clues (12)
-Clues are optional. Each one gives +1 Insight XP, and some unlock MIND options. Every clue is a readable object with a one- to three-sentence text.
+Clues are optional. Every 3 clues found give +1 Insight point (§8.5), and some clues unlock ✦ Insight dialogue options (§5.1). Every clue is a readable object with a one- to three-sentence text.
 1. The empty-circle glyph on the locker (Prologue). Nera.
 2. A Sel footbridge memorial plaque listing 37 names (Old Veyra).
 3. A tenant's diary: "the lights went before the shouting" (C001). Timing.
@@ -380,7 +382,7 @@ If C is not available, the third option shows as a locked, blurred line, *"[Ther
 Why the conditions reach C naturally: Shelter is the only way to get Testimony, and each Shelter also raises Public and Nera. Three Shelters and two other resolutions bring Public to exactly 4 (+6 −2); a fourth Shelter makes the path comfortable. The secret ending therefore depends on choices across the whole campaign, not on one final line.
 
 ### 6.2 Endings in brief
-- **A — Guardian.** The Spire lights in white. Wraith on the Ministry rooftop in his new uniform. The city is safer and quieter, and fewer people speak in the streets. Nera leaves: "*Look after it. I'll be watching you look after it.*" Tone: bittersweet order. Music: an orchestral version of the theme in a major key, slightly too clean.
+- **A — Guardian.** The Spire lights in white. Wraith on the Ministry rooftop in his new uniform as Director of the reformed Night Division (if Mara was DELIVERED in C005, she serves as his deputy; otherwise the post was empty). The city is safer and quieter, and fewer people speak in the streets. Nera leaves: "*Look after it. I'll be watching you look after it.*" Tone: bittersweet order. Music: an orchestral version of the theme in a major key, slightly too clean.
 - **B — Sovereign.** The Spire lights in crimson. The Velvet Lock is packed, Lucien raises a glass, and Wraith sits *behind* Lucien's chair in the shadow. The broadcast screens show Dominion pumps on in Old Veyra, and Dominion Stewards at every checkpoint. Nera publishes Subject 006's file; the city calls him "the Sovereign". Tone: seductive, ominous. Music: the theme as a slow, sultry jazz version.
 - **C — Free City.** The Spire's lamp splits into three lights: white, crimson, orange. Ivo's broadcast plays everywhere; Tamsin's councils take over district systems; Rusk and Mara testify; Lucien gets an amnesty and is furious and impressed. Wraith and Nera on the Sel footbridge at dawn, the first sunrise of the game. She says his name. Tone: earned hope. Music: the theme on a solo piano, swelling to the full ensemble.
 
@@ -394,7 +396,7 @@ After the ending, there are 5 short epilogue cards, one per contract person, cho
 ### 7.1 Dialogue system
 - Branching graph stored as JSON (`/src/content/dialogue/*.json`). Nodes have: speaker, line, VO file (optional), conditions, effects and choices.
 - **2–4 choices** at a time. Choices show their **tone** as a small icon: ◇ Measured, ◆ Pressing, ✦ Insight (MIND), ◯ Silent.
-- Insight options show the required ability or clue: *"✦ [Mind I] Who else knew the timing?"*
+- Insight options show what unlocked them: *"✦ [Mind II] Who else knew the timing?"* or *"✦ [Clue: Tenant's diary] Who else knew the timing?"*
 - Wraith's lines are spoken only after the player picks the option; the option text is a short paraphrase, not the exact line.
 - Conversations are cinematic: two-shot camera, a shallow depth-of-field effect (cheap: blur the background UI layer, or skip [CUT-LINE]), subtitles always on, letterbox bars, the speaker's portrait panel.
 - Each conversation lasts 60–120 seconds of reading.
@@ -445,8 +447,8 @@ After the ending, there are 5 short epilogue cards, one per contract person, cho
   - **Warden Frame**: humanoid automaton with a mirrored faceplate and a baton arm. Melee combo; its windup glows. 6 hits.
   - **Hound**: red-painted, rewired Frame. Faster and more erratic, with lunges. 5 hits.
   - **Warden Sentinel** (mini-boss, C004 and the finale): a big frame with shield phases; a shockwave break.
-  - **Mara Voss** (C005 duel): a human with a harness. Her defeat is "she yields", never harm.
-- **Player kit:** Pulse Strike (LMB, 3-hit combo), Aegis (RMB; a parry on a 0.2 s window reflects beams and staggers melee), Shockwave (R; area knockback, uses Resonance charge), Phase Dash (Q or Shift-tap).
+  - **Mara Voss** (C005 duel): the only human opponent. Hits strike her **harness field**, a shell of light that cracks and flickers as it weakens; her body is never hit. The duel ends when she lowers the field and yields.
+- **Player kit:** Pulse Strike (LMB, 3-hit combo), Aegis (RMB; a parry on a 0.2 s window reflects beams and staggers melee), Shockwave (R; area knockback, uses Resonance charge), Phase Dash (Q). Shift is sprint only.
 - **Resonance meter:** builds from hits and parries, spent on Shockwave and Overdrive (Resonance III).
 - **Health ("Integrity"):** 100. Regenerates after 4 s without damage. On defeat: restart at a checkpoint placed just before the encounter, with no penalty.
 - **Defeated machines** collapse into sparks and fade out over 1 s. No blood, no human casualties, no gore.
@@ -454,11 +456,11 @@ After the ending, there are 5 short epilogue cards, one per contract person, cho
 
 ### 8.4 Content & safety guardrails
 - No real-world weapons or tactics. No guns used by the player. Enemy "beams" are abstract energy.
-- Violence only against machines; human characters are never harmed on screen.
+- Violence only against machines; human characters are never harmed on screen. The one human duel (Mara, C005) is fought against her harness field, never her body (§8.3).
 - The 37 lost lives of the Night of Glass are referenced with dignity (the memorial plaque), never depicted.
 
 ### 8.5 RPG progression
-- **Insight points:** 1 per contract completed + 1 per 3 clues found → ~7–8 by the finale.
+- **Insight points:** 1 at the end of the Prologue, 1 for each of Contracts 001–005, and 1 per 3 clues found. A typical player has **7–8** by the finale; the most a player can have is 10 (all 12 clues).
 - **Tree (9 nodes, 3 tiers per spec; tier 1 of each is free at the start):**
 
 | Tier | GHOST (movement) | MIND (investigation & dialogue) | RESONANCE (action & defense) |
@@ -467,7 +469,7 @@ After the ending, there are 5 short epilogue cards, one per contract person, cho
 | II (1 pt) | Glide + double dash | **Insight dialogue options** (✦), clue highlights at 40 m | Shockwave |
 | III (2 pts) | Shadow Step: 4 s unseen by Wardens; unlocks the C004 stealth path | Recall: reconstructs a scene memory (an extra clue cutscene in C003/C005) and adds one more ✦ option per conversation | Overdrive: 6 s of doubled strike speed and auto-parry |
 
-Total cost of all II + III nodes: 9 points; the player earns ~7–8. **Players must specialise.** That makes builds meaningful and gives a reason to replay.
+Total cost of all II + III nodes: 9 points. A typical player earns 7–8, so **most players must specialise**; only a player who finds nearly every clue can finish the tree, and only right before the finale. That makes builds meaningful and gives a reason to replay.
 - Some contracts offer **build-specific routes** (C001 Echo route vs talk; C003 the glide shortcut; C004 Ghost vs Resonance path).
 
 ### 8.6 District state changes (visible consequences)
@@ -655,7 +657,9 @@ Produce them as fal images or HTML mockups, check them against this bible, and l
 /public
   assets/{models,textures,audio,fonts,images}
   favicon.svg
-docs/ (GAME_BIBLE.md, ASSET_LEDGER.md, visual-targets/)
+docs/ (CROWNFALL_MASTER_BIBLE.md, CROWNFALL_EXECUTION_PROMPTS.md, CROWNFALL_PROMPT_INDEX.md, HANDOFF.md, ASSET_LEDGER.md, visual-targets/)
+AGENTS.md (agent rules, created by Prompt 01)
+tools/ (offline asset-generation scripts; never imported by src)
 opengame.json
 ```
 
@@ -755,9 +759,14 @@ Only fixes for crashes/compliance after this. Last deploy no later than **07:00 
 1. Contract Select replay. 2. Ending-specific epilogue variants. 3. Tier-3 VO, then Tier-2 VO. 4. Short stories beyond 2. 5. Recall ability (merge its effect into Mind II). 6. The Sentinel (reuse a Frame with a shield). 7. Separate Underline lighting pass (keep the combined district). 8. Glide.
 **Never cut:** the five contracts + the sixth reveal, the three endings, the core movement and combat feel, the book's existence, compliance.
 
-### 14.5 Suggested hour plan (WAT)
-| Window | Work |
-|---|---|
+### 14.5 Hour plan (WAT)
+The schedule is now set by the execution library. See `docs/CROWNFALL_PROMPT_INDEX.md` for the run order, clock targets and parallel tracks. Fixed gates:
+- **Fri 18 Dec, 18:00 WAT:** first approved publish (Prompt 11, FIRST-PUBLISH mode). Hard latest: 20:00.
+- **Sat 19 Dec, 06:00 WAT:** feature freeze.
+- **Sat 19 Dec, 07:00 WAT:** last approved update deploy.
+- **Sat 19 Dec, 08:59 WAT:** entries close.
+
+---|---|
 | Thu 15:00–18:00 | Repo scaffold, Vite/Three/TS; boot/title; inline first frame; resize; input; the player controller & camera on a greybox; deploy pipeline dry-run (`opengame check`). |
 | Thu 18:00–24:00 | Old Veyra kit & lighting, rain, wet ground, post; combat core + 2 enemies; visual targets via fal (parallel, if available). |
 | Fri 00:00–06:00 | Narrative engine (dialogue JSON, flags, contracts, endings); write all dialogue; Hollow List UI. |
