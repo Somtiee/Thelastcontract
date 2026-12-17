@@ -2,7 +2,7 @@
 
 **FIVE CONTRACTS. ONE CITY. NO INNOCENT DECISIONS.**
 
-Version 1.2 · Written 17 Dec 2026 · Revised 17 Dec 2026 (consistency pass; execution library added)
+Version 1.3 · Written 17 Dec 2026 · Revised 17 Dec 2026 (consistency pass; execution library; audit fixes)
 
 Companion files: `docs/CROWNFALL_EXECUTION_PROMPTS.md` (the 12 build prompts), `docs/CROWNFALL_PROMPT_INDEX.md` (order and status), `docs/HANDOFF.md` (live build status, created by Prompt 01), `docs/ASSET_LEDGER.md` (asset provenance). · Status: **CANON**. This is the single source of truth. Every execution prompt, every line of dialogue, every lore page and every asset follows this document. If something here conflicts with a later idea, change this file first and then build the idea.
 
@@ -17,32 +17,29 @@ Labels used in this document:
 ## 0. Jam reality and compliance (read first)
 
 ### 0.1 Where the rules came from
-
-When this was written, this build environment's network policy blocked `opengame.io` and `docs.opengame.io`, so we could not load those pages directly. The rules below come from OpenGame's **official npm packages**: `@opengamehq/cli` and `@opengamehq/skills`, both published by the `opengamehq` organisation, which links to `docs.opengame.io` and `github.com/opengamehq/opengame`. They contain the files `opengame-jam/SKILL.md`, `opengame-deploy/SKILL.md` and `opengame-deploy/references/packaging.md`. Those skill files say the **server's copy of the rules is the authority**. So before entering, the creator must read https://opengame.io/rules in a normal browser and confirm the points marked ⚠ below.
-
-The X announcement post, the Framer pages and the sponsor websites were not reachable from this environment either. Nothing in this bible depends on them.
+On 17 Dec 2026 the official pages were read **live**: https://opengame.io/rules (last updated 15 Dec 2026, which governs if it and the jam page disagree), https://opengame.io/jam, https://docs.opengame.io/reference/limits (limits file version 2026-10), https://opengame.io/create?guide=advanced, https://opengame.io/for-agents.md, https://docs.opengame.io/llms.txt and the Three.js SDK and troubleshooting docs. Facts from OpenGame's npm skills package (`@opengamehq/skills` 1.12.2) are used only where the live pages are silent. Where the two disagreed (the age rule), the live rules page wins. The rules version on screen when you submit is recorded with your entry.
 
 ### 0.2 Deadline (hard constraint)
 
 | | |
 |---|---|
-| Jam kickoff | 18 Nov 2026 [VERIFIED] |
+| Jam kickoff | 17 Nov 2026, 9:00 PM PT (= 18 Nov, 06:00 WAT) [VERIFIED live] |
 | Entries close | **Fri 18 Dec 2026, 11:59 PM PT** [VERIFIED] |
 | PT offset in December | PST = UTC−8 (no daylight saving) |
 | In UTC | Sat 19 Dec 2026, 07:59 UTC |
 | **In Nigeria (WAT, UTC+1, no DST)** | **Sat 19 Dec 2026, 08:59 AM WAT** |
 | Time left when this was written | ~42 hours (written Thu 17 Dec, 15:00 WAT) |
 
-What happens at the close [VERIFIED]: the version that is live at the close is the one that is judged, and no later build can replace it. A private preview is not an entry. **Publish early, then update.** When a live entry is redeployed, the new build goes live by itself once it passes automatic review, and it keeps its jam entry. Review takes an unknown amount of time, so the internal deadline for the **first published build** is **Fri 18 Dec, 18:00 WAT** (~15 h before the close). Every build after that is an improvement on a game that is already safely entered.
+What happens at the close [VERIFIED, rules §02 and §09]: OpenGame's server clock is official. **An update counts if its deploy *started* before 11:59 PM PT.** It may then finish uploading, pass review and go live within the 24 hours after the close, and that version is the one judged. If no on-time deploy goes live within those 24 hours, the version live at the close is judged. An entry with no published version is not judged, and a private preview is not an entry. Entries can be replaced as often as you like before the close, and each replacement goes through review again. **Publish early, then update.** Review takes an unknown amount of time, so the **first approved deploy** is due **Fri 18 Dec, 19:00 WAT**, with publication as soon as review passes (target 21:00, **hard latest Sat 00:00 WAT**). Every later build improves a game that is already entered. The last update deploy should start by **Sat 07:00 WAT** (hard latest start **08:30 WAT**, leaving a margin before 08:59).
 
-Other limits [VERIFIED]: an account can start **5 deploys in a rolling 24 hours**. Always run `opengame check . --build --json` locally first. A deploy of a new game uses one of the account's **2 jam entries**.
+Other limits [VERIFIED, limits page]: **5 deploys** per account in any rolling 24 hours; **5 submissions per UTC day** (counting reviews that deploys start); **10 bot playtest runs per 24 hours**; 30 deploys an hour; 3 upload attempts per deploy; a private preview link lasts 1 day. Always run `opengame check . --build --json` locally first. Each person has **2 jam entries**, and a deploy of a new game uses one.
 
 ### 0.3 Compliance checklist
 
 | # | Rule | Source | How we comply |
 |---|---|---|---|
 | C1 | Individual creators only, no teams | VERIFIED | Sole entrant. AI tools are allowed and are disclosed in "Models used". |
-| C2 | Age. ⚠ **Conflict**: the brief says 13+ with guardian consent for under-18s, but the official jam skill says "Individual creators, **18 or over**". | ⚠ confirm on /rules | The creator confirms their own eligibility on the rules page. We do not assume it either way. |
+| C2 | Age: **13 or older; under-18 entrants need a parent or guardian to read and agree to the rules and terms first.** One OpenGame account of your own. Not open in sanctioned regions (rules §04). | VERIFIED live | The creator confirms their own eligibility. The agent never asks for their age. (An older skill file said 18+; the live rules page governs.) |
 | C3 | The game must be made during the jam (after 18 Nov). Earlier libraries and boilerplate are fine; an earlier prototype of this game is not. | VERIFIED | The repo starts empty on 17 Dec 2026, so git history proves it. |
 | C4 | Any engine with a static web export | VERIFIED | Three.js + Vite static build. |
 | C5 | Runs in a desktop browser with nothing to install, and **responds to resize** | VERIFIED | Resize handler on renderer, camera and UI. Tested at 1920×1080, 1366×768, 2560×1440, 3440×1440 and 1024×640 (the sizes the checker uses). |
@@ -53,15 +50,18 @@ Other limits [VERIFIED]: an account can start **5 deploys in a rolling 24 hours*
 | C10 | No iframing other sites, posting forms or opening popups. External links go through `og.openLink`. | VERIFIED | Credits are plain text with no outbound links (or `og.openLink` if we add any). |
 | C11 | We own or licence every asset (art, audio, models, fonts, code) | VERIFIED | Asset ledger `docs/ASSET_LEDGER.md`: every file gets source, licence and tool. Only OFL fonts, CC0 assets or assets we generated. |
 | C12 | Complete, playable game; not a mod or decomp | VERIFIED | `opengame.json` has `kind: game`. Full campaign with endings. |
-| C13 | Size limits: 4096 MiB zipped, 5120 MiB unzipped, 25,000 files | VERIFIED | Target is under 120 MiB total (§12). |
-| C14 | Warning thresholds: >50 MiB downloaded before the first playable frame, >10 s to playable, median FPS <45 on the test machine, peak memory. A first frame after **30 s fails the boot check.** | VERIFIED | Our targets are stricter (§12). |
+| C13 | Hard limits: 4 GiB zipped, 5 GiB unpacked, 1 GiB per file, 25,000 files, compression ratio ≤ 200:1; no native programs or installers; `.heic`, `.heif`, `.jxl`, `.psd` and KTX1 ETC/PVRTC textures fail packaging. | VERIFIED live | Target: under 120 MiB and 400 files; KTX2 only. |
+| C14 | Warnings, not refusals: more than 50 MiB downloaded before the first playable frame; time to playable over 10 s (measured from page load to `og.ready()`, menu time included); peak memory over 1.2 GiB in a three-minute run; median FPS under 45 at 1080p on a known GPU; not filling all five window sizes. Hard: **a first frame within 30 s.** | VERIFIED live | Our targets are stricter (§12). |
 | C15 | `index.html` at the root of the build output | VERIFIED | Vite `dist/index.html`. |
-| C16 | No API keys in the bundle | VERIFIED | Generation happens offline. Keys live only in an untracked local `.env`, which is git-ignored. **The source repository is public by the creator's choice**, so nothing secret may ever be committed: no keys, no private emails, no unreleased third-party assets. The secret scan in `npm run verify` covers the git diff as well as `dist/`. |
+| C16 | No API keys in the bundle | VERIFIED | Generation happens offline. Keys live only in an untracked local `.env.local` (the advanced guide's convention; `.env*` is git-ignored). **The source repository is public by the creator's choice**, so nothing secret may ever be committed: no keys, no private emails, no unreleased third-party assets. The secret scan in `npm run verify` covers the git diff as well as `dist/`. |
 | C17 | Saves in localStorage/IndexedDB under a fixed key with no build ID in it | VERIFIED | `crownfall.save.v1`. |
 | C18 | Sponsor tracks are *earned*: you list a sponsor's model under "Models used" and give the email of the sponsor account you used. **Meshy's track also requires an X post** (a video of the game and the Meshy workflow, tagging @MeshyAI). | VERIFIED | We only claim a sponsor if we actually used it (§9.6). The creator posts and gives the details; the agent never does. |
 | C19 | Judging criteria: **creativity & originality, depth, fun, performance, visual fidelity**, equally weighted | VERIFIED | §1.3 maps each one to features. |
 | C20 | Genre track: one per entry | VERIFIED | Choose the RPG track (the creator confirms the exact track name from `opengame jams --json`). |
 | C21 | Wording: no realistic weapon instructions, no graphic violence | brief | All enemies are machines. The action is "resonance" energy. Nothing graphic (§8.4). |
+| C22 | Automated review plays the game: a **bot playtest (20 s)** "gets past your menu and plays with the controls", then an **AI agent playtest (1 min)** "judges its depth and effort". Content, declared engine, originality and IP must pass at review. "A complete game … cohesive, polished … not one-shot generations." | VERIFIED live | Title: Enter or a click on New Game starts play immediately (no difficulty screen; difficulty lives in Settings). **Wraith is under player control within 5 s of New Game.** The first minute shows traversal, an ability, a short fight and a story hook (§5.3). |
+| C23 | Page metadata: title 3–40 characters; tagline ≤ 140; description 40–1,000. Media: banner 16:9 (1920×1080 to 3840×2160, ≤ 12 MB, 3.4% top/bottom safe area); share image 1200×630; up to 10 gallery images; up to 4 gallery videos of **5–60 s**, 16:9, ≥ 1080p, ≥ 24 fps, ≤ 100 MB, title cards ≤ 25% of the running time. | VERIFIED live | "The Last Contract: Crownfall" is 28 characters. Media made in Prompts 11 and 12. |
+| C24 | The OpenGame SDK: call `og.ready()` after the first frame the player can control; follow `og.onPause` and `og.audio.onHostMute`; `og.init()` handshake is 4 s. | VERIFIED live (Three.js SDK doc) | `@opengamehq/sdk` added in Prompt 01, never blocking the first frame. `og.ready()` is sent when the title menu first accepts input. Host pause stops the simulation; host mute silences the master bus. |
 
 ---
 
@@ -236,7 +236,9 @@ Each contract ends in one of three **Resolutions**, chosen in the final conversa
 | **SURRENDER** | Give them and their evidence to the Dominion (Lucien's Stewards). | Dominion +2, Public −1, relationship −1 to −2 |
 | **SHELTER** | Hide them with Old Veyra's councils and keep their testimony for the public. | Public +2, both factions −1, relationship +2, **rel.nera +1** (HOLLOW is watching). **Grants Testimony.** |
 
-Exceptions: in Contract 002 the person *is* the Dominion's leader, and in 004 the person is a Directorate minister, so those contracts have custom options (below). Each contract also has an **Insight** (✦) dialogue option that unlocks extra information or a better outcome. It appears if the player has **MIND II** *or* has found that option's linked clue (§5.10), so clue-hunters without MIND II are never locked out. Unless a contract says otherwise (C002 and C004 have custom effects), every SHELTER also gives rel.nera +1; DELIVER and SURRENDER leave rel.nera unchanged.
+Exceptions: in Contract 002 the person *is* the Dominion's leader, and in 004 the person is a Directorate minister, so those contracts have custom options (below). **Every custom option is a variant of DELIVER, SURRENDER or SHELTER and is stored as that resolution:** Accept His Hand = SURRENDER; Deliver Him = DELIVER; Shelter the Ledger = SHELTER. In C004: Deliver to inquiry = DELIVER; Surrender = SURRENDER; Shelter the Order = SHELTER. Unless an option lists its own Public effect, it uses the table's: SHELTER Public +2, DELIVER or SURRENDER Public −1. **Every SHELTER, custom ones included, gives rel.nera +1.**
+
+**Who receives:** DELIVER always means Mara Voss's Night Division network. SURRENDER always means the Dominion: Lucien in person if he is free, or his accountant **Ledger** if Lucien was delivered in C002. Each contract also has an **Insight** (✦) dialogue option that unlocks extra information or a better outcome. It appears if the player has **MIND II** *or* has found that option's linked clue (§5.10), so clue-hunters without MIND II are never locked out. Unless a contract says otherwise (C002 and C004 have custom effects), every SHELTER also gives rel.nera +1; DELIVER and SURRENDER leave rel.nera unchanged.
 
 ### 5.2 Hidden state (everything tracked)
 ```
@@ -253,9 +255,9 @@ shard_revealed    bool (set in C5)
 ### 5.3 PROLOGUE — "Dead Men Don't Get Mail" (≈2 min)
 - **Location:** Old Veyra rooftops in rain; Wraith's hideout, a disused tram signal box.
 - **Beats:**
-  1. Cold open: a black screen, rain, and the HOLLOW voice: *"Six names. Five you'll recognise. Finish what you signed."* Title card.
+  1. Cold open (≤ 4 s, skippable): rain and the HOLLOW voice: *"Six names. Five you'll recognise. Finish what you signed."* The line plays over the first gameplay frame, and **the player has control within 5 s of New Game** (rule C22).
   2. Wraith in the signal box. On the wall, an old locker door with an **empty-circle glyph** carved into it (foreshadowing Nera). The player is taught: look, move, interact (read the dossier).
-  3. Movement tutorial across 3 rooftops: sprint, jump, **Phase Dash**, a ledge vault.
+  3. Movement tutorial across 3 rooftops: sprint, jump, **Phase Dash**, a ledge vault. (Order for the automated one-minute playtest: control at once, rooftops by 30 s, the first drone fight by about 60 s, the signal-box story beats after that. Tutorial hints are on-screen key prompts, never modal text boxes.)
   4. Two offers arrive on a rooftop broadcast screen: **Mara** (Directorate, a clean voice transmission) and **Lucien** (Dominion, a handwritten card delivered by a Steward with an umbrella). The player isn't asked to choose yet.
   5. First combat: two Warden drones on a patrol. Teaches **Pulse Strike** and **Aegis** parry.
   6. The Hollow List UI opens. Contract 001 is marked.
@@ -281,9 +283,9 @@ shard_revealed    bool (set in C5)
   - **Revelation:** he admits taking Directorate money for the VC 211 unrest. He has the **ledger**.
   - ✦ Insight option (MIND II or clue 5, the Horizon serial): *"Your Hounds were hijacked tonight. Someone in the Directorate wants you to blame me."* → Lucien trusts Wraith more (+1 rel).
 - **Decision (custom):**
-  - **ACCEPT HIS HAND** (Dominion +3, rel.lucien +2, Directorate −2; Lucien hands over a ledger *copy*, but it's edited to hide his own name. MIND reveals this.)
-  - **DELIVER HIM** (bring him in to Mara: Directorate +3, Dominion −3, rel −3; a short combat escape with his bodyguard Hounds; the ledger goes to the Directorate.)
-  - **SHELTER (THE LEDGER, NOT THE MAN)** (persuade him to give the full original ledger to the public in exchange for amnesty for his crews; needs rel.lucien ≥ 1 **or** the Horizon-serial clue. Public +2, Dominion −1, Testimony `lucien_ledger`.)
+  - **ACCEPT HIS HAND** [= SURRENDER] (Dominion +3, rel.lucien +2, Directorate −2, Public −1; Lucien hands over a ledger *copy*, but it's edited to hide his own name. MIND reveals this.)
+  - **DELIVER HIM** [= DELIVER] (bring him in to Mara: Directorate +3, Dominion −3, rel −3, Public −1; a short combat escape with his bodyguard Hounds; the ledger goes to the Directorate.)
+  - **SHELTER (THE LEDGER, NOT THE MAN)** [= SHELTER] (persuade him to give the full original ledger to the public in exchange for amnesty for his crews; needs rel.lucien ≥ 1 **or** the Horizon-serial clue. Public +2, Dominion −1, rel.lucien +1, rel.nera +1, Testimony `lucien_ledger`.) If neither condition is met, this option shows locked with its requirement.
 - **Consequence:** the Underline's crowds cheer, ignore or flee Wraith according to Dominion rep; Velvet Lock is open or closed in the finale route.
 
 ### 5.6 CONTRACT 003 — THE WITNESS (Old Veyra → Underline edge, ≈3 min)
@@ -307,9 +309,9 @@ shard_revealed    bool (set in C5)
   - Wraith's first unguarded line: *"I signed it because they told me it was a lock. I found out it was a key."*
   - ✦ Insight option (MIND II or clue 9, the Ministry memo): get her to admit the payments channel went through "continuity liaison", meaning Mara.
 - **Decision (custom):**
-  - **DELIVER (to her own inquiry, under guard)**: Directorate +2, rel.rusk +1, the inquiry will bury it. Effectively she walks.
-  - **SURRENDER (to Lucien)**: Dominion +3, Directorate −3. Lucien will use her as leverage.
-  - **SHELTER (take her signed Order to the public)**: needs at least one prior Testimony, or the ✦ Insight option above, to convince her she's finished. Public +2, Directorate −2, Testimony `rusk_order`. She resigns live on the broadcast screens (a visible city change).
+  - **DELIVER (to her own inquiry, under guard)** [= DELIVER]: Directorate +2, rel.rusk +1, Public −1, the inquiry will bury it. Effectively she walks.
+  - **SURRENDER (to the Dominion)** [= SURRENDER]: Dominion +3, Directorate −3, Public −1. The Dominion will use her as leverage.
+  - **SHELTER (take her signed Order to the public)** [= SHELTER]: needs at least one prior Testimony, or the ✦ Insight option above, to convince her she's finished. Public +2, Directorate −2, rel.nera +1, Testimony `rusk_order`. She resigns live on the broadcast screens (a visible city change).
 - **Consequence:** Glass District façades flicker between Directorate propaganda and Ivo's posters, depending on outcomes.
 
 ### 5.8 CONTRACT 005 — THE HANDLER (Night Division rooftop hangar, Glass District, ≈3 min)
@@ -321,7 +323,7 @@ shard_revealed    bool (set in C5)
   - **Revelation 2:** *"You still have it, don't you? The Shard."* The player learns Wraith has carried the Crown Shard all along (`shard_revealed = true`). Wraith: *"I didn't steal it to use it. I stole it so nobody could."*
   - **Revelation 3:** *"Quill never accepted your death. She's been building something. A list."*
   - Offer: return, lead a "reformed" Night Division, finish Crownfall under good hands.
-- **Decision:** DELIVER (Mara goes back to command and you agree to report: Directorate +2, rel.mara +2) / SURRENDER (give Mara to Lucien: Dominion +2, rel.mara −3) / SHELTER (Mara gives a recorded confession for the public: Public +2, Directorate −2, Testimony `mara_confession`; needs rel.mara ≥ 0 **or** 2+ Testimonies).
+- **Decision:** DELIVER (Mara goes back to command and you agree to report: Directorate +2, rel.mara +2) / SURRENDER (give Mara to the Dominion: Dominion +2, rel.mara −3) / SHELTER (Mara gives a recorded confession for the public: Public +2, Directorate −2, Testimony `mara_confession`; needs rel.mara ≥ 0 **or** 2+ Testimonies).
 - **Transition:** the sixth dossier arrives on Wraith's display as the rain stops.
 
 ### 5.9 CONTRACT 006 — SUBJECT 006: WRAITH (Crownfall Spire, ≈3 min)
@@ -383,11 +385,18 @@ Why the conditions reach C naturally: Shelter is the only way to get Testimony, 
 
 ### 6.2 Endings in brief
 - **A — Guardian.** The Spire lights in white. Wraith on the Ministry rooftop in his new uniform as Director of the reformed Night Division (if Mara was DELIVERED in C005, she serves as his deputy; otherwise the post was empty). The city is safer and quieter, and fewer people speak in the streets. Nera leaves: "*Look after it. I'll be watching you look after it.*" Tone: bittersweet order. Music: an orchestral version of the theme in a major key, slightly too clean.
-- **B — Sovereign.** The Spire lights in crimson. The Velvet Lock is packed, Lucien raises a glass, and Wraith sits *behind* Lucien's chair in the shadow. The broadcast screens show Dominion pumps on in Old Veyra, and Dominion Stewards at every checkpoint. Nera publishes Subject 006's file; the city calls him "the Sovereign". Tone: seductive, ominous. Music: the theme as a slow, sultry jazz version.
-- **C — Free City.** The Spire's lamp splits into three lights: white, crimson, orange. Ivo's broadcast plays everywhere; Tamsin's councils take over district systems; Rusk and Mara testify; Lucien gets an amnesty and is furious and impressed. Wraith and Nera on the Sel footbridge at dawn, the first sunrise of the game. She says his name. Tone: earned hope. Music: the theme on a solo piano, swelling to the full ensemble.
+- **B — Sovereign.** The Spire lights in crimson. The Velvet Lock is packed, Lucien raises a glass, and Wraith sits *behind* Lucien's chair in the shadow. (If Lucien was DELIVERED in C002, his chair is empty, Ledger pours one glass, and Wraith takes the chair himself.) The broadcast screens show Dominion pumps on in Old Veyra, and Dominion Stewards at every checkpoint. Nera publishes Subject 006's file; the city calls him "the Sovereign". Tone: seductive, ominous. Music: the theme as a slow, sultry jazz version.
+- **C — Free City.** The Spire's lamp splits into three lights: white, crimson, orange. Ivo's broadcast plays everywhere; Tamsin's councils take over district systems; the people Wraith sheltered testify on the broadcast, and those he delivered or surrendered are named in it; Lucien (if free) gets an amnesty for his crews and is furious and impressed. Wraith and Nera on the Sel footbridge at dawn, the first sunrise of the game. She says his name. Tone: earned hope. Music: the theme on a solo piano, swelling to the full ensemble.
 
 ### 6.3 Epilogue slides (variation)
 After the ending, there are 5 short epilogue cards, one per contract person, chosen from their resolution × ending (3 × 3 = up to 45 one-line variants; write the 15 resolution-only variants first and add ending-specific ones if time allows [CUT-LINE]). Then a "City Ledger" summary: reputations, testimonies, clues found, abilities, time, and "Endings discovered: X/3".
+
+### 6.4 Cast-state rule and build tiers
+**Cast-state rule:** every ending and epilogue line must agree with where each contract person ended up: sheltered, in Directorate custody or with the Dominion. A person in custody never appears free in an ending. Epilogue cards carry the specifics, and ending sequences show only people whose state allows it.
+
+**Build tiers:**
+- **Tier 1 (must ship in the first publish):** a distinct, in-engine final frame for each ending (A: the Ministry rooftop in white light; B: the Velvet Lock in crimson; C: dawn on the Sel footbridge), plus ending text, music cue, epilogue cards, City Ledger and credits.
+- **Tier 2 (update):** authored camera paths and character staging for each sequence.
 
 ---
 
@@ -501,10 +510,10 @@ Neo-noir: rain, sub-bass, detuned analog pads, a lonely trumpet or clarinet moti
 ### 9.2 Asset list
 | Category | Items | Format |
 |---|---|---|
-| Music | Title theme (2:00 loop), 3 district ambient beds (1:30 loops), combat layer (1:00 loop, stem-synced), conversation underscore (1:00), reveal sting, 3 ending themes (1:30), credits | MP3 128–160 kbps (Opus/WebM as primary if all target browsers allow; MP3 fallback) |
+| Music | Title theme (2:00 loop), 3 district ambient beds (1:30 loops), combat layer (1:00 loop, stem-synced), conversation underscore (1:00), reveal sting, 3 ending themes (1:30), credits | MP3 128 kbps stereo (decided: universal browser support, one format) |
 | Ambience | Rain (3 intensities), city hum, canal water, crowd market, wind on rooftops, indoor hall | loops |
 | SFX | Footsteps (wet concrete, metal, water), dash, jump/land, vault, glide, strike ×3, parry, shockwave, enemy beam, enemy hits, sparks/collapse, UI (hover, select, open/close dossier, contract stamp, typewriter), radio static | short one-shots |
-| VO | §7.3 | MP3/Opus mono |
+| VO | §7.3 | MP3 96 kbps mono |
 
 ### 9.3 Mix rules
 - Music −18 LUFS, dialogue −16 LUFS, with music ducking 6 dB under VO.
@@ -516,7 +525,7 @@ Neo-noir: rain, sub-bass, detuned analog pads, a lonely trumpet or clarinet moti
 WebAudio synthesis: procedural rain (filtered noise with random droplet clicks), synth pads, and a melodic sequencer playing the contract theme. This ensures the game ships with sound even if no tool access works out.
 
 ### 9.5 Sponsor tools: investigation status
-Pricing, licences, credits and account access for these tools were **not verified** from this environment (the sites were unreachable). Before generating, the creator must check: an active account, the plan's commercial-use licence, available credits, and the output licence terms.
+Participant offers listed on the live rules and jam pages (17 Dec 2026; first come, first served, and some may be gone): **ElevenLabs**, a free month of the Creator plan with 131,000 credits; **Meshy**, a month of Pro for $1 with 1,000 credits and API keys; **fal**, $50 in credits (the jam page lists it as ended or claimed). Sponsor track judging: ElevenLabs "voice, sound design or a soundtrack that changes how the game feels to play"; Meshy "3D models generated for the game that hold up under a camera you do not control"; fal "images, video, audio or 3D made with fal that shape how the game looks and plays". Account access, plans and the output licences still need checking by the creator. Before generating, the creator must check: an active account, the plan's commercial-use licence, available credits, and the output licence terms.
 
 | Tool | Intended use | Status |
 |---|---|---|
@@ -536,7 +545,7 @@ A sponsor is listed under "Models used" only if its model actually produced a sh
 Boot (inline loader; logo + progress, < 1 s)
 └─ Title  ("Press any key")
    ├─ Continue        (if a save exists)
-   ├─ New Game  → Difficulty → Prologue
+   ├─ New Game  → Prologue (control within 5 s; difficulty is in Settings, default Standard)
    ├─ The Veyra Archives  (book reader)
    │    ├─ Contents  ├─ Chapter view  ├─ Spoiler gate  └─ Bookmarks
    ├─ Settings (Graphics · Audio · Controls · Accessibility)
@@ -591,7 +600,7 @@ Subtitles always on (with a size option); remappable keys [CUT-LINE: fixed layou
 | Esc | Pause (releases pointer lock) |
 | 1–4 / mouse | Dialogue choices |
 
-Pointer lock is requested only after a click. If pointer lock is lost (Esc), the game pauses.
+Pointer lock is requested only after a click. If pointer lock is lost (Esc), the game pauses. **If pointer lock is refused** (for example inside an embedding frame that doesn't allow it), the game falls back to free-cursor camera control: it uses mouse movement deltas while the cursor is over the canvas, and shows a one-line notice. While the game has focus, it calls `preventDefault` on Tab, Space and the arrow keys so the browser doesn't move focus or scroll.
 
 ---
 
@@ -625,7 +634,7 @@ Pointer lock is requested only after a click. If pointer lock is lost (Esc), the
 fal-generated portraits (or illustrated by hand) in a consistent **ink-wash noir style**: a dark ground, a strong rim light in the district colour, a slight halftone. Each character gets: a dossier portrait (3:4), a dialogue bust (square) and an expression variant (if possible). Contract dossiers use a "surveillance still" treatment (a grain frame, timestamp overlay).
 
 ### 11.6 Visual references to produce before implementation (next step)
-1. Title screen key art. 2. Book reader spread. 3. HUD in gameplay. 4. Dialogue screen. 5. Hollow List dossier. 6. Ability tree. 7. Each district establishing shot (×3) + Spire. 8. Resolution stamp. 9. Each ending's final frame (×3). 10. Logo & favicon.
+1. Title screen key art. 2. Book reader spread. 3. HUD in gameplay. 4. Dialogue screen. 5. Hollow List dossier. 6. Ability tree. 6a. Pause menu. 6b. Defeat screen ("Signal lost — Re-sync"). 7. Each district establishing shot (×3) + Spire. 8. Resolution stamp. 9. Each ending's final frame (×3). 10. Logo & favicon.
 Produce them as fal images or HTML mockups, check them against this bible, and lock them into `/docs/visual-targets/`. The OpenGame concept-art library could not be reached from this environment [UNRESOLVED: the creator can browse it and drop references into that folder].
 
 ---
@@ -686,6 +695,8 @@ opengame.json
 | Total build | 4096 MiB zipped max | **≤ 120 MiB** |
 | Files | 25,000 max | ≤ 400 |
 
+**How FPS is measured:** numbers from headless or software-rendered browsers (SwiftShader) are not real frame rates; record them as relative only. Real FPS comes from the creator's own machine, using the in-game performance overlay (F9) in Prompt 11.
+
 **Quality tiers:** Low / Medium / High (shadow size, rain density, bloom, pixel ratio, draw distance). Auto-pick from a 2 s benchmark on first launch; the player can override.
 
 ### 12.5 Build & deploy commands (from the official skill)
@@ -733,13 +744,13 @@ Every deploy and publish needs an explicit yes from the creator (official proced
 
 ## 14. Feasible release scope (≈42 hours)
 
-### 14.1 The "ships no matter what" core (Milestone M1, first publish by Fri 18 Dec 18:00 WAT)
+### 14.1 The "ships no matter what" core (Milestone M1, first deploy by Fri 18 Dec 19:00 WAT, published by 21:00)
 - Boot → Title → New Game/Continue/Archives/Settings/Credits.
 - **2 district spaces, built with care:** *Old Veyra* (Prologue, C001, C003) and *Glass/Underline combined* by re-lighting one modular block set (Underline = the lower canal level beneath the Glass District's sky-bridges; C002 below, C004/C005 above). The **Spire** is a single vertical room.
 - The player controller, camera, dash, jump/vault, strike, parry, shockwave and Echo Sense.
 - 2 enemy types (Warden Drone, Warden Frame; Hounds = a recolour + faster tuning).
 - All 6 contracts playable start to finish, with conversations and all 3 resolutions.
-- The reputation system, the endings resolver, all 3 endings (text + key art + music), epilogue cards.
+- The reputation system, the endings resolver, all 3 endings (at minimum the Tier 1 version from §6.4: a distinct in-engine final frame for each ending, plus text and music), epilogue cards.
 - The book with at least the foreword + chapters 1–7 + bios, with spoiler sealing.
 - Save/continue.
 - Audio: procedural fallback at minimum + any generated music & SFX available.
@@ -760,32 +771,23 @@ Only fixes for crashes/compliance after this. Last deploy no later than **07:00 
 **Never cut:** the five contracts + the sixth reveal, the three endings, the core movement and combat feel, the book's existence, compliance.
 
 ### 14.5 Hour plan (WAT)
-The schedule is now set by the execution library. See `docs/CROWNFALL_PROMPT_INDEX.md` for the run order, clock targets and parallel tracks. Fixed gates:
-- **Fri 18 Dec, 18:00 WAT:** first approved publish (Prompt 11, FIRST-PUBLISH mode). Hard latest: 20:00.
+The schedule is set by the execution library. See `docs/CROWNFALL_PROMPT_INDEX.md` for the run order, clock targets and parallel sessions. Fixed gates:
+- **Fri 18 Dec, 19:00 WAT:** first approved deploy (Prompt 11, FIRST-PUBLISH mode).
+- **Fri 18 Dec, 21:00 WAT:** first publish target, as soon as review passes. **Hard latest: Sat 19 Dec, 00:00 WAT.**
 - **Sat 19 Dec, 06:00 WAT:** feature freeze.
-- **Sat 19 Dec, 07:00 WAT:** last approved update deploy.
+- **Sat 19 Dec, 07:00 WAT:** last approved update deploy, target start (hard latest start 08:30; a deploy that starts before the close may finish review within 24 h).
 - **Sat 19 Dec, 08:59 WAT:** entries close.
-
----|---|
-| Thu 15:00–18:00 | Repo scaffold, Vite/Three/TS; boot/title; inline first frame; resize; input; the player controller & camera on a greybox; deploy pipeline dry-run (`opengame check`). |
-| Thu 18:00–24:00 | Old Veyra kit & lighting, rain, wet ground, post; combat core + 2 enemies; visual targets via fal (parallel, if available). |
-| Fri 00:00–06:00 | Narrative engine (dialogue JSON, flags, contracts, endings); write all dialogue; Hollow List UI. |
-| Fri 06:00–12:00 | Glass/Underline block; C001–C005 content assembly; character models (Meshy or fallback). |
-| Fri 12:00–16:00 | Finale, endings, the book reader + chapters; audio integration. |
-| Fri 16:00–18:00 | **Playtest the full run; `opengame check`; creator approval; DEPLOY & PUBLISH M1.** |
-| Fri 18:00–Sat 04:00 | M2 polish; VO; abilities; state changes; book chapters; performance tuning; redeploys (≤ 5 per 24 h). |
-| Sat 04:00–07:00 | Final pass, freeze, last deploy. |
-| Before 08:59 | Trailer/screenshots, the X post (if entering Meshy's track), the entry details. |
 
 ---
 
 ## 15. Open questions for the creator (must answer early)
-1. **Eligibility:** confirm the age rule on https://opengame.io/rules (the official skill says 18+).
-2. **Sponsor accounts:** do you have active ElevenLabs, Meshy and fal accounts with credits and commercial-use licences? Their API keys go **only** into a local, untracked `.env` file on whatever machine runs generation, never into chat or the repo.
+1. **Eligibility:** read https://opengame.io/rules: 13 or older, with a parent or guardian's agreement if under 18; one account; not in a sanctioned region.
+2. **Sponsor accounts:** do you have active ElevenLabs, Meshy and fal accounts with credits and commercial-use licences? Their API keys go **only** into a local, untracked `.env.local` file on whatever machine runs generation, never into chat or the repo.
 3. **Network:** this cloud session cannot reach opengame.io, elevenlabs.io, meshy.ai or fal.ai. Generation either runs on your computer or needs those API hosts allowed in this environment.
 4. **Rigging/animation source:** Meshy auto-rig, Mixamo (Adobe account) or CC0 animated characters (Quaternius)?
 5. **Track:** the exact RPG track slug from `opengame jams --json`.
 6. **Models used** list for submission (you state it; it is never guessed).
+7. **`docs/SERVICES.md`** (Prompt 01 creates it with you; keys go in `.env.local`, never in this file): which sponsor and asset services you approve, each one's credit cap, and where generation runs. Later prompts read it instead of stopping to ask, and they use the free fallback route for any service that isn't approved.
 
 ---
 
@@ -799,6 +801,6 @@ The schedule is now set by the execution library. See `docs/CROWNFALL_PROMPT_IND
 | How endings use the "Crownfall" plot rather than a dialogue toggle | The final choice is the fate of the Shard; the Free City option exists only if the campaign earned it (Public ≥ 4, ≥ 3 Testimonies, Nera ≥ 1). |
 | Who organised the Night of Glass | Rusk's office ordered it, Mara's channel paid for it, Lucien's crews executed the unrest, and Sera's design was hijacked. Every contract holds one piece. |
 | The book vs the game's perspective | The book is written in VC 214 before the events; its sealed sections are written after. |
-| The age rule (13+ in the brief vs 18+ in the official skill) | The server's rules page is the authority; the creator confirms. |
+| The age rule (13+ in the brief vs 18+ in an older skill file) | The live rules page (15 Dec 2026) says 13+ with guardian consent. That governs. |
 | Contract numbering vs play order | Play order = numbering (001 → 005 → 006). |
 | "Secret ending" vs "three endings" | Three endings; C (Free City) is the secret one, hidden unless earned. A and B are always available. |
