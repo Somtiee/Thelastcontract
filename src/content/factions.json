@@ -1,0 +1,55 @@
+[
+  {
+    "id": "directorate",
+    "name": "The Civic Directorate",
+    "short": "Directorate",
+    "founded": 151,
+    "claim": "Order, safety, continuity. Never another Drowning Year.",
+    "truth": "Most of its people (clerks, engineers, the Wardens' maintenance crews) are decent. Its leadership has turned emergency powers into a way of life.",
+    "symbol": "A white circle crossed by a horizontal line: the Horizon.",
+    "colours": ["#EAF4FF", "#1B2A3A", "#7FD8FF"],
+    "voice": "Calm, procedural, euphemistic: civic stabilisation, continuity event.",
+    "presence": "Warden drones and frames, checkpoint gates, broadcast screens.",
+    "repKey": "directorate"
+  },
+  {
+    "id": "dominion",
+    "name": "The Dominion",
+    "short": "Dominion",
+    "founded": 189,
+    "claim": "We look after our own when no one else will.",
+    "truth": "They keep the Underline alive with pumps, clinics and power, and they charge for it in dependence and silence.",
+    "sealedTruth": "They took Directorate money to start the Night of Glass.",
+    "symbol": "An open hand holding a flame, gold on oxblood.",
+    "colours": ["#B0123A", "#FF3D8B", "#FFB547"],
+    "voice": "Warm, familial, transactional: we take care of debts, friend.",
+    "presence": "Hounds (stolen Warden frames, repainted red) and Stewards who run the night markets.",
+    "repKey": "dominion"
+  },
+  {
+    "id": "night-division",
+    "name": "The Night Division",
+    "short": "Night Division",
+    "founded": 183,
+    "claim": "Continuity operations where the Directorate cannot police openly.",
+    "truth": "Officially restructured after VC 211, it is now a shell. Mara Voss commands what remains. Its operatives wear Resonance harnesses: kinetic-sonic field emitters, not magic.",
+    "symbol": "A crescent eclipsing a line.",
+    "colours": ["#0B1020", "#7FD8FF"],
+    "voice": "Radio economy: clear and quiet.",
+    "presence": "Mara Voss's remnant unit; the rooftop hangar in the Glass District.",
+    "repKey": null
+  },
+  {
+    "id": "people",
+    "name": "The people of Veyra",
+    "short": "Public",
+    "founded": null,
+    "claim": "There is no faction, only neighbourhoods.",
+    "truth": "Old Veyra's tenants' councils, pump-crews who want out of the Dominion and the Lamp-Warden revival movement, which paints the three lamps on walls. They are the third path.",
+    "symbol": "Three lamps.",
+    "colours": ["#FF9A3C", "#2F8F83"],
+    "voice": "Plain, local, tired, funny.",
+    "presence": "Tenants' councils, murals, Tamsin Oyelaran's council hall.",
+    "repKey": "public"
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "$comment": "Canon timeline (bible §2). The single source the book, the canon check and the in-game dossiers share. Every VC year, clock time and casualty number in src/content/** must agree with this file.",
+  "calendar": "Veyran Civic Calendar (VC)",
+  "presentYear": 214,
+  "canon": {
+    "livesLost": 37,
+    "blackoutDays": 3,
+    "keyActivation": "03:12",
+    "unrestBegins": "03:40",
+    "charterClause": 14
+  },
+  "times": [
+    { "time": "03:12", "label": "The Crown Key activation is logged on the night of 3 Frost VC 211, and Ivo Sen's footbridge photographs carry the same timestamp.", "sealed": true },
+    { "time": "03:40", "label": "The first reported unrest in Old Veyra on the night of 3 Frost VC 211.", "sealed": false }
+  ],
+  "events": [
+    { "id": "founding", "year": 0, "title": "Veyra is founded", "text": "A free port on the delta of the river Sel. Three settlements grow together: the trading quay (later Old Veyra), the tunnels under the old aqueducts (later the Underline) and the hill of the assay houses (later the Glass District).", "sealed": false },
+    { "id": "three-lamps", "year": 0, "yearEnd": 150, "title": "The Charter of Three Lamps", "text": "Each district elects a Lamp-Warden, and the three govern together. Veyra prospers and grows vertical.", "sealed": false },
+    { "id": "drowning-year", "year": 151, "title": "The Drowning Year", "text": "A storm surge floods Old Veyra and the Underline. The Glass District, on high ground, survives intact. The Lamp councils collapse, and the Glass District's finance houses form the Civic Directorate to coordinate recovery.", "sealed": false },
+    { "id": "centralisation", "year": 152, "yearEnd": 180, "title": "The Directorate centralises power", "text": "Old Veyra is rebuilt cheaply and late. The Underline is never fully drained, and an economy of smugglers, pump-crews and night markets grows there.", "sealed": false },
+    { "id": "night-division", "year": 183, "title": "The Night Division is founded", "text": "A small elite Directorate unit for continuity operations in districts it cannot police openly.", "sealed": false },
+    { "id": "dominion", "year": 189, "title": "The Dominion", "text": "Lucien Vale, a pump-crew boss's son, unites the Underline crews into the Dominion.", "sealed": false },
+    { "id": "wraith-recruited", "year": 196, "title": "Wraith is recruited", "text": "Recruited into the Night Division at 19. Mara Voss is his handler.", "sealed": false },
+    { "id": "nera-partner", "year": 199, "title": "Nera Quill becomes his field partner", "text": "Nera Quill joins the Night Division field roster as Wraith's partner.", "sealed": false },
+    { "id": "clear-and-quiet", "year": 202, "title": "Clear and Quiet", "text": "Wraith and Nera's mission in the Underline cisterns, retold in the sealed story of the same name.", "sealed": true },
+    { "id": "crownfall-designed", "year": 204, "title": "Crownfall is designed", "text": "Dr. Sera Venn designs Crownfall, a distributed resilience grid that lets each district run its own power, water and comms if central government fails: a crown with no single head.", "sealed": false },
+    { "id": "crown-key", "year": 207, "title": "The Crown Key amendment", "text": "The Directorate secretly amends Crownfall and adds the Crown Key, a single master override of every district system and every civic camera. Sera objects and is reassigned.", "sealed": true },
+    { "id": "continuity-charter", "year": 209, "title": "The Emergency Continuity Charter", "text": "Minister Anika Rusk signs the Charter into law. It allows the Crown Key to be activated during a declared civic emergency. Wraith, as senior field officer, signs the Night Division's operational approval.", "sealed": false },
+    { "id": "night-of-glass", "year": 211, "date": "3 Frost", "title": "The Night of Glass", "text": "Unrest across Old Veyra. The Glass District's façades turn black in lockdown. The Crown Key is activated and Old Veyra's power is cut for three days. 37 lives are lost, most to the cold of the blackout and to the collapse of the overloaded Sel footbridge.", "sealed": false },
+    { "id": "manufactured", "year": 211, "date": "3 Frost", "title": "The unrest was manufactured", "text": "Rusk's office used Mara Voss's Night Division channel to pay Dominion crews, through a deal Lucien Vale accepted, to start the riots. The Key fired at 03:12; the unrest began at 03:40.", "sealed": true },
+    { "id": "refusal", "year": 211, "date": "4 Frost", "title": "The Ratification refused", "text": "Wraith refuses to countersign the Ratification Order, which is invalid under the Charter's clause 14 without him, takes the Crown Shard and disappears.", "sealed": true },
+    { "id": "declared-dead", "year": 211, "date": "9 Frost", "title": "Wraith is declared dead", "text": "Mara Voss declares Wraith lost in the Sel collapse. The Directorate blames Dominion insurgents and a rogue operative.", "sealed": false },
+    { "id": "nera-resigns", "year": 211, "title": "Nera Quill resigns", "text": "Told that her partner sold the city out and died, Nera Quill finds the VC 209 approval bearing his signature, leaves the Night Division and vanishes.", "sealed": false },
+    { "id": "ivo-discredited", "year": 211, "yearEnd": 214, "title": "Ivo Sen is discredited", "text": "The journalist Ivo Sen investigates the Night of Glass and is discredited. The Dominion grows stronger in the vacuum.", "sealed": false },
+    { "id": "hollow-list", "year": 214, "date": "1 Thaw", "title": "The Hollow List", "text": "A sender calling itself HOLLOW sends Wraith five dossiers and a single line: Finish what you signed.", "sealed": true }
+  ]
+}

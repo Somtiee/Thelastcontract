@@ -13,6 +13,8 @@ export interface CharacterEntry {
   voiceSignature: string;
   publicBio: string;
   sealedBio?: string;
+  /** Book-only spoiler lines (Persons of Interest). `unlock` is a book unlock key: c001–c005, ending, ending:A|B|C. */
+  sealedLines?: { unlock: string; label: string; text: string }[];
   dossier: {
     subject: string;
     knownAssociates?: string[];
@@ -101,4 +103,17 @@ export interface DialogueChoice {
 export interface StringsFile {
   // small UI strings (title screen, menu items, loading quotes, notices).
   [key: string]: string;
+}
+
+export interface TimelineEvent { id: string; year: number; yearEnd?: number; date?: string; title: string; text: string; sealed: boolean }
+export interface Timeline {
+  calendar: string;
+  presentYear: number;
+  canon: { livesLost: number; blackoutDays: number; keyActivation: string; unrestBegins: string; charterClause: number };
+  times: { time: string; label: string; sealed: boolean }[];
+  events: TimelineEvent[];
+}
+export interface FactionEntry {
+  id: string; name: string; short: string; founded: number | null; claim: string; truth: string; sealedTruth?: string;
+  symbol: string; colours: string[]; voice: string; presence: string; repKey: 'directorate' | 'dominion' | 'public' | null;
 }
