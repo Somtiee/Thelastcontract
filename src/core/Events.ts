@@ -1,0 +1,66 @@
+// Typed event bus. One owner; later prompts add event types here.
+
+export type EventMap = {
+  // Lifecycle
+  'state:enter': { state: string };
+  'state:exit': { state: string };
+  'pause:change': { paused: boolean; reason: 'menu' | 'host' | 'focus' | 'pointerlock' };
+  'ready': { at: number };
+
+  // Input
+  'input:action': { action: string; pressed: boolean };
+  'input:pointerlock': { locked: boolean; refused?: boolean };
+
+  // Resize
+  'viewport:resize': { width: number; height: number; dpr: number };
+
+  // Settings / save
+  'settings:change': { key: string; value: unknown };
+  'save:write': { key: string };
+  'save:read': { key: string; found: boolean };
+
+  // Narrative (stubs for later prompts to extend)
+  'rep:change': { faction: 'directorate' | 'dominion' | 'public'; delta: number; total: number };
+  'contract:resolved': { id: string; resolution: 'DELIVER' | 'SURRENDER' | 'SHELTER' };
+  'ending:reached': { id: 'A' | 'B' | 'C' };
+
+  // Gameplay (stubs for later prompts to extend)
+  'player:hit': { source: string; damage: number };
+  'player:death': { at: number };
+
+  // Perf
+  'perf:toggle': { on: boolean };
+
+  // Misc
+  'notice': { text: string; ms?: number };
+};
+
+type Listener<K extends keyof EventMap> = (payload: EventMap[K]) => void;
+
+export class EventBus {
+  private listeners = new Map<keyof EventMap, Set<Listener<any>>>();
+
+  on<K extends keyof EventMap>(event: K, fn: Listener<K>): () => void {
+    let set = this.listeners.get(event);
+    if (!set) { set = new Set(); this.listeners.set(event, set); }
+    set.add(fn as Listener<any>);
+    return () => set!.delete(fn as Listener<any>);
+  }
+
+  once<K extends keyof EventMap>(event: K, fn: Listener<K>): () => void {
+    const off = this.on(event, (p) => { off(); fn(p); });
+    return off;
+  }
+
+  emit<K extends keyof EventMap>(event: K, payload: EventMap[K]): void {
+    const set = this.listeners.get(event);
+    if (!set) return;
+    for (const fn of Array.from(set)) {
+      try { (fn as Listener<K>)(payload); } catch (e) { console.error('[events]', event, e); }
+    }
+  }
+
+  clear(): void { this.listeners.clear(); }
+}
+
+export const events = new EventBus();

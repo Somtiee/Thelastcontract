@@ -4,7 +4,7 @@ dist/
 .vite/
 coverage/
 
-# Secrets (keep the example file)
+# Secrets (keep example)
 .env
 .env.*
 !.env.example
@@ -17,7 +17,7 @@ test-results/
 playwright-report/
 blob-report/
 
-# Raw captures, large media, generation caches
+# Raw captures, large media, caches
 marketing/raw/
 marketing/**/*.mp4
 marketing/**/*.mov

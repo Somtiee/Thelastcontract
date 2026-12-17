@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>The Last Contract: Crownfall</title>
+<meta name="description" content="Five contracts. One city. No innocent decisions. A neo-noir action RPG." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230a0b10'/><path d='M6 22 L10 10 L16 16 L22 10 L26 22' stroke='white' stroke-width='1.5' fill='none'/><line x1='4' y1='26' x2='28' y2='26' stroke='white' stroke-width='1'/></svg>" />
+<style>
+  :root{
+    --bg:#0a0b10;
+    --ink:#eaf4ff;
+    --ink-dim:#8aa0b8;
+    --accent:#7fd8ff;
+    --paper:#ede7db;
+    --stamp:#b0123a;
+    --hair:1px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:ui-serif,'Cormorant Garamond',Georgia,serif;overflow:hidden;height:100%}
+  body{
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  /* First-frame boot layer (visible with JS or network disabled) */
+  #boot{
+    position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 60%, #121926 0%, #05060a 70%, #000 100%);
+    z-index:2;
+  }
+  #boot::before, #boot::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+  }
+  /* CSS-only rain: two layers */
+  #boot::before{
+    background:
+      repeating-linear-gradient(100deg, transparent 0 7px, rgba(180,210,240,0.14) 7px 8px),
+      repeating-linear-gradient(100deg, transparent 0 13px, rgba(180,210,240,0.09) 13px 14px);
+    background-size: 14px 180px, 20px 240px;
+    animation: rain 1.4s linear infinite;
+    opacity:.55;
+    mix-blend-mode:screen;
+  }
+  #boot::after{
+    background: radial-gradient(ellipse at 50% 100%, rgba(20,30,45,0.6) 0%, transparent 60%);
+  }
+  @keyframes rain{
+    0%{background-position:0 0, 0 0}
+    100%{background-position:0 180px, 0 240px}
+  }
+  .logo{
+    position:relative;z-index:1;text-align:center;letter-spacing:.24em;
+    text-transform:uppercase;font-family:ui-sans-serif,Inter,'Helvetica Neue',Arial,sans-serif;
+    font-size:14px;color:var(--ink-dim);
+    animation:fadein 900ms ease-out both;
+  }
+  .logo svg{display:block;margin:0 auto 14px;width:220px;height:auto;filter:drop-shadow(0 0 20px rgba(127,216,255,0.15))}
+  .logo .main{
+    display:block;font-family:ui-serif,'Cormorant Garamond',Georgia,serif;
+    font-size:44px;letter-spacing:.14em;color:var(--ink);margin-top:8px;text-transform:uppercase;
+  }
+  .logo .sub{display:block;margin-top:6px;font-size:11px;letter-spacing:.42em;color:var(--ink-dim)}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #loading{
+    position:absolute;left:0;right:0;bottom:36px;text-align:center;
+    font-family:ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace;
+    font-size:11px;letter-spacing:.22em;color:var(--ink-dim);text-transform:uppercase;
+    z-index:1;
+  }
+  #loading .bar{
+    display:inline-block;width:160px;height:1px;background:rgba(234,244,255,.18);margin-left:10px;vertical-align:middle;position:relative;overflow:hidden
+  }
+  #loading .bar::after{
+    content:"";position:absolute;left:-40%;top:0;width:40%;height:100%;background:var(--accent);
+    animation:sweep 1.6s linear infinite;
+  }
+  @keyframes sweep{to{left:120%}}
+  /* Pinned hairline divider for the editorial look */
+  #boot .hair{position:absolute;left:12%;right:12%;height:1px;background:rgba(234,244,255,.08);z-index:1}
+  #boot .hair.top{top:36px}
+  #boot .hair.bot{bottom:84px}
+  /* Canvas layer */
+  #app{position:fixed;inset:0;z-index:1;display:block}
+  canvas{display:block;width:100%;height:100%;background:#000}
+  /* Noscript / no-JS message slot */
+  #boot .meta{position:absolute;top:50px;left:0;right:0;text-align:center;color:var(--ink-dim);font-size:10px;letter-spacing:.3em;text-transform:uppercase;z-index:1}
+  /* Perf overlay (F9) */
+  #perf{position:fixed;right:10px;top:10px;z-index:9999;background:rgba(0,0,0,.65);color:#9fe6ff;padding:8px 10px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid rgba(127,216,255,.25);display:none;pointer-events:none;min-width:180px}
+  #perf.on{display:block}
+  #perf b{color:#fff;font-weight:600}
+  #notice{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;background:rgba(0,0,0,.72);color:#eaf4ff;padding:6px 12px;font:11px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(234,244,255,.18);display:none}
+  #notice.on{display:block}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="canvas"></canvas></div>
+<div id="boot" aria-hidden="false">
+  <div class="hair top"></div>
+  <div class="meta">Veyra · VC 214</div>
+  <div class="logo">
+    <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Headless crown: outer peaks meet an empty center, cut by a hairline -->
+      <path d="M12 40 L34 14 L54 32 L100 14 L146 32 L166 14 L188 40" fill="none" stroke="#eaf4ff" stroke-width="1.2" stroke-linejoin="miter"/>
+      <line x1="4" y1="48" x2="196" y2="48" stroke="#eaf4ff" stroke-width="0.8" opacity="0.8"/>
+      <circle cx="100" cy="24" r="1.4" fill="#eaf4ff"/>
+    </svg>
+    <span class="main">The Last Contract</span>
+    <span class="sub">Crownfall</span>
+  </div>
+  <div class="hair bot"></div>
+  <div id="loading"><span>Initialising</span><span class="bar" aria-hidden="true"></span></div>
+  <noscript><div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#8aa0b8;font-size:11px;letter-spacing:.2em;text-transform:uppercase">JavaScript is required to play. This page shows without it.</div></noscript>
+</div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="perf" aria-hidden="true"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

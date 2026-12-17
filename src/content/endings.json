@@ -1,0 +1,12 @@
+[
+  { "id": "A", "title": "The Guardian of Veyra", "tone": "bittersweet order",
+    "availability": "always",
+    "tier1": { "spireLight": "white",   "finalFrame": "ministry-roof", "text": [], "musicCue": "ending-a" } },
+  { "id": "B", "title": "The Sovereign of Veyra", "tone": "seductive, ominous",
+    "availability": "always",
+    "tier1": { "spireLight": "crimson", "finalFrame": "velvet-lock",   "text": [], "musicCue": "ending-b" } },
+  { "id": "C", "title": "The Free City", "tone": "earned hope",
+    "availability": "secret",
+    "requirements": { "publicRep": 4, "testimonies": 3, "relNera": 1 },
+    "tier1": { "spireLight": "three-lamp", "finalFrame": "sel-dawn",  "text": [], "musicCue": "ending-c" } }
+]

@@ -1,0 +1,14 @@
+{
+  "title.main": "The Last Contract",
+  "title.sub": "Crownfall",
+  "title.tagline": "Five contracts. One city. No innocent decisions.",
+  "title.press": "Press any key",
+  "menu.continue": "Continue",
+  "menu.newGame": "New Game",
+  "menu.archives": "The Veyra Archives",
+  "menu.settings": "Settings",
+  "menu.credits": "Credits",
+  "loading.default": "Veyra · VC 214",
+  "notice.cursor": "Mouse locking is disabled — move the mouse over the canvas to look.",
+  "notice.saveReset": "A damaged save was moved aside. Starting fresh."
+}

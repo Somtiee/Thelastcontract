@@ -1,0 +1,8 @@
+{
+  "id": "prologue",
+  "speakerDefault": "hollow",
+  "nodes": [
+    { "id": "n0", "speaker": "hollow", "radio": true, "line": "Six names. Five you'll recognise. Finish what you signed.", "next": "n1" },
+    { "id": "n1", "speaker": "wraith", "line": "I've been dead three years. It's mostly paperwork.", "end": true }
+  ]
+}

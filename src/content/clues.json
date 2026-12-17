@@ -1,0 +1,14 @@
+[
+  { "id": "clue-01-glyph", "district": "old-veyra", "title": "An empty circle carved into a locker", "text": "Someone cut a careful circle into the metal. No initials. It is the same mark the Hollow signal leaves on its briefings." },
+  { "id": "clue-02-plaque", "district": "old-veyra", "title": "The Sel footbridge memorial", "text": "Thirty-seven names, chased into black granite. A loose bouquet of tram tickets sits under the lowest row." },
+  { "id": "clue-03-diary", "district": "old-veyra", "title": "A tenant's diary", "text": "An old woman wrote: 'The lights went before the shouting. I remember because the kettle stopped first.'" },
+  { "id": "clue-04-sketch", "district": "old-veyra", "title": "A Crownfall design sketch", "text": "A single page in Sera's hand: a crown with no head. In the margin: 'if anyone wears it, we failed.'" },
+  { "id": "clue-05-serial", "district": "underline", "title": "A Horizon serial number", "text": "Under the red paint on a defeated Hound, the Directorate's own Horizon mark. Someone hijacked this unit." },
+  { "id": "clue-06-payslip", "district": "underline", "title": "A Steward's payslip", "text": "A Dominion payslip, cosigned by a Directorate bank. The amount was large enough to feel like an apology." },
+  { "id": "clue-07-pendant", "district": "old-veyra", "title": "A lamp-pendant receipt", "text": "A silver receipt from a jeweller in Old Veyra: one brass lamp pendant, paid in cash, no name." },
+  { "id": "clue-08-timestamp", "district": "old-veyra", "title": "A photograph timestamp", "text": "The camera stamp reads 03:12. Sera's logs say the Key fired at 03:12. The unrest began at 03:40." },
+  { "id": "clue-09-memo", "district": "glass", "title": "A Ministry memo", "text": "'Ratification pending field countersignature.' Dated the day after the Night of Glass. Unsigned." },
+  { "id": "clue-10-roster", "district": "glass", "title": "A Night Division roster", "text": "Two names stamped in Mara's ink: WRAITH, DECEASED. QUILL, RESIGNED. The ink is the same colour." },
+  { "id": "clue-11-photo", "district": "glass", "title": "A photograph in Mara's locker", "text": "Three people, young. Wraith is laughing. Nera has her arm around Mara's shoulders. On the back: 'clear and quiet'." },
+  { "id": "clue-12-mural", "district": "old-veyra", "title": "A three-lamp mural", "text": "Three lamps in fresh paint, each a different colour. Children have left chalk arrows pointing to all three." }
+]

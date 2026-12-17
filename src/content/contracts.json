@@ -1,0 +1,17 @@
+[
+  { "id": "prologue", "title": "Dead Men Don't Get Mail", "district": "old-veyra",
+    "steps": [
+      { "id": "open", "kind": "cutscene", "objective": "" },
+      { "id": "wake", "kind": "interact", "objective": "Read the dossier.", "marker": "prologue.hideout.dossier", "checkpoint": true },
+      { "id": "rooftops", "kind": "goto", "objective": "Cross the rooftops.", "marker": "prologue.rooftops.end" },
+      { "id": "first-fight", "kind": "encounter", "objective": "Clear the Warden patrol.", "marker": "prologue.patrol" },
+      { "id": "hollowlist", "kind": "cutscene", "objective": "Open the Hollow List." }
+    ]
+  },
+  { "id": "c001", "title": "The Architect", "subject": "sera", "district": "old-veyra", "steps": [] },
+  { "id": "c002", "title": "The Kingmaker", "subject": "lucien", "district": "underline", "steps": [] },
+  { "id": "c003", "title": "The Witness", "subject": "ivo", "district": "old-veyra", "steps": [] },
+  { "id": "c004", "title": "The Minister", "subject": "rusk", "district": "glass", "steps": [] },
+  { "id": "c005", "title": "The Handler", "subject": "mara", "district": "glass", "steps": [] },
+  { "id": "finale", "title": "Subject 006", "district": "spire", "steps": [] }
+]
