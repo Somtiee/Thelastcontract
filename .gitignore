@@ -1,7 +1,32 @@
+# Dependencies and builds
 node_modules/
 dist/
+.vite/
+coverage/
+
+# Secrets (keep the example file)
 .env
 .env.*
+!.env.example
+
+# OpenGame CLI working state
 .opengame/
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+
+# Raw captures, large media, generation caches
+marketing/raw/
+marketing/**/*.mp4
+marketing/**/*.mov
+assets-src/raw/
+tools/.cache/
+
+# OS / editor / logs
 *.log
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
