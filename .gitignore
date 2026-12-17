@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+.opengame/
+*.log
+.DS_Store
