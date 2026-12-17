@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script></head><body>
+<canvas class="scene" id="c" width="1920" height="1080" style="filter:grayscale(1) brightness(.35) contrast(1.2)"></canvas>
+<div class="tgt-tag">Target 08 · Defeat · Signal lost · reference only</div>
+<script>CF.paint(document.getElementById('c'), 'underline', { wraith: false, seed: 4 });</script>
+<style>
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.tear{position:absolute;left:0;right:0;height:2px;background:rgba(234,244,255,.25)}
+.msg{left:0;right:0;top:390px;text-align:center}
+.msg h1{margin:0;font:500 112px/1 var(--f-display);letter-spacing:.18em;position:relative;display:inline-block}
+.msg h1::before,.msg h1::after{content:"SIGNAL LOST";position:absolute;left:0;top:0;opacity:.55}
+.msg h1::before{color:#7FD8FF;transform:translate(-3px,0);clip-path:inset(0 0 55% 0)}
+.msg h1::after{color:#B0123A;transform:translate(3px,0);clip-path:inset(60% 0 0 0)}
+.msg .sub{margin-top:26px;font:400 13px/1 var(--f-mono);letter-spacing:.24em;color:var(--c-ink-3)}
+.act{left:50%;top:640px;transform:translateX(-50%);display:flex;gap:16px}
+.meta{left:0;right:0;bottom:72px;text-align:center}
+</style>
+<div class="scan"></div><div class="tear" style="top:312px"></div><div class="tear" style="top:742px;opacity:.5"></div>
+<div class="abs msg"><h1>SIGNAL LOST</h1><div class="sub">HARNESS INTEGRITY 0 · NIGHT DIVISION LINK DROPPED</div></div>
+<div class="abs act"><button class="k-btn k-btn--primary is-focused"><span class="k-key" style="color:var(--c-black);border-color:var(--c-black)">↵</span> Re-sync</button><button class="k-btn">Quit to title</button></div>
+<div class="abs meta k-mono">Checkpoint · before the encounter · no penalty</div>
+</body></html>

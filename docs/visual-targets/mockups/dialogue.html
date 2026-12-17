@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script><script src="_hud.js"></script></head><body><canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag">Target 04 · Dialogue · reference only</div>
+<script>
+const c = document.getElementById('c');
+CF.paint(c, 'underline', { wraith: false, npc: [.62, .82, 2.3], rain: 300, seed: 5 });
+const g = c.getContext('2d');
+const v = g.createLinearGradient(0, 0, 0, 1080); v.addColorStop(0, 'rgba(3,3,5,.2)'); v.addColorStop(.55, 'rgba(3,3,5,.35)'); v.addColorStop(1, 'rgba(3,3,5,.92)');
+g.fillStyle = v; g.fillRect(0, 0, 1920, 1080);
+</script>
+<style>
+.bust{left:120px;bottom:470px;width:250px;height:330px;border-top:1px solid var(--c-under-crimson);background:linear-gradient(180deg,#12080e,#070407);overflow:hidden}
+.bust canvas{display:block}
+.bust .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;font:400 10px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ink-3);background:rgba(3,3,5,.7)}
+.line{left:120px;right:520px;bottom:250px}
+.who{font:600 22px/1 var(--f-display);letter-spacing:.24em;text-transform:uppercase;color:#ffd0dc}
+.who small{font:400 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ink-3);margin-left:14px}
+.say{margin-top:14px;font:400 26px/1.45 var(--f-display);max-width:60ch;color:var(--c-ink)}
+.choices{left:120px;bottom:64px;width:900px;list-style:none;padding:16px 0 0;margin:0;border-top:1px solid var(--c-hair)}
+.choices li{display:flex;gap:16px;align-items:center;padding:9px 0;font:400 17px/1.3 var(--f-ui);color:var(--c-ink-2)}
+.choices li.on{color:var(--c-ink)}
+.choices li.ins{color:var(--c-spire-gold)}
+.choices li .tag{font:400 10px/1 var(--f-mono);letter-spacing:.12em;color:var(--c-ink-3);margin-left:auto}
+.subs{right:80px;bottom:64px;width:360px;text-align:right}
+</style>
+<div class="abs bust"><canvas id="b" width="250" height="330"></canvas><div class="cap">Portrait · Prompt 07</div></div>
+<script>
+const b = document.getElementById('b').getContext('2d');
+CF.glow(b, 200, 120, 220, '#B0123A', .45); CF.figure(b, 125, 380, 1.9, '#FF3D8B');
+b.fillStyle = 'rgba(255,181,71,.9)'; b.fillRect(160, 250, 3, 12);
+</script>
+<div class="abs line"><div class="who">Lucien Vale <small>The Kingmaker · Velvet Lock</small></div>
+<p class="say">“The Directorate builds walls and calls them order. I build pumps, friend, and I keep the water out of children’s beds. Tell me which of us the city should fear.”</p></div>
+<ol class="abs choices">
+<li class="on"><span class="k-key">1</span> The one who keeps the receipts.</li>
+<li><span class="k-key">2</span> You took their money to start the Night of Glass.</li>
+<li class="ins"><span class="k-key">3</span> ✦ Your Stewards are paid by a Directorate bank. <span class="tag">INSIGHT · CLUE 06</span></li>
+<li><span class="k-key">4</span> I’m not here to choose. I’m here to collect.</li>
+</ol>
+<div class="abs subs k-mono">Subtitles always on · size M</div>
+</body></html>

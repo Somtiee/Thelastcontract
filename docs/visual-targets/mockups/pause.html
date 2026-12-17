@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script></head><body>
+<canvas class="scene" id="c" width="1920" height="1080" style="filter:blur(6px) saturate(.6) brightness(.55)"></canvas>
+<div class="tgt-tag">Target 07 · Pause menu · reference only</div>
+<script>CF.paint(document.getElementById('c'), 'glass', { wx: .55, ws: 1.5, seed: 2 });</script>
+<style>
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,3,5,.92) 0%,rgba(3,3,5,.75) 38%,rgba(3,3,5,.2) 100%)}
+.col{left:154px;top:200px;width:420px}
+.col h1{margin:0 0 34px;font:500 64px/1 var(--f-display);letter-spacing:.04em}
+.card{right:154px;top:220px;width:460px;border-top:1px solid var(--c-ink);padding-top:20px}
+.card h2{margin:10px 0 6px;font:500 34px/1.1 var(--f-display)}
+.card p{font:400 16px/1.6 var(--f-ui);color:var(--c-ink-2);margin:12px 0 0}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--c-hair);font:400 13px/1 var(--f-mono);color:var(--c-ink-2)}
+.foot{left:154px;right:154px;bottom:56px;display:flex;justify-content:space-between}
+</style>
+<div class="shade"></div>
+<div class="abs col"><h1>Paused</h1><ul class="k-menu">
+<li class="k-item is-active">Resume <span class="k-key">Esc</span></li><li class="k-item">Hollow List <span class="k-key">Tab</span></li><li class="k-item">Abilities <span class="k-key">K</span></li><li class="k-item">The Veyra Archives</li><li class="k-item">Settings</li><li class="k-item">Save</li><li class="k-item">Quit to title</li></ul></div>
+<div class="abs card"><div class="k-caps">Current contract</div><h2>004 · The Minister</h2><div class="k-mono">Glass District · Meridian Ministry atrium</div>
+<p>Reach the inquiry chamber before the session seals.</p>
+<div style="margin-top:22px"><div class="stat"><span>Time played</span><span>00:11:42</span></div><div class="stat"><span>Testimony</span><span>2</span></div><div class="stat"><span>Clues</span><span>7 / 12</span></div><div class="stat"><span>Last save</span><span>Checkpoint · 00:00:48 ago</span></div></div></div>
+<div class="abs foot"><div class="k-hints k-caps"><span class="k-hint"><span class="k-key">↑</span><span class="k-key">↓</span> Select</span><span class="k-hint"><span class="k-key">↵</span> Confirm</span><span class="k-hint"><span class="k-key">Esc</span> Resume</span></div><span class="k-mono">Veyra · VC 214</span></div>
+</body></html>

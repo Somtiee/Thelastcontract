@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script><script src="_hud.js"></script></head><body>
+<canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag">Target 06 · Ability tree · reference only</div>
+<script>const c = document.getElementById('c'); CF.paint(c, 'glass', { wraith: false, rain: 200, seed: 9 }); const g = c.getContext('2d'); g.fillStyle = 'rgba(3,3,5,.9)'; g.fillRect(0, 0, 1920, 1080);</script>
+<style>
+.head{left:96px;top:64px;right:96px;display:flex;justify-content:space-between;align-items:baseline}
+.head h1{margin:0;font:500 56px/1 var(--f-display);letter-spacing:.04em}
+.pts{font:500 15px/1 var(--f-ui);letter-spacing:.28em;color:var(--c-spire-gold)}
+.tree{left:96px;top:190px;width:1080px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 64px}
+.col h2{margin:0 0 6px;font:500 13px/1 var(--f-ui);letter-spacing:.34em;text-transform:uppercase}
+.col .sub{font:400 12px/1 var(--f-mono);color:var(--c-ink-3);margin-bottom:30px}
+.node{position:relative;display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:center;padding:20px 0;border-top:1px solid var(--c-hair)}
+.node .ic{width:64px;height:64px;border:1px solid var(--c-hair-strong);display:flex;align-items:center;justify-content:center;transform:rotate(45deg)}
+.node .ic svg{transform:rotate(-45deg)}
+.node.owned .ic{border-color:var(--c-ink);background:rgba(234,244,255,.08)}
+.node.sel .ic{border-color:var(--c-spire-gold);box-shadow:0 0 0 4px rgba(216,178,90,.12)}
+.node b{display:block;font:600 22px/1.1 var(--f-display);letter-spacing:.02em}
+.node span{font:400 11px/1 var(--f-mono);letter-spacing:.12em;color:var(--c-ink-3)}
+.node.locked{opacity:.45}
+.tier{font:400 11px/1 var(--f-mono);color:var(--c-ink-4);position:absolute;right:0;top:22px}
+.detail{right:96px;top:190px;width:560px;border-top:1px solid var(--c-spire-gold);padding-top:22px}
+.detail h3{margin:6px 0 16px;font:500 40px/1 var(--f-display)}
+.detail p{font:400 17px/1.6 var(--f-ui);color:var(--c-ink-2);max-width:48ch}
+.foot{left:96px;right:96px;bottom:40px;display:flex;justify-content:space-between}
+</style>
+<div class="abs head"><h1>Abilities</h1><span class="pts">✦ 3 INSIGHT</span></div>
+<div class="abs tree" id="t"></div>
+<div class="abs detail"><div class="k-caps" style="color:var(--c-spire-gold)">Mind · Tier II · 1 Insight</div><h3>Insight dialogue</h3>
+<p>Unlocks ✦ options in every conversation, and highlights clues within 40 m. Without it, a found clue still opens its own ✦ option.</p>
+<div style="margin-top:28px;display:flex;gap:12px"><button class="k-btn k-btn--primary is-focused">Spend 1 ✦</button><button class="k-btn">Back</button></div></div>
+<div class="abs foot"><div class="k-hints k-caps"><span class="k-hint"><span class="k-key">←</span><span class="k-key">→</span> Branch</span><span class="k-hint"><span class="k-key">↑</span><span class="k-key">↓</span> Tier</span><span class="k-hint"><span class="k-key">↵</span> Learn</span></div><span class="k-mono">Most players earn 7–8 Insight. Choose a path.</span></div>
+<script>
+const T = [
+  ['Ghost', 'movement', '#7FD8FF', [['dash', 'Phase Dash', 'Q · start', 'owned'], ['glide', 'Glide + double dash', '1 ✦', ''], ['step', 'Shadow Step', '2 ✦ · C', 'locked']]],
+  ['Mind', 'investigation · dialogue', '#D8B25A', [['echo', 'Echo Sense', 'F · start', 'owned'], ['insight', 'Insight dialogue', '1 ✦', 'sel'], ['recall', 'Recall', '2 ✦', 'locked']]],
+  ['Resonance', 'action · defence', '#FF3D8B', [['strike', 'Pulse Strike + Aegis', 'LMB · RMB · start', 'owned'], ['wave', 'Shockwave', '1 ✦ · R', ''], ['over', 'Overdrive', '2 ✦ · V', 'locked']]]
+];
+document.getElementById('t').innerHTML = T.map(([n, sub, col, nodes]) => '<div class="col"><h2 style="color:' + col + '">' + n + '</h2><div class="sub">' + sub + '</div>' +
+  nodes.map(([ic, name, cost, st], i) => '<div class="node ' + st + '"><div class="ic">' + icon(ic, 26, st === 'owned' ? '#EAF4FF' : st === 'sel' ? '#D8B25A' : '#8AA0B8') + '</div><div><b>' + name + '</b><span>' + cost + '</span></div><span class="tier">' + ['I', 'II', 'III'][i] + '</span></div>').join('') + '</div>').join('');
+</script></body></html>

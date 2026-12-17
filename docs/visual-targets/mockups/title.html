@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script><script src="_hud.js"></script></head><body><canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag">Target 01 · Title key art · reference only</div>
+<script>
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1920, Hh = 1080, r = CF.rng(9);
+CF.sky(g, W, Hh, { sky: ['#030305', '#0A0F1C', '#1A1A24'] }, Hh * .72);
+CF.glow(g, W * .22, Hh * .72, 700, '#FF9A3C', .16); CF.glow(g, W * .8, Hh * .68, 700, '#7FD8FF', .12);
+CF.skyline(g, W, Hh * .72, r, ['#7FD8FF', '#EAF4FF'], '#0C1320', .08);
+// the Spire, far right, lamp lit
+g.fillStyle = '#121a2a'; g.beginPath(); g.moveTo(1500, 778); g.lineTo(1516, 330); g.lineTo(1522, 270); g.lineTo(1530, 270); g.lineTo(1536, 330); g.lineTo(1552, 778); g.fill();
+CF.glow(g, 1526, 290, 110, '#D8B25A', .6); CF.glow(g, 1526, 290, 22, '#F3EEE4', .95);
+CF.fog(g, W, Hh, { fog: '#121828', fogA: .8 }, Hh * .5, Hh * .85);
+CF.skyline(g, W, Hh * .8, r, ['#FF9A3C', '#FFB547', '#FF3D8B'], '#07080C', .12);
+// foreground roof ledge, wet, Wraith standing at the edge right of centre
+g.fillStyle = '#030305'; g.fillRect(0, Hh * .86, W, Hh);
+g.fillStyle = CF.rgba('#7FD8FF', .35); g.fillRect(900, Hh * .86, 1020, 2); g.fillStyle = CF.rgba('#FF9A3C', .3); g.fillRect(0, Hh * .86, 900, 2);
+CF.wraith(g, 1270, Hh * .86, 1.15, '#7FD8FF');
+CF.rain(g, W, Hh, r, 1100, .2);
+const v = g.createRadialGradient(W / 2, Hh * .55, Hh * .3, W / 2, Hh * .55, W * .7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.8)'); g.fillStyle = v; g.fillRect(0, 0, W, Hh);
+</script>
+<img src="../../../public/brand/logo.svg" class="abs" style="left:50%;top:150px;width:620px;transform:translateX(-50%)">
+<div class="abs" style="left:0;right:0;top:442px;text-align:center;font:italic 500 23px/1 var(--f-display);color:var(--c-ink-2)">Five contracts. One city. No innocent decisions.</div>
+<nav class="abs" style="left:154px;bottom:130px;width:360px;padding-top:16px;border-top:1px solid var(--c-hair-strong)"><ul class="k-menu">
+<li class="k-item is-active">Continue <span class="k-key">↵</span></li><li class="k-item">New Game</li><li class="k-item">The Veyra Archives</li><li class="k-item">Settings</li><li class="k-item">Credits</li></ul></nav>
+<div class="abs k-mono" style="right:154px;bottom:44px">Veyra · VC 214</div>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script></head><body>
+<!-- One page, three final frames: ?e=A|B|C -->
+<canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag" id="tag"></div>
+<style>
+.card{left:96px;bottom:84px}
+.card .e{font:500 12px/1 var(--f-ui);letter-spacing:.34em;text-transform:uppercase}
+.card h1{margin:12px 0 0;font:500 60px/1 var(--f-display);letter-spacing:.03em}
+.card p{margin:14px 0 0;font:italic 500 24px/1.4 var(--f-display);color:var(--c-ink-2);max-width:40ch}
+.bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:96px;background:#000;z-index:5}
+.bars::before{top:0}.bars::after{bottom:0}
+</style>
+<div class="bars"></div>
+<div class="abs card" id="card" style="z-index:6;bottom:120px"></div>
+<script>
+const e = new URLSearchParams(location.search).get('e') || 'A';
+const c = document.getElementById('c'), g = c.getContext('2d'), W = 1920, H = 1080, r = CF.rng(77);
+const cards = {
+  A: ['#EAF4FF', 'Ending A · The Guardian of Veyra', 'The Spire lights in white.', '“Look after it. I’ll be watching you look after it.”'],
+  B: ['#B0123A', 'Ending B · The Sovereign of Veyra', 'The Spire lights in crimson.', 'The hand above the hand.'],
+  C: ['#FF9A3C', 'Ending C · The Free City', 'A crown with no head.', 'The first sunrise in Veyra. She says his name.']
+};
+if (e === 'A') CF.paint(c, 'rooftopWhite', { wx: .72, wy: .9, ws: .85 });
+if (e === 'B') CF.paint(c, 'velvet');
+if (e === 'C') {
+  // Dawn on the Sel footbridge: the Spire's lamp split into three lights; Wraith and Nera at the rail.
+  const sky = g.createLinearGradient(0, 0, 0, H * .62);
+  sky.addColorStop(0, '#1A2030'); sky.addColorStop(.55, '#5A5468'); sky.addColorStop(.85, '#C88A6A'); sky.addColorStop(1, '#E8A070');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  CF.glow(g, W * .7, H * .6, 520, '#FFD9A0', .55);
+  CF.skyline(g, W, H * .62, r, ['#FF9A3C'], '#2A2430', .04);
+  g.fillStyle = '#231E2A'; g.beginPath(); g.moveTo(W * .3 - 18, H * .62); g.lineTo(W * .3 - 6, H * .2); g.lineTo(W * .3 + 6, H * .2); g.lineTo(W * .3 + 18, H * .62); g.fill();
+  [['#EAF4FF', -26], ['#B0123A', 0], ['#FF9A3C', 26]].forEach(([col, dx]) => { CF.glow(g, W * .3 + dx, H * .2 - 14, 70, col, .7); g.fillStyle = col; g.fillRect(W * .3 + dx - 3, H * .2 - 20, 6, 10); });
+  const water = g.createLinearGradient(0, H * .62, 0, H); water.addColorStop(0, '#C88A6A'); water.addColorStop(.2, '#4A3C44'); water.addColorStop(1, '#14121A');
+  g.fillStyle = water; g.fillRect(0, H * .62, W, H);
+  g.save(); g.filter = 'blur(8px)'; g.fillStyle = 'rgba(255,217,160,.35)'; g.fillRect(W * .7 - 120, H * .62, 240, H * .3); g.restore();
+  // footbridge deck and rail, receding left
+  g.fillStyle = '#0E0C12'; g.beginPath(); g.moveTo(0, H * .78); g.lineTo(W, H * .7); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.strokeStyle = '#0E0C12'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, H * .64); g.lineTo(W, H * .56); g.stroke();
+  for (let x = 0; x < W; x += 90) { const y0 = H * .64 - x / W * H * .08; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + H * .14); g.stroke(); }
+  g.fillStyle = 'rgba(255,200,150,.5)'; g.fillRect(W * .52, H * .58, 120, 3); // the memorial plaque catching the dawn
+  CF.wraith(g, W * .6, H * .79, 1.25, '#FFB27A'); CF.figure(g, W * .67, H * .785, 1.1, '#FFB27A');
+  g.fillStyle = 'rgba(255,217,160,.9)'; g.beginPath(); g.arc(W * .67, H * .785 - 1.1 * 120, 4, 0, 7); g.fill(); // Nera's lamp pendant
+}
+const [col, label, title, line] = cards[e];
+document.getElementById('tag').textContent = 'Target ' + ({A:'14',B:'15',C:'16'})[e] + ' · Ending ' + e + ' final frame · reference only';
+document.getElementById('card').innerHTML = '<div class="e" style="color:' + col + '">' + label + '</div><h1>' + title + '</h1><p>' + line + '</p>';
+</script></body></html>

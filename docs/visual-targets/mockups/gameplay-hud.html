@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script><script src="_hud.js"></script></head><body><canvas class="scene" id="c" width="1920" height="1080" style="filter:brightness(1.4)"></canvas>
+<div class="tgt-tag">Target 03 · Gameplay with HUD · reference only</div>
+<script>CF.paint(document.getElementById('c'), 'oldveyra', { wx: .5, wy: .84, ws: 1.35, seed: 3 });</script>
+<style>
+.obj{left:64px;top:56px}
+.obj .t{font:600 15px/1 var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:var(--c-ink-2)}
+.obj .o{font:500 28px/1.15 var(--f-display);margin-top:8px}
+.obj .d{font:400 12px/1 var(--f-mono);color:var(--c-accent);margin-top:10px;letter-spacing:.1em}
+.vit{left:64px;bottom:56px;width:320px}
+.int{height:1px;background:rgba(234,244,255,.2);position:relative;margin-top:8px}.int i{position:absolute;left:0;top:-.5px;height:2px;width:78%;background:var(--c-ink)}
+.abil{right:64px;bottom:58px;display:flex;gap:20px}
+.ab{width:56px;height:56px;display:flex;align-items:center;justify-content:center;position:relative}
+.ab svg.ring{position:absolute;inset:0}
+.ab .k{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font:400 10px/1 var(--f-mono);color:var(--c-ink-3)}
+.rep{left:50%;top:40px;transform:translateX(-50%)}
+.ret{left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--c-ink);border-radius:50%}
+</style>
+<div class="abs obj"><div class="t">Contract 001 · The Architect</div><div class="o">Reach the Civic Records Hall</div><div class="d">▸ 142 M · OLD VEYRA</div></div>
+<div class="abs rep"><div class="k-toast" style="--tc:var(--c-public)">Public trust <span class="k-toast-arrow">▲</span></div></div>
+<div class="abs ret"></div>
+<div class="abs vit"><div class="k-caps" style="font-size:10px">Integrity</div><div class="int"><i></i></div><svg width="320" height="44" viewBox="0 0 320 44" style="margin-top:14px"></svg></div>
+<script>
+const svg = document.querySelector('.vit svg'); let s = '';
+for (let i = 0; i < 8; i++) {
+  const a0 = Math.PI * (1.2 + i * .075), a1 = a0 + .064, R = 340, cx = 160, cy = 366;
+  const p = (a) => (cx + R * Math.cos(a)).toFixed(1) + ' ' + (cy + R * Math.sin(a)).toFixed(1);
+  s += '<path d="M' + p(a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + p(a1) + '" stroke="' + (i < 5 ? '#7FD8FF' : 'rgba(234,244,255,.22)') + '" stroke-width="3" fill="none"/>';
+}
+svg.innerHTML = s + '<text x="0" y="42" fill="#8AA0B8" font-family="Inter" font-weight="500" font-size="10" letter-spacing="2.8">RESONANCE</text>';
+const ab = [['dash', 'Q', 1], ['wave', 'R', .35], ['echo', 'F', 1], ['step', 'C', 0]];
+document.body.insertAdjacentHTML('beforeend', '<div class="abs abil">' + ab.map(([n, k, f]) => {
+  const C = 2 * Math.PI * 26;
+  return '<div class="ab">' + icon(n, 22, f === 0 ? '#4A5868' : '#EAF4FF') +
+    '<svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" stroke="rgba(234,244,255,.16)" fill="none"/>' +
+    '<circle cx="28" cy="28" r="26" stroke="#EAF4FF" fill="none" stroke-dasharray="' + (C * f) + ' ' + C + '" transform="rotate(-90 28 28)"/></svg>' +
+    '<span class="k">' + k + '</span></div>';
+}).join('') + '</div>');
+</script></body></html>

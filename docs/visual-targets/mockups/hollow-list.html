@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script></head><body>
+<canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag">Target 05 · Hollow List dossier · reference only</div>
+<script>
+const c = document.getElementById('c'); CF.paint(c, 'glass', { wraith: false, rain: 200 });
+const g = c.getContext('2d'); g.fillStyle = 'rgba(3,3,5,.86)'; g.fillRect(0, 0, 1920, 1080);
+</script>
+<style>
+.head{left:96px;top:64px;right:96px;display:flex;justify-content:space-between;align-items:baseline}
+.head h1{margin:0;font:500 56px/1 var(--f-display);letter-spacing:.04em}
+.tabs{left:96px;top:150px;width:1728px}
+.list{left:96px;top:220px;width:520px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:16px 12px;border-bottom:1px solid var(--c-hair);font:400 15px/1.3 var(--f-ui);color:var(--c-ink-2)}
+.row b{font:600 22px/1 var(--f-display);letter-spacing:.04em;color:var(--c-ink)}
+.row .n{font:400 13px/1 var(--f-mono);color:var(--c-ink-3)}
+.row.on{background:linear-gradient(90deg,rgba(234,244,255,.07),transparent);border-left:2px solid var(--c-ink)}
+.row .st{font:400 11px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ink-3)}
+.row .st.sh{color:#FF9A3C}
+.row.sealed{filter:blur(.6px);color:var(--c-ink-4)}
+.row.sealed b{color:var(--c-ink-4);letter-spacing:.3em}
+.file{left:700px;top:220px;width:1124px;height:760px;transform:rotate(-.6deg)}
+.file .k-paper{height:100%;display:grid;grid-template-columns:330px 1fr;gap:36px;padding:40px 44px}
+.still{width:330px;height:440px;background:#15120f;position:relative;overflow:hidden}
+.still canvas{display:block;filter:grayscale(.6) contrast(1.1)}
+.still .ts{position:absolute;left:10px;bottom:10px;font:400 11px/1 var(--f-mono);color:#EDE7DB;letter-spacing:.1em}
+.still .rec{position:absolute;right:10px;top:10px;font:400 11px/1 var(--f-mono);color:#ff6b6b}
+.meta{font:400 12px/1.9 var(--f-mono);color:var(--c-paper-ink-2);text-transform:uppercase;letter-spacing:.08em;margin-top:18px}
+.bio p{font:400 16px/1.6 var(--f-ui);max-width:56ch;color:var(--c-paper-ink)}
+.bio h3{font:500 11px/1 var(--f-ui);letter-spacing:.28em;text-transform:uppercase;color:var(--c-paper-ink-2);margin:26px 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(26,23,20,.3)}
+.clue{display:flex;gap:12px;font:400 14px/1.5 var(--f-mono);color:var(--c-paper-ink)}
+.clue span:first-child{color:var(--c-stamp)}
+.foot{left:96px;right:96px;bottom:40px;display:flex;justify-content:space-between}
+</style>
+<div class="abs head"><h1>The Hollow List</h1><span class="k-mono">HOLLOW · transmission 4 of 6 · clear and quiet</span></div>
+<div class="abs tabs k-tabs"><button class="k-tab" aria-selected="true">Contracts</button><button class="k-tab">Dossiers</button><button class="k-tab">Clues · 7/12</button><button class="k-tab">Testimony · 2</button></div>
+<div class="abs list">
+<div class="row"><span class="n">001</span><span><b>Dr. Sera Venn</b><br>The Architect</span><span class="st sh">SHELTERED</span></div>
+<div class="row on"><span class="n">002</span><span><b>Lucien Vale</b><br>The Kingmaker</span><span class="st">OPEN</span></div>
+<div class="row"><span class="n">003</span><span><b>Ivo Sen</b><br>The Witness</span><span class="st">LOCKED</span></div>
+<div class="row"><span class="n">004</span><span><b>Anika Rusk</b><br>The Minister</span><span class="st">LOCKED</span></div>
+<div class="row"><span class="n">005</span><span><b>Mara Voss</b><br>The Handler</span><span class="st">LOCKED</span></div>
+<div class="row sealed"><span class="n">006</span><span><b>████████</b><br>Subject 006</span><span class="st">SEALED</span></div>
+</div>
+<div class="abs file"><section class="k-paper">
+<div><div class="still"><canvas id="s" width="330" height="440"></canvas><span class="ts">VC214·11·03 02:14:07 · CAM 19</span><span class="rec">● REC</span></div>
+<div class="meta">File 002 · The Underline<br>Last seen · Velvet Lock<br>Risk · Dominion court · 40+ Stewards</div></div>
+<div class="bio"><div class="k-paper-head"><span class="k-paper-title" style="font-size:40px">Lucien Vale</span><span class="k-paper-file">Contract 002 · The Kingmaker</span></div>
+<p>Leader of the Dominion. Keeps the Underline’s pumps running and its debts collected. Holds court in a drained canal lock turned jazz club.</p>
+<p class="k-typed">HOLLOW: “He will offer you the city. Ask him what it cost.”</p>
+<h3>Clues</h3>
+<div class="clue"><span>05</span><span>A Horizon serial under red paint. The Hounds were Directorate frames first.</span></div>
+<div class="clue"><span>06</span><span>A Steward’s payslip with a Directorate bank stamp.</span></div>
+<h3>Resolution</h3>
+<p style="font:400 14px/1.6 var(--f-mono);color:var(--c-paper-ink-2)">DELIVER · SURRENDER · SHELTER — decided in the final conversation.</p>
+</div></section></div>
+<div class="abs foot"><div class="k-hints k-caps"><span class="k-hint"><span class="k-key">Q</span><span class="k-key">E</span> Tabs</span><span class="k-hint"><span class="k-key">↑</span><span class="k-key">↓</span> File</span><span class="k-hint"><span class="k-key">Tab</span> Close</span></div><span class="k-mono">Public 3 · Directorate 0 · Dominion −1</span></div>
+<script>
+const s = document.getElementById('s').getContext('2d');
+s.fillStyle = '#0d0a0c'; s.fillRect(0, 0, 330, 440); CF.glow(s, 250, 120, 260, '#B0123A', .5); CF.figure(s, 170, 520, 2.4, '#FFB547');
+for (let i = 0; i < 4000; i++) { s.fillStyle = 'rgba(255,255,255,' + Math.random() * .08 + ')'; s.fillRect(Math.random() * 330, Math.random() * 440, 1, 1); }
+</script>
+</body></html>

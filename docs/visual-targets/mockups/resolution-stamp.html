@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"><script src="_paint.js"></script></head><body>
+<canvas class="scene" id="c" width="1920" height="1080"></canvas>
+<div class="tgt-tag">Target 13 · Resolution stamp · reference only</div>
+<script>const c = document.getElementById('c'); CF.paint(c, 'oldveyra', { wraith: false, rain: 300, seed: 8 }); const g = c.getContext('2d'); g.fillStyle = 'rgba(3,3,5,.8)'; g.fillRect(0, 0, 1920, 1080);</script>
+<style>
+.doc{left:50%;top:120px;width:880px;height:800px;transform:translateX(-50%) rotate(1.2deg)}
+.doc .k-paper{height:100%;padding:56px 64px}
+.ph{float:right;width:220px;height:290px;margin:0 0 20px 32px;background:#1a1612;position:relative;overflow:hidden}
+.ph canvas{filter:grayscale(.9) contrast(1.2)}
+.clip{position:absolute;top:-14px;right:52px;width:44px;height:90px;border:2px solid #6a6258;border-radius:14px}
+.big{position:absolute;z-index:3;left:50%;top:62%;transform:translate(-50%,-30%) rotate(-8deg) !important;font-size:96px !important;border-width:6px !important;padding:.2em .6em .14em !important}
+.fx{left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:44px}
+.fx div{font:500 13px/1 var(--f-ui);letter-spacing:.26em;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid currentColor}
+</style>
+<div class="abs doc"><section class="k-paper">
+<div class="k-paper-head"><span class="k-paper-title" style="font-size:44px">Ivo Sen</span><span class="k-paper-file">Contract 003 · The Witness · closed</span></div>
+<div class="ph"><canvas id="p" width="220" height="290"></canvas><div class="clip"></div></div>
+<p style="font-size:17px">Investigative journalist. Runs an illegal printworks under a laundromat in Old Veyra. Hunted by both factions.</p>
+<p class="k-typed">Placed with the Old Veyra tenants’ council, printworks intact. Photographs retained for the public record. Timestamp 03:12 binds the evidence.</p>
+<p class="k-typed" style="margin-top:30px">TESTIMONY GRANTED · 3 of 5</p>
+<span class="k-stamp big">Sheltered</span>
+</section></div>
+<div class="abs fx"><div style="color:var(--c-public)">Public trust +2 ▲</div><div style="color:var(--c-directorate)">Directorate −1 ▼</div><div style="color:var(--c-dominion)">Dominion −1 ▼</div><div style="color:var(--c-ink-2)">HOLLOW is watching</div></div>
+<script>const p = document.getElementById('p').getContext('2d'); p.fillStyle = '#100d0c'; p.fillRect(0, 0, 220, 290); CF.glow(p, 160, 80, 200, '#FF9A3C', .45); CF.figure(p, 110, 360, 1.7, '#FF9A3C');</script>
+</body></html>
