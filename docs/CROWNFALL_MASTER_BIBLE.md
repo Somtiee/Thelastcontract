@@ -56,7 +56,7 @@ Other limits [VERIFIED]: an account can start **5 deploys in a rolling 24 hours*
 | C13 | Size limits: 4096 MiB zipped, 5120 MiB unzipped, 25,000 files | VERIFIED | Target is under 120 MiB total (§12). |
 | C14 | Warning thresholds: >50 MiB downloaded before the first playable frame, >10 s to playable, median FPS <45 on the test machine, peak memory. A first frame after **30 s fails the boot check.** | VERIFIED | Our targets are stricter (§12). |
 | C15 | `index.html` at the root of the build output | VERIFIED | Vite `dist/index.html`. |
-| C16 | No API keys in the bundle | VERIFIED | Generation happens offline. Keys live only in an untracked local `.env`, which is git-ignored. |
+| C16 | No API keys in the bundle | VERIFIED | Generation happens offline. Keys live only in an untracked local `.env`, which is git-ignored. **The source repository is public by the creator's choice**, so nothing secret may ever be committed: no keys, no private emails, no unreleased third-party assets. The secret scan in `npm run verify` covers the git diff as well as `dist/`. |
 | C17 | Saves in localStorage/IndexedDB under a fixed key with no build ID in it | VERIFIED | `crownfall.save.v1`. |
 | C18 | Sponsor tracks are *earned*: you list a sponsor's model under "Models used" and give the email of the sponsor account you used. **Meshy's track also requires an X post** (a video of the game and the Meshy workflow, tagging @MeshyAI). | VERIFIED | We only claim a sponsor if we actually used it (§9.6). The creator posts and gives the details; the agent never does. |
 | C19 | Judging criteria: **creativity & originality, depth, fun, performance, visual fidelity**, equally weighted | VERIFIED | §1.3 maps each one to features. |
