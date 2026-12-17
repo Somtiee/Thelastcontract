@@ -20,6 +20,7 @@ const DEFAULT_BINDINGS: Record<string, Action[]> = {
   'ShiftLeft': ['sprint'], 'ShiftRight': ['sprint'],
   'Space': ['jump', 'anyKey', 'confirm'],
   'KeyQ': ['dash'],
+  'KeyR': ['shockwave'],
   'KeyF': ['echoSense'],
   'KeyE': ['interact', 'confirm', 'anyKey'],
   'KeyC': ['shadowStep'],
@@ -34,6 +35,39 @@ const DEFAULT_BINDINGS: Record<string, Action[]> = {
   'Digit3': ['choice3'], 'Numpad3': ['choice3'],
   'Digit4': ['choice4'], 'Numpad4': ['choice4']
 };
+
+const ACTION_LABELS: Partial<Record<Action, string>> = {
+  moveForward: 'Move forward', moveBack: 'Move back', moveLeft: 'Move left', moveRight: 'Move right',
+  sprint: 'Sprint (hold)', jump: 'Jump · vault · glide', dash: 'Phase Dash',
+  strike: 'Pulse Strike', parry: 'Aegis (parry)', shockwave: 'Shockwave',
+  echoSense: 'Echo Sense', interact: 'Interact · talk', shadowStep: 'Shadow Step', overdrive: 'Overdrive',
+  hollowList: 'Hollow List', abilities: 'Abilities', pause: 'Pause'
+};
+
+const KEY_NAMES: Record<string, string> = {
+  ShiftLeft: 'Shift', ShiftRight: 'Shift', Space: 'Space', Escape: 'Esc', Tab: 'Tab',
+  ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter'
+};
+
+export function keyName(code: string): string {
+  if (KEY_NAMES[code]) return KEY_NAMES[code]!;
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  return code;
+}
+
+/** Display list of gameplay bindings, in action order, for the Controls settings tab. */
+export function bindingList(): { action: Action; label: string; keys: string[] }[] {
+  const out: { action: Action; label: string; keys: string[] }[] = [];
+  for (const [action, label] of Object.entries(ACTION_LABELS) as [Action, string][]) {
+    const keys = new Set<string>();
+    for (const [code, acts] of Object.entries(DEFAULT_BINDINGS)) if (acts.includes(action)) keys.add(keyName(code));
+    if (action === 'strike') keys.add('LMB');
+    if (action === 'parry') keys.add('RMB');
+    out.push({ action, label, keys: [...keys] });
+  }
+  return out;
+}
 
 // Keys we must swallow while the game has focus
 const CAPTURE_KEYS = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);

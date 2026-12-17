@@ -49,7 +49,8 @@ export function startApp(root: HTMLElement = document.body): App {
   const loop = new Loop(
     (_dtSec, _nowSec) => { /* sim later */ },
     (_interp, _nowSec) => {
-      if (renderer) renderer.renderer.render(renderer.scene, renderer.camera);
+      // The title and archives draw their own scenes; the 3D world renders only when it is on screen.
+      if (renderer && (sm.state === 'game' || sm.state === 'ending')) renderer.renderer.render(renderer.scene, renderer.camera);
       input.endFrame();
     }
   );
@@ -69,11 +70,22 @@ export function startApp(root: HTMLElement = document.body): App {
 
   // Title → Game → Ending transitions. (Prompt 06+ populates GAME; here we just park.)
   const title = new TitleUi();
+  let archivesOpen = false;
+  events.on('ui:screen', ({ screen, open }) => { if (screen === 'archives') archivesOpen = open; });
 
   events.on('state:enter', ({ state }) => {
     document.body.dataset.state = state;
     if (state === 'title') title.show();
     else title.hide();
+    if (state === 'archives') {
+      // Prompt 03 owns the book reader and announces it with ui:screen. Until it exists, never strand the player.
+      window.setTimeout(() => {
+        if (sm.state === 'archives' && !archivesOpen) {
+          events.emit('notice', { text: 'The Veyra Archives are still being bound. Try again in a later build.', ms: 3200 });
+          sm.enter('title');
+        }
+      }, 120);
+    }
     if (state === 'game') {
       // Placeholder for Prompt 06: leave the canvas empty but interactive.
       events.emit('notice', { text: 'Prologue loads in Prompt 06.', ms: 3000 });
@@ -89,6 +101,9 @@ export function startApp(root: HTMLElement = document.body): App {
   // Expose capture hooks only in dev / capture.
   if (__DEV_HOOKS__) {
     import('./core/CaptureHooks').then(m => m.install(sm, loop, input)).catch(() => { /* ignore */ });
+    if (new URLSearchParams(location.search).get('dev') === 'ui-kit') {
+      import('./ui/kit/Showcase').then(m => m.showUiKit()).catch(e => console.error('[ui-kit]', e));
+    }
   }
 
   return {

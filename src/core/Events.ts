@@ -31,6 +31,10 @@ export type EventMap = {
   // Perf
   'perf:toggle': { on: boolean };
 
+  // UI (the audio manager in Prompt 10 subscribes to ui:sound; until then it is silent)
+  'ui:sound': { kind: 'focus' | 'confirm' | 'back' | 'toggle' | 'start' | 'error' };
+  'ui:screen': { screen: 'title' | 'settings' | 'credits' | 'archives'; open: boolean };
+
   // Misc
   'notice': { text: string; ms?: number };
 };

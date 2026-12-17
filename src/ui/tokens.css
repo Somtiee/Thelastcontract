@@ -1,0 +1,97 @@
+/* CROWNFALL design tokens — "wet ink on black glass". Every UI rule reads from these. */
+:root {
+  /* Ground and ink */
+  --c-void: #030305;
+  --c-black: #07080C;
+  --c-night: #0B1020;
+  --c-ink: #EAF4FF;
+  --c-ink-2: #B8C6D6;      /* secondary text */
+  --c-ink-3: #8AA0B8;      /* tertiary, labels */
+  --c-ink-4: #4A5868;      /* disabled */
+  --c-hair: rgba(234, 244, 255, .16);
+  --c-hair-strong: rgba(234, 244, 255, .38);
+  --c-scrim: rgba(3, 3, 5, .82);
+  --c-accent: #7FD8FF;     /* in-world HUD cyan */
+
+  /* Dossier */
+  --c-paper: #EDE7DB;
+  --c-paper-2: #DDD5C5;
+  --c-paper-ink: #1A1714;
+  --c-paper-ink-2: #5A5248;
+  --c-stamp: #B0123A;
+
+  /* District keys (bible §3.5) */
+  --c-glass-cyan: #7FD8FF;  --c-glass-white: #EAF4FF;  --c-glass-steel: #1B2A3A;
+  --c-under-magenta: #FF3D8B; --c-under-crimson: #B0123A; --c-under-amber: #FFB547; --c-under-black: #120A14;
+  --c-old-sodium: #FF9A3C;  --c-old-verdigris: #2F8F83; --c-old-brick: #4A2A22;
+  --c-spire-bone: #F3EEE4;  --c-spire-gold: #D8B25A;   --c-spire-night: #0B1020;
+
+  /* Factions */
+  --c-directorate: #7FD8FF;
+  --c-dominion: #FF3D8B;
+  --c-public: #FF9A3C;
+
+  /* Type */
+  --f-display: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
+  --f-ui: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Type scale (px at a 1080p reference; UI scales with --ui-scale) */
+  --ui-scale: 1;           /* set from the viewport by installUiScale() */
+  --t-display-xl: calc(96px * var(--ui-scale));
+  --t-display-l: calc(64px * var(--ui-scale));
+  --t-display-m: calc(44px * var(--ui-scale));
+  --t-display-s: calc(30px * var(--ui-scale));
+  --t-title: calc(22px * var(--ui-scale));
+  --t-body: calc(16px * var(--ui-scale));
+  --t-ui: calc(14px * var(--ui-scale));
+  --t-label: calc(12px * var(--ui-scale));
+  --t-micro: calc(10.5px * var(--ui-scale));
+  --track-caps: .28em;
+  --track-wide: .42em;
+  --track-tight: .02em;
+  --lh-body: 1.55;
+  --measure-body: 66ch;
+  --measure-ui: 44ch;
+
+  /* Space (4 px base) */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  /* Shape */
+  --r-0: 0;
+  --r-1: 1px;
+  --r-2: 2px;
+  --hair: 1px;
+  --hair-heavy: 2px;
+
+  /* Motion */
+  --d-instant: 80ms;
+  --d-fast: 140ms;
+  --d-med: 240ms;
+  --d-slow: 480ms;
+  --d-reveal: 1100ms;
+  --e-out: cubic-bezier(.2, .7, .1, 1);
+  --e-in-out: cubic-bezier(.65, 0, .35, 1);
+  --e-ink: cubic-bezier(.7, 0, .2, 1);
+  --e-stamp: cubic-bezier(.3, 1.6, .5, 1);
+
+  /* Z layers */
+  --z-canvas: 1;
+  --z-boot: 2;
+  --z-title: 4;
+  --z-screen: 6;
+  --z-hud: 10;
+  --z-modal: 20;
+  --z-toast: 40;
+  --z-transition: 60;
+  --z-notice: 100;
+  --z-perf: 9999;
+
+  /* Focus */
+  --focus-ring: 0 0 0 1px var(--c-black), 0 0 0 2px var(--c-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 0ms; --d-med: 0ms; --d-slow: 0ms; --d-reveal: 0ms; }
+}

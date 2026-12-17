@@ -1,0 +1,95 @@
+{
+  "title": "Credits",
+  "sections": [
+    {
+      "heading": "A game by",
+      "lines": [
+        "A solo creator, for OpenGame Game Jam #1"
+      ]
+    },
+    {
+      "heading": "Built with",
+      "lines": [
+        "Three.js — MIT licence",
+        "three-mesh-bvh — MIT licence",
+        "Vite and TypeScript — MIT and Apache-2.0 licences",
+        "OpenGame SDK — OpenGame"
+      ]
+    },
+    {
+      "heading": "Typefaces",
+      "note": "SIL Open Font License 1.1. Self-hosted Latin subsets; full text in fonts/OFL.txt.",
+      "assets": [
+        {
+          "file": "public/fonts/cormorant-garamond-latin-500-normal.woff2",
+          "credit": "Cormorant Garamond 500 — The Cormorant Project Authors"
+        },
+        {
+          "file": "public/fonts/cormorant-garamond-latin-600-normal.woff2",
+          "credit": "Cormorant Garamond 600 — The Cormorant Project Authors"
+        },
+        {
+          "file": "public/fonts/cormorant-garamond-latin-500-italic.woff2",
+          "credit": "Cormorant Garamond 500 Italic — The Cormorant Project Authors"
+        },
+        {
+          "file": "public/fonts/cormorant-garamond-latin-600-italic.woff2",
+          "credit": "Cormorant Garamond 600 Italic — The Cormorant Project Authors"
+        },
+        {
+          "file": "public/fonts/inter-latin-400-normal.woff2",
+          "credit": "Inter 400 — The Inter Project Authors"
+        },
+        {
+          "file": "public/fonts/inter-latin-500-normal.woff2",
+          "credit": "Inter 500 — The Inter Project Authors"
+        },
+        {
+          "file": "public/fonts/inter-latin-600-normal.woff2",
+          "credit": "Inter 600 — The Inter Project Authors"
+        },
+        {
+          "file": "public/fonts/jetbrains-mono-latin-400-normal.woff2",
+          "credit": "JetBrains Mono 400 — The JetBrains Mono Project Authors"
+        }
+      ]
+    },
+    {
+      "heading": "Art",
+      "lines": [
+        "The title skyline and the interface are drawn in code",
+        "No generated images ship in this build"
+      ],
+      "assets": [
+        {
+          "file": "public/brand/logo.svg",
+          "credit": "Logo and crown mark — made for this game"
+        },
+        {
+          "file": "public/brand/logo-horizontal.svg",
+          "credit": "Horizontal logo — made for this game"
+        },
+        {
+          "file": "public/brand/logo-animated.svg",
+          "credit": "Animated logo reveal — made for this game"
+        },
+        {
+          "file": "public/favicon.svg",
+          "credit": "Favicon — made for this game"
+        }
+      ]
+    },
+    {
+      "heading": "Development tools",
+      "lines": [
+        "Claude Code (Anthropic) — programming assistance"
+      ]
+    },
+    {
+      "heading": "Thanks",
+      "lines": [
+        "Everyone who keeps a lamp lit in Old Veyra"
+      ]
+    }
+  ]
+}

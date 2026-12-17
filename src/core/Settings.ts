@@ -33,6 +33,33 @@ export const SETTINGS_DEFAULTS: Settings = {
   difficulty: 'standard'
 };
 
+export type SettingGroup = 'graphics' | 'audio' | 'controls' | 'accessibility';
+
+export type SettingField =
+  | { key: keyof Settings; group: SettingGroup; label: string; kind: 'select'; options: { value: string | number; label: string }[] }
+  | { key: keyof Settings; group: SettingGroup; label: string; kind: 'slider'; min: number; max: number; step: number; format: 'percent' | 'x' }
+  | { key: keyof Settings; group: SettingGroup; label: string; kind: 'toggle' };
+
+// One schema: the settings screen is generated from this list; sanitize() enforces the same ranges.
+export const SETTINGS_SCHEMA: SettingField[] = [
+  { key: 'graphicsTier', group: 'graphics', label: 'Quality', kind: 'select',
+    options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }] },
+  { key: 'pixelRatioCap', group: 'graphics', label: 'Resolution scale cap', kind: 'select',
+    options: [{ value: 1, label: '1.0×' }, { value: 1.25, label: '1.25×' }, { value: 1.5, label: '1.5×' }, { value: 2, label: '2.0×' }] },
+  { key: 'volumeMaster', group: 'audio', label: 'Master', kind: 'slider', min: 0, max: 1, step: 0.05, format: 'percent' },
+  { key: 'volumeMusic', group: 'audio', label: 'Music', kind: 'slider', min: 0, max: 1, step: 0.05, format: 'percent' },
+  { key: 'volumeSfx', group: 'audio', label: 'Effects', kind: 'slider', min: 0, max: 1, step: 0.05, format: 'percent' },
+  { key: 'volumeVoice', group: 'audio', label: 'Voice', kind: 'slider', min: 0, max: 1, step: 0.05, format: 'percent' },
+  { key: 'mouseSensitivity', group: 'controls', label: 'Mouse sensitivity', kind: 'slider', min: 0.1, max: 3, step: 0.1, format: 'x' },
+  { key: 'invertY', group: 'controls', label: 'Invert vertical look', kind: 'toggle' },
+  { key: 'difficulty', group: 'accessibility', label: 'Difficulty', kind: 'select',
+    options: [{ value: 'standard', label: 'Standard' }, { value: 'story', label: 'Story' }] },
+  { key: 'subtitleSize', group: 'accessibility', label: 'Subtitle size', kind: 'select',
+    options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }] },
+  { key: 'cameraShake', group: 'accessibility', label: 'Camera shake', kind: 'toggle' },
+  { key: 'flashReduction', group: 'accessibility', label: 'Reduce flashes', kind: 'toggle' }
+];
+
 const SETTINGS_KEY = 'crownfall.settings.v1';
 const SETTINGS_VERSION = 1;
 
