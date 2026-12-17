@@ -15,6 +15,7 @@ export interface Settings {
   cameraShake: boolean;
   flashReduction: boolean;
   subtitleSize: 'small' | 'medium' | 'large';
+  bookTextSize: 'small' | 'medium' | 'large';   // The Veyra Archives body text: 17 / 19.5 / 22 px at 1080p
   difficulty: Difficulty;
 }
 
@@ -30,6 +31,7 @@ export const SETTINGS_DEFAULTS: Settings = {
   cameraShake: true,
   flashReduction: false,
   subtitleSize: 'medium',
+  bookTextSize: 'medium',
   difficulty: 'standard'
 };
 
@@ -55,6 +57,8 @@ export const SETTINGS_SCHEMA: SettingField[] = [
   { key: 'difficulty', group: 'accessibility', label: 'Difficulty', kind: 'select',
     options: [{ value: 'standard', label: 'Standard' }, { value: 'story', label: 'Story' }] },
   { key: 'subtitleSize', group: 'accessibility', label: 'Subtitle size', kind: 'select',
+    options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }] },
+  { key: 'bookTextSize', group: 'accessibility', label: 'Archives text size', kind: 'select',
     options: [{ value: 'small', label: 'Small' }, { value: 'medium', label: 'Medium' }, { value: 'large', label: 'Large' }] },
   { key: 'cameraShake', group: 'accessibility', label: 'Camera shake', kind: 'toggle' },
   { key: 'flashReduction', group: 'accessibility', label: 'Reduce flashes', kind: 'toggle' }
@@ -87,6 +91,8 @@ function sanitize(s: Partial<Settings>): Settings {
     flashReduction: !!s.flashReduction,
     subtitleSize: (['small', 'medium', 'large'] as const).includes(s.subtitleSize as any)
       ? s.subtitleSize as Settings['subtitleSize'] : SETTINGS_DEFAULTS.subtitleSize,
+    bookTextSize: (['small', 'medium', 'large'] as const).includes(s.bookTextSize as any)
+      ? s.bookTextSize as Settings['bookTextSize'] : SETTINGS_DEFAULTS.bookTextSize,
     difficulty: s.difficulty === 'story' ? 'story' : 'standard'
   };
 }

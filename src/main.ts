@@ -4,7 +4,7 @@ import { sm } from './core/StateMachine';
 import { Loop } from './core/Loop';
 import { Input } from './core/Input';
 import { settings } from './core/Settings';
-import { saves } from './core/Save';
+import { saves, SAVE_KEY } from './core/Save';
 import { openGameInit } from './core/OpenGame';
 import { events } from './core/Events';
 import { createRenderer, RendererBundle } from './render/Renderer';
@@ -70,21 +70,25 @@ export function startApp(root: HTMLElement = document.body): App {
 
   // Title → Game → Ending transitions. (Prompt 06+ populates GAME; here we just park.)
   const title = new TitleUi();
-  let archivesOpen = false;
-  events.on('ui:screen', ({ screen, open }) => { if (screen === 'archives') archivesOpen = open; });
 
   events.on('state:enter', ({ state }) => {
     document.body.dataset.state = state;
     if (state === 'title') title.show();
     else title.hide();
     if (state === 'archives') {
-      // Prompt 03 owns the book reader and announces it with ui:screen. Until it exists, never strand the player.
-      window.setTimeout(() => {
-        if (sm.state === 'archives' && !archivesOpen) {
-          events.emit('notice', { text: 'The Veyra Archives are still being bound. Try again in a later build.', ms: 3200 });
-          sm.enter('title');
-        }
-      }, 120);
+      // The Veyra Archives (Prompt 03) is a lazy chunk: it is fetched only now, never before the title.
+      import('./book').then(m => {
+        if (sm.state !== 'archives') return;
+        return m.openArchives({
+          onClose: () => sm.enter('title'),
+          // Play from any page: continue the saved game if there is one, otherwise start a new one. Never destructive.
+          onPlay: () => { if (localStorage.getItem(SAVE_KEY)) saves.read(); sm.enter('game'); }
+        });
+      }).catch(err => {
+        console.error('[archives]', err);
+        events.emit('notice', { text: 'The Veyra Archives could not be opened.', ms: 3200 });
+        sm.enter('title');
+      });
     }
     if (state === 'game') {
       // Placeholder for Prompt 06: leave the canvas empty but interactive.

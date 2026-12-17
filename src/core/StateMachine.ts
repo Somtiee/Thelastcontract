@@ -6,7 +6,7 @@ export type GameState = 'boot' | 'title' | 'archives' | 'game' | 'ending';
 const ALLOWED: Record<GameState, GameState[]> = {
   boot:     ['title'],
   title:    ['archives', 'game'],
-  archives: ['title'],
+  archives: ['title', 'game'],   // the reader's Play button
   game:     ['title', 'ending'],
   ending:   ['title']
 };

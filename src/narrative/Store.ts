@@ -88,6 +88,13 @@ export const narrative = {
 
   revealShard(): void { saves.patch({ shardRevealed: true }); },
 
+  /** A contract counts as complete once its resolution is recorded, or its `<id>Complete` flag is set (dev hooks,
+   *  tests and later prompts may set the flag directly). Read-only; the book's spoiler seals use it. */
+  contractComplete(id: ContractId): boolean {
+    const s = saves.get();
+    return s.resolutions[id] !== undefined || s.flags[`${id}Complete`] === true;
+  },
+
   // Derived — testimonies count, shelters count.
   testimonyCount(): number { return saves.get().testimony.length; },
   shelterCount(): number {
