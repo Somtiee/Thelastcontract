@@ -28,8 +28,9 @@ const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'
 /** Straight quotes to typographic ones; *em* and **strong**. Input is plain text; output is safe HTML. */
 export function inline(src: string): string {
   let s = esc(src.trim());
-  s = s.replace(/(^|[\s(\[—–-])"/g, '$1\u201C').replace(/"/g, '\u201D');
-  s = s.replace(/(^|[\s(\[—–-])'/g, '$1\u2018').replace(/'/g, '\u2019');
+  // A quote opens at the start, after space or an opening mark (also after `*` and an escaped entity's `;`).
+  s = s.replace(/(^|[\s(\[—–*;-])"/g, '$1\u201C').replace(/"/g, '\u201D');
+  s = s.replace(/(^|[\s(\[—–*;-])'/g, '$1\u2018').replace(/'/g, '\u2019');
   s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
   return s;
 }

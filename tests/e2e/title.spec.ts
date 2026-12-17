@@ -50,8 +50,10 @@ test('the whole menu works with the keyboard alone', async ({ page }) => {
   await expect(page.locator('#credits-screen')).toHaveCount(0);
   await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
   expect(await active(page)).toBe('archives');
-  await page.keyboard.press('Enter'); // until Prompt 03's reader exists, the title takes the player back
+  await page.keyboard.press('Enter'); // The Veyra Archives open on the contents; Esc leaves them
   await page.waitForFunction(() => document.body.dataset.state === 'archives');
+  await expect(page.locator('#archives[data-view="contents"]')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.body.dataset.state === 'title');
   await expect(page.locator('#title-ui')).toHaveAttribute('data-phase', 'menu');
   expect(await active(page)).toBe('archives');
