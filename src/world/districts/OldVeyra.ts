@@ -172,6 +172,9 @@ export function buildOldVeyra(): OldVeyraLevel {
     spawn: { pos: V(0, 0, -8), yaw: 0 },
     points: {
       prologue: { pos: V(0, 0, -8), yaw: 0 },
+      prologue_signal_box: { pos: V(0, 0, 10), yaw: Math.PI },
+      prologue_patrol_a: { pos: V(-3, 0, 14), yaw: Math.PI },
+      prologue_patrol_b: { pos: V(3, 0, 14), yaw: Math.PI },
       c001_entry: { pos: V(0, STREET + 6.4, 14), yaw: Math.PI },
       c001_hall_floor: { pos: V(0, STREET + 0.6, 0), yaw: 0 },
       c001_valve_n: { pos: V(-9, STREET + 1.5, -10), yaw: 0 },

@@ -14,13 +14,18 @@ import { CameraRig } from './CameraRig';
 import { Wraith } from './Wraith';
 import { DashTrail } from './DashTrail';
 import { Interactions } from '../world/Interactable';
-import { can, GATES } from './Abilities';
+import { can, GATES, hasAbility } from './Abilities';
 import { hints } from '../ui/kit';
+import { Combat } from '../combat/Combat';
+import { EncounterDirector, type Encounter } from '../combat/EncounterDirector';
+import { MissionRunner } from '../narrative/Missions';
+import { Hud } from '../ui/hud/Hud';
+import { narrative } from '../narrative/Store';
 
 export type LevelName = 'greybox' | 'stub' | 'old-veyra' | 'underline' | 'glass' | 'spire';
 
-type Latched = 'jump' | 'dash' | 'strike' | 'parry' | 'shockwave' | 'interact';
-const LATCHED: ReadonlySet<string> = new Set<Latched>(['jump', 'dash', 'strike', 'parry', 'shockwave', 'interact']);
+type Latched = 'jump' | 'dash' | 'strike' | 'parry' | 'shockwave' | 'interact' | 'overdrive' | 'echoSense';
+const LATCHED: ReadonlySet<string> = new Set<Latched>(['jump', 'dash', 'strike', 'parry', 'shockwave', 'interact', 'overdrive', 'echoSense']);
 const MOVES: ReadonlySet<string> = new Set(['moveForward', 'moveBack', 'moveLeft', 'moveRight', 'jump', 'dash', 'sprint']);
 
 export interface PlayStats { speed: number; grounded: boolean; mode: string; anim: string; latencySteps: number; latencyMs: number; controllerMs: number; cameraMs: number }
@@ -30,6 +35,10 @@ export class Play {
   readonly controller: Controller;
   readonly rig: CameraRig;
   readonly interactions: Interactions;
+  readonly combat: Combat;
+  readonly encounters: EncounterDirector;
+  readonly missions: MissionRunner;
+  readonly hud: Hud;
   private trail = new DashTrail();
   private sun: THREE.DirectionalLight;
   /** A cool light from beyond Wraith, opposite the camera: it lights only his grazing edges, so the matte black body
@@ -53,6 +62,7 @@ export class Play {
   private hintTimer = 0;
   /** Set by the capture hooks: the page's own frames only draw, and the test drives step + view. */
   manual = false;
+  defeated = false;
 
   private constructor(readonly r: RendererBundle, private input: Input, readonly level: Level, readonly wraith: Wraith) {
     const look = level.look;
@@ -79,6 +89,24 @@ export class Play {
     this.rig = new CameraRig(r.camera, level.collision);
     this.scene.add(wraith.root, this.trail.mesh);
 
+    this.combat = new Combat(this.controller, wraith, wraith.graph);
+    this.scene.add(this.combat.fx.root, this.combat.beams.root);
+    this.encounters = new EncounterDirector(this.combat, level.points);
+    this.scene.add(this.encounters.root);
+    this.missions = new MissionRunner({
+      playerPos: () => ({ x: this.controller.pos.x, y: this.controller.pos.y, z: this.controller.pos.z }),
+      points: level.points,
+      startEncounter: (id) => this.startEncounter(id)
+    });
+    this.hud = new Hud([
+      { id: 'strike', label: 'Strike', key: 'LMB' },
+      { id: 'parry', label: 'Aegis', key: 'RMB' },
+      { id: 'resonance2', label: 'Shockwave', key: 'R' },
+      { id: 'mind1', label: 'Echo', key: 'F' },
+      { id: 'ghost1', label: 'Dash', key: 'Q' }
+    ]);
+    this.hud.mount();
+
     this.interactions = new Interactions(document.body);
     for (const it of level.interactables) this.offs.push(this.interactions.register(it));
 
@@ -91,7 +119,14 @@ export class Play {
       }),
       events.on('player:jump', () => wraith.graph.jumped()),
       events.on('player:land', ({ impact }) => wraith.graph.landed(impact)),
-      events.on('player:dash', () => { wraith.graph.dashed(); this.trail.burst(0.2); })
+      events.on('player:dash', () => { wraith.graph.dashed(); this.trail.burst(0.2); }),
+      events.on('interact:use', ({ id }) => {
+        this.missions.onInteract(id);
+        if (id.startsWith('clue.')) { if (narrative.foundClue(id)) events.emit('insight:gain', { total: narrative.state().insight, reason: 'clues' }); }
+      }),
+      events.on('mission:step', ({ objective }) => this.hud.setObjective(objective)),
+      events.on('hit:land', (p) => { if (p.kind === 'player') this.combat.playerMelee(p.damage); }),
+      events.on('player:defeat', () => { this.defeated = true; }),
     );
     // On-screen key prompts, never a modal box (bible §5.3); they fade once the player is moving.
     this.hintEl = hints([[['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Phase Dash'], [['E'], 'Interact'], [['Esc'], 'Pause']]);
@@ -133,6 +168,54 @@ export class Play {
     this.latched.clear();
   }
 
+  /** Begin a contract. The runner emits mission:step so the HUD updates. */
+  beginContract(contract: import('../narrative/Missions').Contract): void {
+    this.missions.begin(contract);
+    if (contract.id === 'prologue') {
+      events.emit('notice', { text: 'HOLLOW: You weren\u2019t on the list. Now you make it.', ms: 5200 });
+      // The runner starts at step 0 "open" which is a cutscene; skip it so control is already in place.
+      this.missions.jumpTo('rooftops');
+    }
+  }
+
+  /** Start a scripted encounter by id. Currently only the Prologue patrol is defined. */
+  async startEncounter(id: string): Promise<boolean> {
+    const enc = this.scripts[id];
+    if (!enc) { events.emit('notice', { text: `No encounter '${id}'`, ms: 2000 }); return true; }
+    return this.encounters.start(enc);
+  }
+
+  /** The encounter data tables that this prompt ships. */
+  readonly scripts: Record<string, Encounter> = {
+    'prologue.patrol': {
+      id: 'prologue.patrol',
+      arena: 'prologue_signal_box',
+      radius: 8,
+      winCondition: 'clearAll',
+      waves: [{ spawns: [{ kind: 'warden-drone', at: 'prologue_patrol_a' }, { kind: 'warden-drone', at: 'prologue_patrol_b' }] }]
+    },
+    'c003.memorial': {
+      id: 'c003.memorial',
+      arena: 'c003_memorial',
+      radius: 12,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'warden-frame', at: 'c003_memorial', faction: 'warden' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }] }
+      ]
+    }
+  };
+
+  /** Respawn at the last mission checkpoint (or the level spawn). Clears defeat and resets Integrity. */
+  restartAtCheckpoint(): void {
+    const markerId = this.missions.restartCheckpoint();
+    const spot = (markerId && this.level.points[markerId]) ? this.level.points[markerId] : this.level.spawn;
+    this.encounters.stop();
+    this.combat.reset();
+    this.defeated = false;
+    this.respawn(spot);
+    events.emit('player:respawn', { at: this.controller.time });
+  }
+
   private surface() {
     return this.controller.inWater() ? 'water' as const : this.controller.groundSurface;
   }
@@ -164,13 +247,23 @@ export class Play {
       this.pendingInput = null;
     }
 
-    // Combat moves are animation only in this prompt (hits and enemies arrive in Prompt 06).
+    // Combat moves: Pulse Strike / Aegis / Shockwave resolve against enemies via the Combat module.
     const g = this.wraith.graph;
-    if (this.take('strike') && g.strike()) this.combatUntil = c.time + 3;
-    if (this.take('parry') && g.play('parry')) this.combatUntil = c.time + 3;
-    if (this.take('shockwave') && g.play('shockwave')) this.combatUntil = c.time + 3;
+    if (this.take('strike')) { if (this.combat.strike()) { g.strike(); this.combatUntil = c.time + 3; } }
+    if (this.take('parry')) { if (this.combat.parry()) { g.play('parry'); this.combatUntil = c.time + 3; } }
+    if (this.take('shockwave')) { if (this.combat.shockwave()) { g.play('shockwave'); this.combatUntil = c.time + 3; } }
+    if (this.take('overdrive')) { if (hasAbility('resonance3')) this.combat.overdriveActivate(); }
+    if (this.take('echoSense')) events.emit('echo:ping', { at: c.time, radius: hasAbility('mind2') ? 40 : 25 });
     this.wraith.setVisor(c.time < this.combatUntil);
     if (this.take('interact')) this.interactions.use();
+
+    // Combat tick runs at the fixed step for determinism.
+    this.combat.update(dt);
+    this.encounters.update(dt);
+    this.missions.tick();
+
+    // Dying: stop updating until re-sync. The defeat card is shown from outside (main.ts).
+    if (this.defeated) return;
 
     this.wraith.update(dt, {
       speed: c.horizontalSpeed(), grounded: c.grounded, vy: c.vel.y, mode: c.mode,
@@ -222,6 +315,22 @@ export class Play {
     this.rim.position.set(2 * this.visualPos.x - cam.x, this.visualPos.y + 3.5, 2 * this.visualPos.z - cam.z);
     this.rim.target.position.set(this.visualPos.x, this.visualPos.y + 1.1, this.visualPos.z);
     this.rain?.update(dt, this.r.camera);
+
+    // Camera shake honours the setting.
+    if (this.combat.shakeMs > 0 && settings.get().cameraShake) {
+      const s = this.combat.shakeAmp * (this.combat.shakeMs / 200);
+      this.r.camera.position.x += (Math.random() * 2 - 1) * s * 0.08;
+      this.r.camera.position.y += (Math.random() * 2 - 1) * s * 0.08;
+    }
+    // HUD objective distance.
+    const d = this.missions.distanceToMarker();
+    this.hud.setDistance(d);
+    // Ability cooldown rings (simple: ready or not).
+    this.hud.setAbility('strike', 1, false);
+    this.hud.setAbility('parry', 1, false);
+    this.hud.setAbility('resonance2', this.combat.resonance >= 35 ? 1 : this.combat.resonance / 35, !hasAbility('resonance2'));
+    this.hud.setAbility('mind1', 1, !hasAbility('mind1'));
+    this.hud.setAbility('ghost1', this.controller.dashReady() ? 1 : 0.2, !hasAbility('ghost1'));
   }
 
   draw(): void { this.r.renderer.render(this.scene, this.r.camera); }
@@ -257,6 +366,10 @@ export class Play {
     this.hintEl.remove();
     this.interactions.dispose();
     this.trail.dispose();
+    this.encounters.dispose();
+    this.combat.dispose();
+    this.hud.dispose();
+    this.missions.dispose();
     this.wraith.dispose();
     this.rain?.dispose();
     this.level.dispose();

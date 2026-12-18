@@ -47,6 +47,28 @@ export type EventMap = {
   'ui:sound': { kind: 'focus' | 'confirm' | 'back' | 'toggle' | 'start' | 'error' };
   'ui:screen': { screen: 'title' | 'settings' | 'credits' | 'archives'; open: boolean };
 
+  // Combat (Prompt 06). Pure value payloads; three.js types stay out of the bus.
+  'fx:spark': { at: [number, number, number]; count: number };
+  'fx:ring': { at: [number, number, number] };
+  'hit:land': { who: string; kind: 'player' | 'enemy'; damage: number; at: [number, number, number] };
+  'hit:parry': { who: string };
+  'hit:shockwave': { at: [number, number, number]; count: number };
+  'enemy:defeated': { kind: string; at: [number, number, number] };
+  'player:integrity': { value: number; max: number };
+  'player:resonance': { value: number; max: number };
+  'player:defeat': { at: number };
+  'player:respawn': { at: number };
+  'echo:ping': { at: number; radius: number };
+  'rep:pulse': { faction: 'directorate' | 'dominion' | 'public'; dir: 'up' | 'down' };
+
+  // Missions / encounters.
+  'mission:step': { contract: string; step: string; objective: string; marker: string | null };
+  'mission:complete': { contract: string };
+  'mission:flag': { key: string; value: boolean };
+  'encounter:start': { id: string; arena: string };
+  'encounter:end': { id: string; win: boolean };
+  'insight:gain': { total: number; reason: string };
+
   // Misc
   'notice': { text: string; ms?: number };
 };

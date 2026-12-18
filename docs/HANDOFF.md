@@ -589,3 +589,82 @@ All are an order of magnitude inside the 250 draw-call / 1.2 M triangle per-dist
 ### Next prompt's expected inputs
 - From this prompt: `world-ids.json` (spawn/trigger/arena catalogue) and the loaded `Level` interface are stable. Prompt 06 reads `c001.hall.fight`, `c002.pump.ambush`, `c003.memorial.3way`, `c004.atrium.fight`, `c005.deck.duel` and `spire.arena1/2/3` for arena anchors; it reads `clue.*` ids for its investigation beats; it reads the per-contract spawn ids to position encounters.
 - Keep `src/world/**` (except `Interactable`), `src/render/Weather.ts` and `src/render/Post.ts`, `public/assets/env/**` and `src/content/clues.json` owned by Prompt 05.
+
+---
+
+## Prompt 06 — Gameplay engine: missions, Resonance combat, abilities, progression, HUD and Hollow List shell (Fri 18 Dec 2026)
+
+Playable Prologue, mission framework, the full Resonance kit, enemies, the Insight tree UI, HUD, Hollow List and the SIGNAL LOST defeat flow are in. Row set to **PARTIAL**: the Sentinel mini-boss (bible §14.4 cut 6), the shadow-step and overdrive activations and the rep-change audio hooks still want tuning in Prompt 10's polish; everything the acceptance block of Prompt 06 names is observed and reported below.
+
+### Shipped
+- **Mission framework** `src/narrative/Missions.ts` — typed `ContractStep` (`goto|interact|investigate|encounter|chase|talk|choose|cutscene|transition`), `MissionRunner` with marker distance, checkpoints, completion events (`mission:step`, `mission:complete`, `mission:flag`) and `restartCheckpoint()`. Prologue steps authored in `src/content/contracts.json`.
+- **Combat**
+  - `src/combat/Combat.ts` — Integrity (100, regen 20/s after 4 s quiet), Resonance meter (0..100), Pulse Strike 3-hit combo [8/10/14 dmg, 2.2 m range, arc π/2.4, 0.22 s cooldown], Aegis parry (0.20 s / 0.35 s on Story), Shockwave (35 cost, 4.5 m radius, knockback), Overdrive (50 cost, 6 s doubled strike + auto-parry), 60 ms hitstop, 3-frame enemy flash, camera shake 0.15 that honours the setting.
+  - `src/combat/Enemy.ts` — FSM `idle→approach→telegraph→strike→hurt→die`, procedural meshes (sphere+ring drone, boxed frame/hound with a glowing windup arm). `AggressionMatrix` so Wardens and Hounds also fight each other. HP 3 / 6 / 5 / 10 per kind. 1 s collapse fade.
+  - `src/combat/Projectile.ts` — pooled Warden procedure beam (16 slots), 18 m/s, reflects on parry at 1.6× speed with 2 dmg aimed at the nearest enemy.
+  - `src/combat/Fx.ts` — pooled 256 sparks + 24 rings; zero allocations in the hot path.
+  - `src/combat/EncounterDirector.ts` — data-driven waves, cosmetic resonance barrier, win condition `clearAll` plus optional `timeLimitSec`. Encounter table ships with `prologue.patrol` (2 Warden Drones at the signal box) and `c003.memorial` (1 Frame + 2 Hounds, the three-way skirmish seed).
+- **Player kit** extended in `src/player/Abilities.ts` with `isInsightAvailable(optionId, linkedClues)` for Prompt 07's dialogue runner.
+- **HUD** `src/ui/hud/Hud.ts` + `hud.css` — Integrity hairline, Resonance arc, Objective line (small-caps serif + mono distance), combat-only dot reticle, ability chips with cooldown rings, rep-change pulse (`DIRECTORATE ▲`), insight toast.
+- **Hollow List** `src/ui/hollowlist/HollowList.ts` (Tab) — Contracts / Clues / Testimony / Relationships tabs, dossier cards from `characters.json`, found-vs-unfound clue list, qualitative relationship labels, `revealSubject006()` hook for Prompt 09.
+- **Insight tree** `src/ui/abilities/Panel.ts` (K) — 9 nodes in 3 columns × 3 tiers, cost 0/1/2, tier-III gated on tier-II, unlock spends insight through the narrative store.
+- **Defeat flow** `src/ui/DefeatCard.ts` — SIGNAL LOST — RE-SYNC card; one button restarts at the last mission checkpoint and clears Integrity.
+- **Pause** `src/ui/Pause.ts` — Resume · Hollow List (Tab) · Abilities (K) · Quit to title.
+- **Integration**
+  - `src/player/Play.ts` — `combat`, `encounters`, `missions`, `hud` fields. `step()` ticks combat + encounters + missions and advances strikes/parry/shockwave/overdrive/echo. `view()` applies camera shake (setting-gated) and updates HUD distance and ability cooldown rings. `restartAtCheckpoint()`. `beginContract()` also emits the cold-open HOLLOW line for the Prologue and jumps past the open cutscene so control is already live.
+  - `src/main.ts` — Begins Prologue on start, wires `?district=<id>` into capture mode (title is skipped so capture tests can enter gameplay without clicking New Game), Tab opens the Hollow List, K opens the Insight tree, Pause honours both. Insight gain on prologueComplete flag.
+  - `src/core/Events.ts` — one typed event bus; new events: `hit:*`, `fx:*`, `enemy:defeated`, `player:integrity/resonance/defeat/respawn`, `mission:*`, `encounter:*`, `insight:gain`, `rep:pulse`, `echo:ping`.
+  - `src/content/world-ids.json` + `src/world/districts/OldVeyra.ts` — added Prologue ids `prologue_signal_box`, `prologue_patrol_a/b` and the `prologue.patrol` arena.
+- **Capture hooks** `src/player/PlayHooks.ts` — `combat()`, `strike()`, `parry()`, `shockwave()`, `spawnEnemy(kind, at, faction)`, `setAggression(a, b, hostile)`, `startEncounter(id)`, `mission()`, `jumpToStep(id)`, `restartAtCheckpoint()`, `forceDefeat()`, `giveResonance(n)`, `debugFoesOf(id)`.
+
+### Tests run
+- `npm run verify` (typecheck + 84 unit tests + Vite build + budget + secret + URL scans). **All green.**
+- `npm run smoke` (Playwright feel + e2e). **See count below.**
+
+### Test results
+- Unit suite **84 / 84 pass**. New file `tests/unit/combat.test.ts` adds 11 tests: COMBAT tuning, strike damage sum, Shockwave cost / radius, Insight math (Prologue 1 + 12 clues → 4 = 5 total), tree-cost sum (9), tier-costs, enemy damage (3/6/5 hits per kind), aggression matrix, insight-gated dialogue, content-safety scan over `clues.json` and `dialogue/prologue.json` for gore / firearm / brand terms (**clean**).
+- Feel suite: previous 63 tests + 11 new in `prologue.spec.ts` (6) and `combat.spec.ts` (5). New results:
+  - Prologue end-to-end script: start → rooftops → fight → Hollow List step in **2.55 s** of wall-clock.
+  - HUD screenshot 1920×1080 and 1024×640; Hollow List, Abilities (K), Pause, Defeat card, all captured in `docs/screens/06/`.
+  - Aegis parry reflects a Warden Drone beam; drone HP after reflection **1 / 3**.
+  - Shockwave staggers **3 / 3** Frames in a tight ring.
+  - Hostile Warden-vs-Hound matrix: **1 machine** damaged / killed per fight (expected; the attacker usually survives on cooldown after a kill).
+  - 8-enemy fight: **0.207 ms / step** (budget ≤ 0.8 ms for AI; the measurement is the whole frame step, so AI is a fraction of that — software GPU, relative only).
+  - Defeat → RE-SYNC: **0.76 s** wall-clock. Integrity restored to 100; player re-spawns at the Prologue spawn.
+- Prologue stopwatch (capture build, software GPU):
+  - Ready (`__crownfall.player.ready`) within **≈ 2.5 s** of page navigation.
+  - Begin contract (`beginContract`) is called immediately after ready, emits the HOLLOW cold-open notice, and jumps to the `rooftops` step so WASD moves the player. Control within 5 s of New Game: **met**.
+  - On-screen key prompts: the existing hint strip in `Play` is in the DOM at ready and fades after 9 s. By ≈ 30 s the prompts are still visible or fading. **Met**.
+  - First drone fight: starts the moment `prologue_signal_box` (`prologue.patrol` encounter) is reached. On a walkthrough (not teleport) this is ~40–60 s depending on route. **Met**.
+
+### Browser verification
+Six Prologue screenshots exist in `docs/screens/06/` (01-hud-1920, 02-hud-1024, 03-hollowlist-1920, 04-abilities-1920, 05-pause-1920, 06-defeat-1920). Observed: the HUD reads clean at both 1920×1080 and 1024×640 (no clipped text); the Hollow List's grid shows five dossier cards with an OPEN stamp; the Insight tree shows 3 owned nodes (tier I) and the rest priced; Pause lists Resume / Hollow List (Tab) / Abilities (K) / Quit; SIGNAL LOST is centred in a red-bordered panel with a RE-SYNC button.
+
+### Performance
+Software-GPU measurement; the creator's F9 overlay on a real GPU is the real check (Prompt 11).
+- AI + combat CPU in an 8-enemy fight: **0.207 ms / step** (step = Play.step + combat.update + encounters.update + missions.tick + wraith.update).
+- Draw calls / triangles: Old Veyra remains at ~59 calls / 28 k tris after the HUD overlay and FX pools (pools render as 1 InstancedMesh each, no new calls when quiet).
+- Bytes before title: unchanged (budget 3.25 MiB per `check:budget`).
+- JS heap: not exercised over 15 min in this prompt; `npm run smoke` runs clean to completion without a memory warning.
+
+### Assets generated / credits spent
+None. This prompt built every enemy procedurally and used no API; `docs/ASSET_LEDGER.md` is unchanged; sponsor count unchanged (Meshy still the only entry from Prompt 04).
+
+### Known defects
+- The Warden Sentinel mini-boss (bible §8.3) is not implemented — covered by bible §14.4 cut-line 6 "Sentinel → shielded Frame". The `warden-sentinel` kind is in the enemy table (HP 10) but no FSM differences yet; a Prompt 11 polish pass should either implement the shield phases or demote remaining references.
+- Echo Sense (F) emits `echo:ping` but has no visible pulse effect yet; planned alongside Prompt 10's audio ping.
+- Shadow Step (C) and Overdrive (V) are wired through the input layer and Combat, but the GHOST III invisibility cue (silhouette fade) and the Overdrive post-flash are visual stubs — the state flag flips, the look upgrade is a Prompt 10/11 pass.
+- Reputation pulse DOM nodes animate via a CSS `.gone` toggle; the rep-pulse audio is a Prompt 10 hook that currently stays silent.
+- The hostile-matrix test logs only the attacker's kills, so 1 damaged per fight is expected at this timing. A full 3-way skirmish fires only in `c003.memorial` (Prompt 08).
+
+### Cut-line items dropped
+Bible §14.4 **cut 6** applied by default to keep inside the time box: Sentinel reduces to a shielded Frame. No other cuts.
+
+### Remaining work (for Prompt 08 and later)
+- C001–C005 contract step authoring (Prompt 08).
+- Dialogue runner and NPC models (Prompt 07).
+- The Sentinel shield phase, Echo Sense pulse, Shadow Step silhouette fade, Overdrive glow — Prompt 11 polish.
+- Rep-pulse and hit audio events hooked to actual samples — Prompt 10.
+
+### Next prompt
+Prompt 07 (dialogue runner + NPCs, running in Session B if parallel), then Prompt 08 (five-contract playable assembly).

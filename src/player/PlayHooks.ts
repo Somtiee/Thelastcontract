@@ -111,7 +111,54 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
       return { pixels: n, heightPx: n ? maxY - minY + 1 : 0, meanDiff: n ? sum / n / 3 : 0, buffer: [size.x, size.y] };
     },
     pointer() { return { locked: input.locked, refused: input.refused }; },
-    respawn() { play.respawn(); }
+    respawn() { play.respawn(); },
+    // Prompt 06 hooks
+    combat() {
+      const { combat } = play;
+      return {
+        integrity: combat.integrity, resonance: combat.resonance,
+        parryWindow: combat.parryWindow(), overdrive: combat.overdrive,
+        defeated: combat.defeated,
+        enemies: combat.enemies.map(e => ({ id: e.id, kind: e.kind, faction: e.faction, hp: e.hp, maxHp: e.maxHp, alive: e.alive, telegraph: e.telegraph, pos: v(e.position) })),
+        beams: combat.beams.active().map(b => ({ pos: v(b.position), dir: v(b.direction), reflected: b.reflected }))
+      };
+    },
+    strike() { return play.combat.strike(); },
+    parry() { return play.combat.parry(); },
+    shockwave() { return play.combat.shockwave(); },
+    async spawnEnemy(kind: 'warden-drone' | 'warden-frame' | 'hound', at: V3, faction?: 'warden' | 'hound') {
+      const { Enemy } = await import('../combat/Enemy');
+      const e = new Enemy({
+        id: `test.${kind}.${at.join('_')}.${Math.random().toString(36).slice(2, 6)}`,
+        kind, faction: faction ?? (kind === 'hound' ? 'hound' : 'warden'),
+        position: new THREE.Vector3(...at),
+        getTarget: () => play.combat.getPlayerTarget(),
+        getFoes: self => play.combat.getFoesOf(self),
+        onDamage: () => {},
+        onProjectile: (origin, dir, owner) => { play.combat.beams.spawn(origin, dir, owner); },
+        onMeleeOnEnemy: (id, dmg, src) => play.combat.damageEnemyById(id, dmg, src)
+      });
+      play.combat.addEnemy(e);
+      play.encounters.root.add(e.root);
+      return e.id;
+    },
+    giveResonance(n: number) { play.combat.giveResonance(n); return play.combat.resonance; },
+    debugFoesOf(id: string) {
+      const e = play.combat.enemies.find(x => x.id === id); if (!e) return null;
+      return { id: e.id, faction: e.faction, pos: v(e.position), foes: play.combat.getFoesOf(e).map(f => ({ id: f.id, faction: f.faction })) };
+    },
+    setAggression(a: 'warden' | 'hound' | 'player', b: 'warden' | 'hound' | 'player', hostile: boolean) {
+      play.combat.aggression.set(a, b, hostile);
+    },
+    startEncounter(id: string) { return play.startEncounter(id); },
+    mission() {
+      const m = play.missions.current();
+      return m ? { id: m.id, kind: m.kind, objective: m.objective, marker: m.marker, distance: play.missions.distanceToMarker() } : null;
+    },
+    jumpToStep(id: string) { return play.missions.jumpTo(id); },
+    completeStep() { const m = play.missions.current(); return m ? play.missions.jumpTo(m.id) : false; },
+    restartAtCheckpoint() { play.restartAtCheckpoint(); },
+    forceDefeat() { play.combat.takeDamage(999); }
   };
   registerHook('player', hook);
 }

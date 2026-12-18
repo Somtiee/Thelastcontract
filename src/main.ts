@@ -12,6 +12,11 @@ import { createPerfOverlay } from './ui/PerfOverlay';
 import { installNotice } from './ui/Notice';
 import { TitleUi } from './ui/Title';
 import { PauseUi } from './ui/Pause';
+import { HollowListUi } from './ui/hollowlist/HollowList';
+import { AbilitiesUi } from './ui/abilities/Panel';
+import { DefeatCard } from './ui/DefeatCard';
+import { narrative } from './narrative/Store';
+import contractsJson from './content/contracts.json';
 
 type Shutdown = { dispose(): void };
 
@@ -106,7 +111,33 @@ export function startApp(root: HTMLElement = document.body): App {
   const devLevel = __DEV_HOOKS__ ? new URLSearchParams(location.search).get('dev') : null;
   let playToken = 0;
   let paused = false;
-  const pause = new PauseUi(() => resumePlay(), () => sm.enter('title'));
+  let hollow: HollowListUi | null = null;
+  let abilities: AbilitiesUi | null = null;
+  const defeat = new DefeatCard(() => {
+    defeat.hide();
+    play?.restartAtCheckpoint();
+    if (!paused) input.requestPointerLock();
+  });
+  function openHollowList(): void {
+    if (hollow || !play) return;
+    if (!paused) setPaused(true);
+    hollow = new HollowListUi(() => closeHollowList());
+    hollow.mount();
+  }
+  function closeHollowList(): void { hollow?.dispose(); hollow = null; }
+  function openAbilitiesUi(): void {
+    if (abilities || !play) return;
+    if (!paused) setPaused(true);
+    abilities = new AbilitiesUi(() => closeAbilitiesUi());
+    abilities.mount();
+  }
+  function closeAbilitiesUi(): void { abilities?.dispose(); abilities = null; }
+  const pause = new PauseUi({
+    onResume: () => resumePlay(),
+    onQuit: () => sm.enter('title'),
+    onHollowList: () => { pause.hide(); openHollowList(); },
+    onAbilities: () => { pause.hide(); openAbilitiesUi(); }
+  });
   function setPaused(p: boolean): void {
     if (p === paused) return;
     paused = p;
@@ -133,6 +164,11 @@ export function startApp(root: HTMLElement = document.body): App {
         if (token !== playToken || sm.state !== 'game') { p.dispose(); return; }
         play = p;
         perf.setExtra(() => p.overlay());
+        // Begin the Prologue mission unless the save already finished it.
+        const state = narrative.state();
+        const prologueDone = state.flags['prologueComplete'] === true;
+        const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
+        if (!prologueDone) { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
         if (__DEV_HOOKS__) import('./player/PlayHooks').then(h => { if (play === p) h.installPlayHooks(p, loop, input); }).catch(e => console.error('[play hooks]', e));
       })
       .catch(err => {
@@ -144,6 +180,9 @@ export function startApp(root: HTMLElement = document.body): App {
   function stopPlay(): void {
     ++playToken;
     setPaused(false);
+    closeHollowList();
+    closeAbilitiesUi();
+    defeat.hide();
     perf.setExtra(null);
     if (play) { play.dispose(); play = null; }
     if (__DEV_HOOKS__) import('./core/CaptureHooks').then(h => h.registerHook('player', null)).catch(() => {});
@@ -155,10 +194,20 @@ export function startApp(root: HTMLElement = document.body): App {
     if (!locked && !refused) setPaused(true);
   });
   events.on('input:action', ({ action, pressed }) => {
-    if (!pressed || action !== 'pause' || sm.state !== 'game' || !play) return;
-    if (!paused) { setPaused(true); if (document.pointerLockElement) document.exitPointerLock(); }
-    else if (input.refused) setPaused(false);   // no lock to win back: Esc toggles
+    if (!pressed || sm.state !== 'game' || !play) return;
+    if (action === 'pause') {
+      if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); return; }
+      if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); return; }
+      if (!paused) { setPaused(true); if (document.pointerLockElement) document.exitPointerLock(); }
+      else if (input.refused) setPaused(false);
+    } else if (action === 'hollowList') {
+      if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); } else openHollowList();
+    } else if (action === 'abilities') {
+      if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); } else openAbilitiesUi();
+    }
   });
+  events.on('player:defeat', () => { if (sm.state === 'game' && play) { setPaused(false); defeat.show(); if (document.pointerLockElement) document.exitPointerLock(); } });
+  events.on('mission:flag', ({ key, value }) => { narrative.setFlag(key, value); if (key === 'prologueComplete' && value) { narrative.addInsight(1); events.emit('insight:gain', { total: narrative.state().insight, reason: 'Prologue' }); } });
   canvas.addEventListener('mousedown', () => {
     if (sm.state === 'game' && !paused && !input.locked) input.requestPointerLock();
   });
@@ -167,6 +216,8 @@ export function startApp(root: HTMLElement = document.body): App {
   sm.enter('title');
   // The movement greybox (dev / capture only) skips the title.
   if (__DEV_HOOKS__ && devLevel === 'greybox') sm.enter('game');
+  // Capture-build tests set ?district=<id> to run gameplay tests without clicking New Game first.
+  if (__DEV_HOOKS__ && new URLSearchParams(location.search).get('district')) sm.enter('game');
 
   // Fire-and-forget OpenGame SDK init; never blocks.
   openGameInit();
@@ -184,6 +235,9 @@ export function startApp(root: HTMLElement = document.body): App {
     dispose(): void {
       stopPlay();
       pause.dispose();
+      defeat.dispose();
+      hollow?.dispose();
+      abilities?.dispose();
       perf.dispose();
       input.dispose();
       title.destroy();

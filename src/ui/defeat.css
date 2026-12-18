@@ -1,0 +1,5 @@
+.defeat-root { z-index: 70; background: rgba(5, 8, 12, 0.88); backdrop-filter: blur(2px); }
+.defeat-panel { padding: 48px 72px; background: rgba(10, 15, 22, 0.94); border: 1px solid rgba(255, 90, 42, 0.5); text-align: center; color: #e6edf5; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.defeat-title { margin: 0; font-family: var(--f-serif, Georgia, serif); font-variant: small-caps; letter-spacing: 0.22em; font-size: 28px; color: #ff5a2a; }
+.defeat-sub { margin: 0; font-family: var(--f-mono, monospace); font-size: 13px; color: rgba(230, 237, 245, 0.75); letter-spacing: 0.08em; }
+.defeat-panel .k-btn { margin-top: 8px; min-width: 180px; }

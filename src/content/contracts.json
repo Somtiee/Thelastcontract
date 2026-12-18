@@ -1,11 +1,10 @@
 [
   { "id": "prologue", "title": "Dead Men Don't Get Mail", "district": "old-veyra",
     "steps": [
-      { "id": "open", "kind": "cutscene", "objective": "" },
-      { "id": "wake", "kind": "interact", "objective": "Read the dossier.", "marker": "prologue.hideout.dossier", "checkpoint": true },
-      { "id": "rooftops", "kind": "goto", "objective": "Cross the rooftops.", "marker": "prologue.rooftops.end" },
-      { "id": "first-fight", "kind": "encounter", "objective": "Clear the Warden patrol.", "marker": "prologue.patrol" },
-      { "id": "hollowlist", "kind": "cutscene", "objective": "Open the Hollow List." }
+      { "id": "open", "kind": "cutscene", "objective": "HOLLOW: You weren't on the list. Now you make it." },
+      { "id": "rooftops", "kind": "goto", "objective": "Cross the rooftops.", "marker": "prologue_signal_box", "checkpoint": true },
+      { "id": "first-fight", "kind": "encounter", "objective": "Clear the Warden patrol.", "encounter": "prologue.patrol", "marker": "prologue_signal_box" },
+      { "id": "hollowlist", "kind": "cutscene", "objective": "Open the Hollow List.", "onComplete": "prologueComplete" }
     ]
   },
   { "id": "c001", "title": "The Architect", "subject": "sera", "district": "old-veyra", "steps": [] },

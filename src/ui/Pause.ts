@@ -4,21 +4,39 @@
 
 import { h, button, hints } from './kit';
 
+export interface PauseActions {
+  onResume: () => void;
+  onQuit: () => void;
+  onHollowList?: () => void;
+  onAbilities?: () => void;
+  onArchives?: () => void;
+  onSettings?: () => void;
+  onSave?: () => void;
+}
+
 export class PauseUi {
   private el: HTMLElement | null = null;
-  constructor(private onResume: () => void, private onQuit: () => void) {}
+  constructor(private a: PauseActions) {}
 
   private build(): HTMLElement {
-    const resume = button('Resume', { variant: 'primary', onClick: () => this.onResume() });
+    const resume = button('Resume', { variant: 'primary', onClick: () => this.a.onResume() });
     resume.dataset.action = 'resume';
-    const quit = button('Quit to title', { onClick: () => this.onQuit() });
+    const row = h('div', { class: 'k-modal-actions pause-actions' });
+    row.append(resume);
+    if (this.a.onHollowList) { const b = button('Hollow List (Tab)', { onClick: () => this.a.onHollowList!() }); b.dataset.action = 'hollowlist'; row.append(b); }
+    if (this.a.onAbilities) { const b = button('Abilities (K)', { onClick: () => this.a.onAbilities!() }); b.dataset.action = 'abilities'; row.append(b); }
+    if (this.a.onArchives) { const b = button('Archives', { onClick: () => this.a.onArchives!() }); b.dataset.action = 'archives'; row.append(b); }
+    if (this.a.onSettings) { const b = button('Settings', { onClick: () => this.a.onSettings!() }); b.dataset.action = 'settings'; row.append(b); }
+    if (this.a.onSave) { const b = button('Save', { onClick: () => this.a.onSave!() }); b.dataset.action = 'save'; row.append(b); }
+    const quit = button('Quit to title', { onClick: () => this.a.onQuit() });
     quit.dataset.action = 'quit';
+    row.append(quit);
     return h('div', { class: 'k-modal-scrim k-root play-pause', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused', id: 'pause' },
       h('div', { class: 'k-modal' },
         h('h2', { text: 'Paused' }),
-        h('p', { text: 'Click Resume to take the mouse again. Progress in this build is not saved mid-run.' }),
-        hints([[['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Dash'], [['E'], 'Interact']]),
-        h('div', { class: 'k-modal-actions' }, resume, quit)));
+        h('p', { text: 'Click Resume to take the mouse again.' }),
+        hints([[['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Dash'], [['LMB'], 'Pulse Strike'], [['RMB'], 'Aegis'], [['R'], 'Shockwave'], [['F'], 'Echo Sense'], [['E'], 'Interact']]),
+        row));
   }
 
   show(): void {

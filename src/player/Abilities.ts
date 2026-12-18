@@ -43,3 +43,11 @@ export function hasAbility(id: AbilityId): boolean {
 export function can(gate: keyof typeof GATES): boolean {
   return hasAbility(GATES[gate]);
 }
+
+/** Prompt 07's dialogue runner reads this: an option is available if MIND II is owned, or any of the option's
+ *  linked clues has been found. Pass the option's id (any string) and the clue ids it unlocks on. */
+export function isInsightAvailable(_optionId: string, linkedClues: string[] = []): boolean {
+  if (hasAbility('mind2')) return true;
+  const state = narrative.state();
+  return linkedClues.some(id => state.clues.includes(id));
+}

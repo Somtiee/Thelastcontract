@@ -2,7 +2,10 @@
   "comment": "Named spawn/trigger/arena ids per contract step. Prompt 06 reads these to place enemies and events; Prompt 08 reads them for scripting. Positions live in each district builder's `points`; this file is the catalogue of which id belongs to which step.",
   "prologue": {
     "district": "old-veyra",
-    "ids": ["prologue"]
+    "ids": ["prologue", "prologue_signal_box", "prologue_patrol_a", "prologue_patrol_b"],
+    "arenas": [
+      { "id": "prologue.patrol", "centre": "prologue_signal_box", "radius": 8 }
+    ]
   },
   "c001": {
     "district": "old-veyra",

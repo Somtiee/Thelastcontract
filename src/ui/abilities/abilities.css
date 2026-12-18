@@ -1,0 +1,20 @@
+.ab-root { z-index: 60; background: rgba(5, 8, 12, 0.72); backdrop-filter: blur(6px); }
+.ab-panel { width: min(1000px, 94vw); max-height: 86vh; background: rgba(15, 20, 28, 0.94); border: 1px solid rgba(143, 208, 255, 0.35); padding: 24px 28px; color: #e6edf5; display: flex; flex-direction: column; gap: 18px; }
+.ab-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+.ab-head h2 { font-family: var(--f-serif, Georgia, serif); font-variant: small-caps; letter-spacing: 0.08em; margin: 0; }
+.ab-insight { font-family: var(--f-mono, monospace); color: #8fd0ff; letter-spacing: 0.12em; }
+.ab-insight-num { color: #e6edf5; margin-left: 6px; }
+.ab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ab-node { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; min-height: 120px; background: rgba(10, 15, 22, 0.85); border: 1px solid rgba(143, 208, 255, 0.25); color: #e6edf5; text-align: left; font: inherit; cursor: pointer; }
+.ab-node:hover:not(:disabled) { border-color: rgba(143, 208, 255, 0.8); background: rgba(143, 208, 255, 0.05); }
+.ab-node:disabled { cursor: not-allowed; }
+.ab-node.locked { opacity: 0.45; }
+.ab-node.owned { border-color: rgba(143, 255, 159, 0.6); background: rgba(143, 255, 159, 0.03); }
+.ab-node.tree-ghost { border-left-width: 3px; border-left-color: rgba(200, 159, 255, 0.5); }
+.ab-node.tree-mind { border-left-width: 3px; border-left-color: rgba(143, 208, 255, 0.5); }
+.ab-node.tree-resonance { border-left-width: 3px; border-left-color: rgba(255, 196, 120, 0.5); }
+.ab-tier { position: absolute; top: 10px; right: 14px; font-family: var(--f-serif, Georgia, serif); font-variant: small-caps; letter-spacing: 0.08em; color: rgba(230, 237, 245, 0.55); }
+.ab-name { font-family: var(--f-serif, Georgia, serif); font-variant: small-caps; letter-spacing: 0.08em; font-size: 15px; }
+.ab-summary { font-size: 12px; color: rgba(230, 237, 245, 0.8); font-family: var(--f-mono, monospace); line-height: 1.4; }
+.ab-cost { position: absolute; bottom: 10px; right: 14px; font-size: 10px; letter-spacing: 0.14em; color: #8fd0ff; border: 1px solid rgba(143, 208, 255, 0.4); padding: 2px 8px; }
+.ab-node.owned .ab-cost { color: #8fff9f; border-color: rgba(143, 255, 159, 0.45); }
