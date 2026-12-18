@@ -63,6 +63,11 @@ export class Play {
   /** Set by the capture hooks: the page's own frames only draw, and the test drives step + view. */
   manual = false;
   defeated = false;
+  /** Set while a conversation holds the scene (Prompt 07): movement and combat input are ignored, mouse look is off. */
+  cinematic = false;
+  /** While a conversation runs: the speaker's head. The sun becomes a key from the lens side and the rim backlights them. */
+  focus: THREE.Vector3 | null = null;
+  private viewHooks = new Set<(dt: number) => void>();
 
   private constructor(readonly r: RendererBundle, private input: Input, readonly level: Level, readonly wraith: Wraith) {
     const look = level.look;
@@ -172,7 +177,7 @@ export class Play {
   beginContract(contract: import('../narrative/Missions').Contract): void {
     this.missions.begin(contract);
     if (contract.id === 'prologue') {
-      events.emit('notice', { text: 'HOLLOW: You weren\u2019t on the list. Now you make it.', ms: 5200 });
+      events.emit('notice', { text: 'HOLLOW: Six names. Five you\u2019ll recognise. Finish what you signed.', ms: 5200 });
       // The runner starts at step 0 "open" which is a cutscene; skip it so control is already in place.
       this.missions.jumpTo('rooftops');
     }
@@ -226,16 +231,18 @@ export class Play {
   step(dt: number): void {
     this.steps++;
     const inp = this.input;
-    const x = (inp.isHeld('moveRight') ? 1 : 0) - (inp.isHeld('moveLeft') ? 1 : 0);
-    const y = (inp.isHeld('moveForward') ? 1 : 0) - (inp.isHeld('moveBack') ? 1 : 0);
+    if (this.cinematic) this.latched.clear();
+    const live = !this.cinematic;
+    const x = live ? (inp.isHeld('moveRight') ? 1 : 0) - (inp.isHeld('moveLeft') ? 1 : 0) : 0;
+    const y = live ? (inp.isHeld('moveForward') ? 1 : 0) - (inp.isHeld('moveBack') ? 1 : 0) : 0;
     const len = Math.hypot(x, y) || 1;
     const k = this.speedScale / len;
     const intent: Intent = {
       move: { x: x * k, y: y * k },
       yaw: this.rig.yaw,
-      sprint: inp.isHeld('sprint'),
+      sprint: live && inp.isHeld('sprint'),
       jumpPressed: this.take('jump'),
-      jumpHeld: inp.isHeld('jump'),
+      jumpHeld: live && inp.isHeld('jump'),
       dashPressed: this.take('dash')
     };
     const c = this.controller;
@@ -288,7 +295,8 @@ export class Play {
 
   /** Per rendered frame: mouse look, interpolated body, camera, interaction focus. */
   view(alpha: number, dt: number, readMouse = true): void {
-    if (readMouse) {
+    if (this.cinematic) this.input.readMouseDelta();   // drain: the conversation owns the camera
+    else if (readMouse) {
       const m = this.input.readMouseDelta();
       if (m.x || m.y) { const s = settings.get(); this.rig.look(m.x, m.y, s.mouseSensitivity, s.invertY); }
     }
@@ -301,6 +309,7 @@ export class Play {
     root.position.copy(this.visualPos);
     root.rotation.set(0, c.prevYaw + dy * alpha, 0);
 
+    for (const h of this.viewHooks) h(dt);
     const sprinting = this.input.isHeld('sprint') && c.horizontalSpeed() > 7;
     this.rig.update(dt, this.visualPos, sprinting);
 
@@ -308,12 +317,25 @@ export class Play {
     this.trail.update(dt, this.chest, this.r.camera);
     this.interactions.update(this.chest, this.r.camera);
 
-    this.sun.position.set(this.visualPos.x + 12, this.visualPos.y + 26, this.visualPos.z - 8);
-    this.sun.target.position.copy(this.visualPos);
-    // Rim: from behind Wraith as seen by the camera, a little above.
     const cam = this.r.camera.position;
-    this.rim.position.set(2 * this.visualPos.x - cam.x, this.visualPos.y + 3.5, 2 * this.visualPos.z - cam.z);
-    this.rim.target.position.set(this.visualPos.x, this.visualPos.y + 1.1, this.visualPos.z);
+    const f = this.focus;
+    if (f) {
+      // Conversation lighting: a key from the lens side, up and to the left; the rim from behind the speaker.
+      const dx = cam.x - f.x, dz = cam.z - f.z, dl = Math.hypot(dx, dz) || 1;
+      const ux = dx / dl, uz = dz / dl;
+      this.sun.position.set(f.x + ux * 8 - uz * 5, f.y + 5, f.z + uz * 8 + ux * 5);
+      this.sun.target.position.copy(f);
+      this.sun.intensity = Math.max(this.level.look.sun, 1.8);
+      this.rim.position.set(f.x - ux * 6 + uz * 2, f.y + 3, f.z - uz * 6 - ux * 2);
+      this.rim.target.position.copy(f);
+    } else {
+      this.sun.intensity = this.level.look.sun;
+      this.sun.position.set(this.visualPos.x + 12, this.visualPos.y + 26, this.visualPos.z - 8);
+      this.sun.target.position.copy(this.visualPos);
+      // Rim: from behind Wraith as seen by the camera, a little above.
+      this.rim.position.set(2 * this.visualPos.x - cam.x, this.visualPos.y + 3.5, 2 * this.visualPos.z - cam.z);
+      this.rim.target.position.set(this.visualPos.x, this.visualPos.y + 1.1, this.visualPos.z);
+    }
     this.rain?.update(dt, this.r.camera);
 
     // Camera shake honours the setting.
@@ -356,6 +378,9 @@ export class Play {
   gates(): Record<keyof typeof GATES, boolean> {
     return { dash: can('dash'), glide: can('glide'), doubleDash: can('doubleDash'), shadowStep: can('shadowStep') };
   }
+
+  /** Run fn every rendered frame before the camera updates (conversations drive shots and NPC clips here). */
+  addViewHook(fn: (dt: number) => void): () => void { this.viewHooks.add(fn); return () => this.viewHooks.delete(fn); }
 
   /** Run fn when the session ends (capture hooks use it for their listeners). */
   onDispose(fn: () => void): void { this.offs.push(fn); }

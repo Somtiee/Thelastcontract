@@ -1,0 +1,55 @@
+{
+  "$comment": "Contract 005, The Handler (bible §4.7, §5.8), on the hangar landing deck after the harness duel. Three revelations: the channel, the Shard (shard_revealed), Quill. Mara says 'Kid' exactly once. ✦ Insight: MIND II or clue.10 (the roster) → the two stamps. Numbers: DELIVER Dir+2 rel.mara+2 Pub−1; SURRENDER Dom+2 rel.mara−3 Pub−1 (Lucien if free, else Ledger); SHELTER Pub+2 Dir−2 rel.nera+1 Testimony mara_confession, needs rel.mara ≥ 0 or 2+ Testimonies.",
+  "id": "c005",
+  "location": "glass",
+  "partner": "mara",
+  "contract": "c005",
+  "nodes": [
+    { "id": "m1", "speaker": "mara", "vo": "vo.c005.mara.enough", "line": "Enough. I didn't come here to win.", "next": "m2" },
+    { "id": "m2", "speaker": "mara", "line": "Sit. Rain's good for this. Nobody listens in the rain.", "choices": [
+      { "id": "dead", "label": "Ask why she declared him dead.", "tone": "measured", "next": "w1" },
+      { "id": "channel", "label": "Tell her you know about the channel.", "tone": "pressing", "next": "w2" },
+      { "id": "sit", "label": "Sit. Say nothing.", "tone": "silent", "next": "w3" }
+    ] },
+    { "id": "w1", "speaker": "wraith", "line": "You signed my death. Why?", "next": "m3" },
+    { "id": "w2", "speaker": "wraith", "line": "The money ran through the Division. Through you.", "next": "m3" },
+    { "id": "w3", "speaker": "wraith", "line": "…", "next": "m3" },
+    { "id": "m3", "speaker": "mara", "vo": "vo.c005.mara.hid", "line": "I didn't bury you. I hid you. There's a difference, and it's the only good thing I did that year.", "next": "m4" },
+    { "id": "m4", "speaker": "mara", "line": "They wanted you gone. Properly gone. A dead man can't be disappeared.", "next": "m5" },
+    { "id": "m5", "speaker": "mara", "vo": "vo.c005.mara.channel", "line": "And yes. I ran the channel. Rusk's orders. Money down, crews paid, trouble on schedule.", "next": "m6" },
+    { "id": "m6", "speaker": "mara", "line": "Told myself it was a drill. Then the footbridge.", "next": "w4" },
+    { "id": "w4", "speaker": "wraith", "line": "I signed the framework on trust. Yours, mostly.", "next": "m7" },
+    { "id": "m7", "speaker": "mara", "line": "You always did read the fine print after.", "choices": [
+      { "id": "stamps", "label": "Your ink. Both stamps.", "tone": "insight", "insightClue": "clue.10", "next": "w5" },
+      { "id": "why", "label": "Ask why she's here alone.", "tone": "measured", "next": "w6" },
+      { "id": "want", "label": "Ask what she actually wants.", "tone": "pressing", "next": "w7" }
+    ] },
+    { "id": "w5", "speaker": "wraith", "line": "DECEASED and RESIGNED, same day, same ink. You lost two of us that week.", "next": "m8" },
+    { "id": "m8", "speaker": "mara", "line": "Lost one. Let the other go. She'd have torn the building down. Still might.", "effects": ["flag:c005_insight"], "next": "shard" },
+    { "id": "w6", "speaker": "wraith", "line": "No squad, no drones. Why alone?", "next": "m9" },
+    { "id": "m9", "speaker": "mara", "line": "Because what I want isn't an order. Never was.", "next": "shard" },
+    { "id": "w7", "speaker": "wraith", "line": "What do you want, Mara?", "next": "m10" },
+    { "id": "m10", "speaker": "mara", "line": "What I always want. The thing you're carrying.", "next": "shard" },
+    { "id": "shard", "speaker": "mara", "vo": "vo.c005.mara.shard", "line": "You still have it, don't you? The Shard.", "effects": ["shard"], "next": "w8" },
+    { "id": "w8", "speaker": "wraith", "vo": "vo.c005.wraith.shard", "line": "I didn't steal it to use it. I stole it so nobody could.", "next": "m11" },
+    { "id": "m11", "speaker": "mara", "line": "Kid. Nobody steals a thing like that so nobody can. They steal it so nobody else can.", "next": "m12" },
+    { "id": "m12", "speaker": "mara", "vo": "vo.c005.mara.quill", "line": "Quill never accepted your death. She's been building something. A list.", "next": "w9" },
+    { "id": "w9", "speaker": "wraith", "line": "Nera.", "next": "offer" },
+    { "id": "offer", "speaker": "mara", "line": "Come back. Run the Division. Reformed. Clean. Yours. Bring the Shard, and we finish Crownfall properly. Stability, under a better hand.", "next": "decide" },
+    { "id": "decide", "speaker": "mara", "line": "Your call. Always was.", "choices": [
+      { "id": "deliver", "label": "Go back with her and agree to report.", "tone": "measured", "resolution": "DELIVER", "effects": ["resolve:c005=DELIVER", "rep.directorate+2", "rel.mara+2", "rep.public-1"], "next": "d1" },
+      { "id": "surrender", "label": "Give her to the Dominion.", "tone": "pressing", "resolution": "SURRENDER", "effects": ["resolve:c005=SURRENDER", "rep.dominion+2", "rel.mara-3", "rep.public-1"], "next": ["su1_lucien", "su1_ledger"] },
+      { "id": "shelter", "label": "Ask for her confession, on the record.", "tone": "measured", "resolution": "SHELTER", "conditions": ["rel.mara>=0 | testimony>=2"], "locked": "Needs Mara's trust, or two Testimonies", "effects": ["resolve:c005=SHELTER", "rep.public+2", "rep.directorate-2", "rel.nera+1", "testimony:mara_confession"], "next": "sh1" }
+    ] },
+    { "id": "d1", "speaker": "wraith", "line": "I'll report. You'll command, and we'll both know what that's worth.", "next": "d2" },
+    { "id": "d2", "speaker": "mara", "line": "More than nothing. Less than it should be.", "next": "d3" },
+    { "id": "d3", "speaker": "hollow", "radio": true, "cue": "rainStops", "line": "Contract 005: delivered. One name left. Look at your display.", "end": true },
+    { "id": "su1_lucien", "speaker": "wraith", "conditions": ["free:lucien"], "line": "Lucien's people are at the hangar door. He wants to talk about the channel.", "next": "su2" },
+    { "id": "su1_ledger", "speaker": "wraith", "line": "The Dominion's accountant is at the hangar door. He has questions about old transfers.", "next": "su2" },
+    { "id": "su2", "speaker": "mara", "line": "…Understood.", "next": "su3" },
+    { "id": "su3", "speaker": "hollow", "radio": true, "cue": "rainStops", "line": "Contract 005: surrendered. One name left. Look at your display.", "end": true },
+    { "id": "sh1", "speaker": "wraith", "line": "Say it on the record. All of it, from the channel to the stamp.", "next": "sh2" },
+    { "id": "sh2", "speaker": "mara", "line": "On the record. Fine. Name's Mara Voss. Commander. I ran the channel.", "next": "sh3" },
+    { "id": "sh3", "speaker": "hollow", "radio": true, "cue": "rainStops", "line": "Contract 005: sheltered. One name left. Look at your display.", "end": true }
+  ]
+}

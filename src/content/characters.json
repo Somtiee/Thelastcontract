@@ -16,8 +16,8 @@
       { "unlock": "c005", "label": "The Shard", "text": "He did not die on the footbridge. He walked out of the Spire with the Key's authorisation core, the Crown Shard, and has carried it for three years without once using it. He says he took it so that nobody could." }
     ],
     "dossier": { "subject": "WRAITH", "knownAssociates": ["nera", "mara"], "lastSeen": "Sel footbridge, 3 Frost VC 211", "risk": "critical" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/wraith-dossier.webp",
+    "portraitBust": "assets/portraits/wraith-bust.webp"
   },
   {
     "id": "nera",
@@ -35,8 +35,8 @@
       { "unlock": "ending", "label": "The hand in the margins", "text": "The handwritten notes in the margins of this copy are hers. She is HOLLOW. She sent the list." }
     ],
     "dossier": { "subject": "HOLLOW", "knownAssociates": ["wraith", "ivo"], "lastSeen": "Unknown; last official record, Night Division resignation, winter VC 211", "risk": "high" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/nera-dossier.webp",
+    "portraitBust": "assets/portraits/nera-bust.webp"
   },
   {
     "id": "sera",
@@ -53,8 +53,8 @@
       { "unlock": "c001", "label": "The logs", "text": "She kept a copy of the Crownfall activation logs. They show the Crown Key fired at 03:12 on the night of 3 Frost. The first unrest in Old Veyra was reported at 03:40. The emergency was declared before it existed." }
     ],
     "dossier": { "subject": "Contract 001", "knownAssociates": ["tamsin"], "lastSeen": "Civic Records Hall basement, Old Veyra", "risk": "high" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/sera-dossier.webp",
+    "portraitBust": "assets/portraits/sera-bust.webp"
   },
   {
     "id": "lucien",
@@ -71,8 +71,8 @@
       { "unlock": "c002", "label": "The ledger", "text": "He took Directorate money to start the unrest of 3 Frost and believed it would be a show. He kept a ledger of every payment, and it names the office that paid. 'Thirty-seven people taught me what a show costs,' he says, and I believe that he means it, which is not the same as forgiving it." }
     ],
     "dossier": { "subject": "Contract 002", "knownAssociates": ["ledger"], "lastSeen": "Velvet Lock, the Underline", "risk": "high" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/lucien-dossier.webp",
+    "portraitBust": "assets/portraits/lucien-bust.webp"
   },
   {
     "id": "ivo",
@@ -89,8 +89,8 @@
       { "unlock": "c003", "label": "The photographs", "text": "My photographs from the Sel footbridge show uniforms of the Night Division directing the crowd toward the barricade, not away from it. Their timestamp is 03:12. I also hold a witness list, which I will not print until the people on it are safe." }
     ],
     "dossier": { "subject": "Contract 003", "knownAssociates": ["nera", "tamsin"], "lastSeen": "Printworks under a laundromat, Old Veyra", "risk": "moderate" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/ivo-dossier.webp",
+    "portraitBust": "assets/portraits/ivo-bust.webp"
   },
   {
     "id": "rusk",
@@ -107,8 +107,8 @@
       { "unlock": "c004", "label": "The channel", "text": "The payments that started the unrest of 3 Frost went out through an account her office called 'continuity liaison'. The liaison was the Night Division. She keeps the unsigned Ratification Order in her desk, as if it might still be finished." }
     ],
     "dossier": { "subject": "Contract 004", "knownAssociates": ["mara"], "lastSeen": "Meridian Ministry, Glass District", "risk": "high" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/rusk-dossier.webp",
+    "portraitBust": "assets/portraits/rusk-bust.webp"
   },
   {
     "id": "mara",
@@ -125,8 +125,8 @@
       { "unlock": "c005", "label": "The burial", "text": "She ran the payments channel on the Minister's orders. She declared her officer dead so that nobody would have to make it true. 'I didn't bury you,' she told him. 'I hid you.' She has known all along that he kept the Shard." }
     ],
     "dossier": { "subject": "Contract 005", "knownAssociates": ["wraith", "rusk"], "lastSeen": "Night Division hangar deck, Glass District", "risk": "critical" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/mara-dossier.webp",
+    "portraitBust": "assets/portraits/mara-bust.webp"
   },
   {
     "id": "tamsin",
@@ -140,8 +140,8 @@
     "publicBio": "Speaker of the Old Veyra tenants' council, which meets in a former tram depot with the lights on, because it can. A supporter of the Lamp-Warden revival, though she will tell you she is only a supporter of the lights. She has organised heating rotas, pump repairs and, on one occasion, a sit-in on a Directorate checkpoint that lasted nine days and ended with the checkpoint moving. Her clipboard has been confiscated twice and returned both times.",
     "sealedLines": [],
     "dossier": { "subject": "Tamsin Oyelaran", "knownAssociates": ["sera", "ivo"], "lastSeen": "Old Veyra council hall", "risk": "low" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/tamsin-dossier.webp",
+    "portraitBust": "assets/portraits/tamsin-bust.webp"
   },
   {
     "id": "ledger",
@@ -155,7 +155,7 @@
     "publicBio": "Known in the Underline only by the name of the object he carries. He keeps the Dominion's books, settles its debts and, according to the night markets, has never once raised his voice or rounded a number in anyone's favour. Asked by this author for a comment, he replied that comments are free and therefore worth exactly that.",
     "sealedLines": [],
     "dossier": { "subject": "Ledger", "knownAssociates": ["lucien"], "lastSeen": "Velvet Lock back office", "risk": "moderate" },
-    "portraitDossier": null,
-    "portraitBust": null
+    "portraitDossier": "assets/portraits/ledger-dossier.webp",
+    "portraitBust": "assets/portraits/ledger-bust.webp"
   }
 ]

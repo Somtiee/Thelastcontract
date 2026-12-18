@@ -1,0 +1,92 @@
+/* Dialogue presentation (Prompt 07, LOOK.md target 04): letterbox bars, the speaker's portrait above the name line,
+   the quote in display italic, numbered choices with keycaps, the ✦ Insight option in amber, radio lines in a glitch
+   frame with the HOLLOW empty-circle glyph. Sizes are 1080p reference values × --ui-scale. */
+
+.dlg { position: fixed; inset: 0; z-index: var(--z-screen); pointer-events: none; color: var(--c-ink); font-family: var(--f-ui); }
+.dlg * { box-sizing: border-box; }
+body.dialogue-on .hud, body.dialogue-on .play-hints, body.dialogue-on .k-interact { opacity: 0 !important; transition: opacity var(--d-fast) linear; }
+
+/* Letterbox: two bars that push in (no crossfade of the whole screen). */
+.dlg-bar { position: absolute; left: 0; right: 0; height: calc(72px * var(--ui-scale)); background: #000; transform: scaleY(0); transition: transform var(--d-slow) var(--e-out); pointer-events: none; }
+.dlg-bar.top { top: 0; transform-origin: top; }
+.dlg-bar.bottom { bottom: 0; transform-origin: bottom; }
+.dlg.on .dlg-bar { transform: scaleY(1); }
+
+/* A soft floor of shadow behind the text so it reads over any district. */
+.dlg-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(to top, rgba(3, 3, 5, .86) 0%, rgba(3, 3, 5, .62) 42%, rgba(3, 3, 5, 0) 100%); opacity: 0; transition: opacity var(--d-med) linear; }
+.dlg.on .dlg-scrim { opacity: 1; }
+
+.dlg-panel {
+  position: absolute; left: max(48px, 6.25vw); bottom: calc(104px * var(--ui-scale)); width: min(calc(900px * var(--ui-scale)), calc(100vw - 96px));
+  pointer-events: auto; cursor: default; transform: translateY(8px); opacity: 0;
+  transition: transform var(--d-med) var(--e-out), opacity var(--d-fast) linear;
+}
+.dlg.on .dlg-panel { transform: none; opacity: 1; }
+
+/* Portrait: the square bust above the name line; radio lines swap it for the HOLLOW glyph. */
+.dlg-portrait { position: relative; margin: 0 0 calc(22px * var(--ui-scale)); width: calc(200px * var(--ui-scale)); height: calc(200px * var(--ui-scale)); min-width: 96px; min-height: 96px; background: #07080c; border-top: 1px solid var(--rim, var(--c-hair-strong)); overflow: hidden; }
+.dlg-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dlg-portrait .dlg-glyph { display: none; position: absolute; inset: 0; }
+.dlg-portrait figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; font: 400 var(--t-micro)/1 var(--f-mono); letter-spacing: .14em; color: var(--c-ink-3); background: linear-gradient(to top, rgba(3, 3, 5, .9), rgba(3, 3, 5, 0)); text-transform: uppercase; }
+.dlg-portrait.empty img { visibility: hidden; }
+
+.dlg-name { display: flex; align-items: baseline; gap: calc(22px * var(--ui-scale)); margin: 0 0 calc(10px * var(--ui-scale)); }
+.dlg-name-main { font-family: var(--f-display); font-weight: 600; font-variant: small-caps; text-transform: lowercase; font-size: max(17px, var(--t-display-s)); letter-spacing: var(--track-caps); color: var(--c-ink); }
+.dlg-plate { font: 400 max(10px, var(--t-label))/1 var(--f-mono); letter-spacing: var(--track-caps); color: var(--c-ink-3); text-transform: uppercase; }
+
+.dlg-line { margin: 0; max-width: 72ch; font-family: var(--f-display); font-style: italic; font-weight: 500; line-height: 1.3; color: var(--c-ink); text-wrap: pretty; min-height: 2.6em; }
+.dlg[data-size="small"] .dlg-line { font-size: max(16px, calc(26px * var(--ui-scale))); }
+.dlg[data-size="medium"] .dlg-line { font-size: max(18px, calc(31px * var(--ui-scale))); }
+.dlg[data-size="large"] .dlg-line { font-size: max(21px, calc(37px * var(--ui-scale))); }
+.dlg-line .rest { color: transparent; }
+.dlg-line.silent { color: var(--c-ink-3); letter-spacing: .3em; }
+
+.dlg-rule { height: 1px; background: var(--c-hair); margin: calc(22px * var(--ui-scale)) 0 calc(16px * var(--ui-scale)); width: 100%; }
+
+.dlg-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(10px * var(--ui-scale)); }
+.dlg-choice { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; column-gap: calc(14px * var(--ui-scale)); padding: calc(5px * var(--ui-scale)) 0; cursor: pointer; font-size: max(14px, calc(19px * var(--ui-scale))); line-height: 1.3; color: var(--c-ink-2); border-left: 2px solid transparent; padding-left: calc(10px * var(--ui-scale)); margin-left: calc(-12px * var(--ui-scale)); transition: color var(--d-instant) linear, border-color var(--d-instant) linear; }
+.dlg-choice:hover, .dlg-choice:focus-visible, .dlg-choice.armed { color: var(--c-ink); border-left-color: var(--c-ink); outline: none; }
+.dlg-choice:focus-visible { box-shadow: var(--focus-ring); }
+.dlg-choice kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 .2em; font: 500 max(11px, var(--t-label))/1 var(--f-mono); color: var(--c-ink-2); border: 1px solid var(--c-hair-strong); border-radius: var(--r-1); }
+.dlg-tone { font-family: var(--f-mono); font-size: .9em; width: 1.1em; text-align: center; color: var(--c-ink-3); }
+.dlg-meta { font: 400 max(10px, var(--t-micro))/1 var(--f-mono); letter-spacing: .14em; color: var(--c-ink-3); text-transform: uppercase; white-space: nowrap; }
+.dlg-choice.insight, .dlg-choice.insight .dlg-tone { color: #F2B35A; }
+.dlg-choice.insight:hover, .dlg-choice.insight.armed { color: #FFCF86; border-left-color: #F2B35A; }
+.dlg-choice.locked { cursor: not-allowed; color: var(--c-ink-4); }
+.dlg-choice.locked kbd { color: var(--c-ink-4); border-color: var(--c-hair); }
+.dlg-choice.locked:hover { border-left-color: transparent; color: var(--c-ink-4); }
+.dlg-choice.locked .dlg-meta { color: var(--c-ink-3); text-transform: none; letter-spacing: .04em; white-space: normal; text-align: right; max-width: 30ch; }
+.dlg-choice.secret .dlg-label { filter: blur(1.6px); letter-spacing: .06em; }
+
+.dlg-hint { margin-top: calc(14px * var(--ui-scale)); font: 400 max(10px, var(--t-micro))/1 var(--f-mono); letter-spacing: .12em; color: var(--c-ink-4); text-transform: uppercase; display: flex; gap: 1.6em; }
+.dlg-hint .skip { color: var(--c-accent); opacity: 0; transition: opacity var(--d-fast) linear; }
+.dlg.skipping .dlg-hint .skip { opacity: 1; }
+.dlg-subnote { position: absolute; right: max(48px, 4vw); bottom: calc(86px * var(--ui-scale)); font: 400 max(10px, var(--t-micro))/1 var(--f-mono); letter-spacing: .12em; color: var(--c-ink-3); }
+
+/* Radio: the glitch frame and the empty circle (HOLLOW, Mara's transmission, the Broadcast). */
+.dlg.radio .dlg-portrait img { display: none; }
+.dlg.radio .dlg-portrait .dlg-glyph { display: block; }
+.dlg.radio .dlg-portrait { background: repeating-linear-gradient(to bottom, rgba(234, 244, 255, .05) 0 1px, transparent 1px 3px), #05060a; border-top-color: var(--c-ink-3); }
+.dlg.radio .dlg-line { text-shadow: 1px 0 0 rgba(255, 61, 139, .35), -1px 0 0 rgba(127, 216, 255, .35); }
+.dlg-glyph circle { fill: none; stroke: var(--c-ink); stroke-width: 2.2; }
+.dlg-glyph .scan { fill: rgba(234, 244, 255, .06); }
+.dlg.radio:not(.calm) .dlg-glyph { animation: dlg-glitch 2.4s steps(1) infinite; }
+.dlg.radio.heavy:not(.calm) .dlg-glyph { animation-duration: .9s; }
+.dlg.radio:not(.calm) .dlg-panel::after { content: ''; position: absolute; left: 0; top: 0; width: calc(200px * var(--ui-scale)); height: calc(200px * var(--ui-scale)); background: linear-gradient(to bottom, transparent 0 46%, rgba(234, 244, 255, .1) 46% 49%, transparent 49%); animation: dlg-roll 3.2s linear infinite; pointer-events: none; }
+@keyframes dlg-glitch { 0%, 100% { transform: none; } 7% { transform: translateX(3px); clip-path: inset(30% 0 52% 0); } 9% { transform: translateX(-2px); clip-path: none; } 61% { transform: translateY(1px); } 63% { transform: none; } }
+@keyframes dlg-roll { from { transform: translateY(-50%); } to { transform: translateY(50%); } }
+@media (prefers-reduced-motion: reduce) { .dlg .dlg-glyph, .dlg .dlg-panel::after { animation: none !important; } }
+
+/* The card (Lucien's handwritten note) reads as paper. */
+.dlg.card .dlg-line { font-style: normal; font-weight: 500; }
+.dlg.card .dlg-plate::after { content: ' · handwritten card'; }
+
+/* Narrow / short viewports (1024×640): smaller portrait, tighter gaps; nothing clips. */
+@media (max-height: 720px) {
+  .dlg-portrait { width: 104px; height: 104px; margin-bottom: 12px; }
+  .dlg-panel { bottom: calc(60px * var(--ui-scale) + 8px); }
+  .dlg.radio:not(.calm) .dlg-panel::after { width: 104px; height: 104px; }
+  .dlg-rule { margin: 12px 0 10px; }
+  .dlg-choices { gap: 4px; }
+  .dlg-hint { margin-top: 8px; }
+}

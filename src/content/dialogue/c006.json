@@ -1,0 +1,45 @@
+{
+  "$comment": "Contract 006, the Crown Chamber (bible §5.9, §6.1). Nera reveals herself as HOLLOW. At rel.nera ≥ 1 she says his name: the subtitle shows '—' and the duckName cue drops the audio out. The final Shard choice records flag finalChoice=A|B|C; ending C shows as a locked, blurred '[There may have been another way]' unless public ≥ 4, 3+ Testimonies and rel.nera ≥ 1. Wraith may run past two sentences here (the subject is Nera).",
+  "id": "c006",
+  "location": "spire",
+  "partner": "nera",
+  "nodes": [
+    { "id": "n1", "speaker": "nera", "line": "You took the stairs. You always took the stairs when there was a lift, because a lift is a box and you hate boxes, and I hate that I still know that.", "next": "n2" },
+    { "id": "n2", "speaker": "nera", "vo": "vo.c006.nera.reveal", "line": "Five people who knew pieces. I needed you to hear all of them before you heard me.", "choices": [
+      { "id": "hollow", "label": "Name her: HOLLOW.", "tone": "measured", "next": "w1" },
+      { "id": "locker", "label": "The circle on the locker.", "tone": "pressing", "next": "w2" },
+      { "id": "look", "label": "Just look at her.", "tone": "silent", "next": "w3" }
+    ] },
+    { "id": "w1", "speaker": "wraith", "line": "HOLLOW. Every briefing, every 'clear and quiet'. I taught you that sign-off.", "next": "n3" },
+    { "id": "w2", "speaker": "wraith", "line": "The circle on the locker door. You carved it the week we were partnered, and I walked past it every night for three years and told myself it was anybody's.", "next": "n3" },
+    { "id": "w3", "speaker": "wraith", "line": "…", "next": "n3" },
+    { "id": "n3", "speaker": "nera", "vo": "vo.c006.nera.wrongway", "line": "I thought you built it. Then Ivo showed me a photograph of you going the wrong way.", "next": ["n4_many", "n4_some", "n4_none"] },
+    { "id": "n4_many", "speaker": "nera", "conditions": ["shelters>=3"], "line": "And then you kept doing it. You sheltered them, one after another, and I sat at a radio and watched you choose the hard thing on purpose.", "next": "n5" },
+    { "id": "n4_some", "speaker": "nera", "conditions": ["shelters>=1"], "line": "Some of them you sheltered. Some of them you handed over. I watched every choice, and I still don't know which man made them.", "next": "n5" },
+    { "id": "n4_none", "speaker": "nera", "line": "Then I watched you hand every one of them to somebody with a crest. So I don't know what that photograph is worth any more.", "next": "n5" },
+    { "id": "n5", "speaker": "nera", "line": "Subject 006. Your signature, the framework, the date. One word from me and it's on every screen in Veyra.", "choices": [
+      { "id": "lock", "label": "Tell her what they told you.", "tone": "measured", "next": "w4" },
+      { "id": "wait", "label": "Ask why she waited three years.", "tone": "pressing", "next": "w5" },
+      { "id": "own", "label": "Don't explain.", "tone": "silent", "next": "own" }
+    ] },
+    { "id": "w4", "speaker": "wraith", "line": "They told me it was a lock. A sealed thing for the next Drowning Year. I believed them because believing them was easier than reading.", "next": "own" },
+    { "id": "w5", "speaker": "wraith", "line": "You had the file for three years. Why make me walk the list?", "next": "n6" },
+    { "id": "n6", "speaker": "nera", "line": "Because a file says what you signed. It doesn't say who you are. I wanted to know which one I'd be publishing.", "next": "own" },
+    { "id": "own", "speaker": "wraith", "vo": "vo.c006.wraith.own", "line": "I signed it. I'd sign it again if they'd told me the truth, and they didn't, and I still signed it. That's mine.", "next": ["name", "noname"] },
+    { "id": "name", "speaker": "nera", "conditions": ["rel.nera>=1"], "cue": "duckName", "subtitle": "—", "vo": "vo.c006.nera.name", "line": "[his name]", "next": "name2" },
+    { "id": "name2", "speaker": "nera", "line": "There. Three years I couldn't say it out loud, not even to the radio.", "next": "core" },
+    { "id": "noname", "speaker": "nera", "line": "I can't say your name yet. Not in this room. Maybe not in this city.", "next": "core" },
+    { "id": "core", "speaker": "nera", "vo": "vo.c006.nera.core", "line": "The core's asleep. It needs the Shard. Whatever you do with it, do it while I'm watching.", "choices": [
+      { "id": "guardian", "label": "Give the Shard to the Directorate.", "tone": "measured", "effects": ["flag:finalChoice=A"], "next": "a1" },
+      { "id": "sovereign", "label": "Bring the Shard to Lucien.", "tone": "pressing", "conditions": ["free:lucien"], "effects": ["flag:finalChoice=B"], "next": "b1" },
+      { "id": "sovereign_lock", "label": "Bring the Shard to the Velvet Lock.", "tone": "pressing", "conditions": ["!free:lucien"], "effects": ["flag:finalChoice=B"], "next": "b1" },
+      { "id": "free", "label": "Split the Shard into three keys.", "tone": "measured", "conditions": ["rep.public>=4", "testimony>=3", "rel.nera>=1"], "locked": "[There may have been another way]", "secret": true, "effects": ["flag:finalChoice=C"], "next": "c1" }
+    ] },
+    { "id": "a1", "speaker": "wraith", "vo": "vo.c006.wraith.a", "line": "Someone has to hold it. Better a hand that knows how heavy it is.", "next": "a2" },
+    { "id": "a2", "speaker": "nera", "vo": "vo.c006.nera.a", "line": "Look after it. I'll be watching you look after it.", "end": true },
+    { "id": "b1", "speaker": "wraith", "vo": "vo.c006.wraith.b", "line": "The Dominion keeps the water out. Let it keep the key as well.", "next": "b2" },
+    { "id": "b2", "speaker": "nera", "vo": "vo.c006.nera.b", "line": "Then I publish. All of it. They'll call you the Sovereign, and they'll mean it as a warning.", "end": true },
+    { "id": "c1", "speaker": "wraith", "vo": "vo.c006.wraith.c", "line": "A crown with no head. Three keys for three districts, and every testimony on the Spire's own channel.", "next": "c2" },
+    { "id": "c2", "speaker": "nera", "vo": "vo.c006.nera.c", "line": "Then say it with me. Clear and quiet.", "end": true }
+  ]
+}

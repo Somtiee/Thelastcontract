@@ -5,6 +5,10 @@
 //   C. FREE CITY → available iff Public rep ≥ 4, testimonies ≥ 3, rel.nera ≥ 1.
 
 import { SaveState } from '../core/Save';
+import endingsJson from '../content/endings.json';
+import type { EndingLine, EndingsFile, EpiloguePerson } from '../content/types';
+import type { Resolution } from '../core/Save';
+import { holds } from './Dialogue';
 
 export type EndingId = 'A' | 'B' | 'C';
 
@@ -31,4 +35,24 @@ export function endingList(s: SaveState): Array<{ id: EndingId; available: boole
     { id: 'B', available: true },
     { id: 'C', available: av.C }
   ];
+}
+
+// ── Ending sequences and epilogue cards (Prompt 07 writes them; Prompt 09 stages them) ─────────────────────────────
+
+const ENDINGS = endingsJson as unknown as EndingsFile;
+
+/** The narration and the spoken lines of an ending, filtered by the cast state of the current save (bible §6.4). */
+export function endingSequence(id: EndingId): { title: string; text: string[]; lines: EndingLine[] } {
+  const e = ENDINGS.endings.find(x => x.id === id);
+  if (!e) throw new Error(`no ending ${id}`);
+  return { title: e.title, text: e.tier1.text, lines: e.tier1.lines.filter(l => holds(l.when)) };
+}
+
+/** One card per contract person, chosen by their resolution (the 15 resolution-only variants, bible §6.3). */
+export function epilogueCards(s: SaveState): Array<{ person: EpiloguePerson; resolution: Resolution; text: string }> {
+  const order: Array<[EpiloguePerson, 'c001' | 'c002' | 'c003' | 'c004' | 'c005']> = [['sera', 'c001'], ['lucien', 'c002'], ['ivo', 'c003'], ['rusk', 'c004'], ['mara', 'c005']];
+  return order.flatMap(([person, c]) => {
+    const r = s.resolutions[c];
+    return r ? [{ person, resolution: r, text: ENDINGS.epilogue[person][r] }] : [];
+  });
 }

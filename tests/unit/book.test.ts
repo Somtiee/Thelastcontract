@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -83,8 +84,11 @@ describe('canon data', () => {
     for (const c of characters as any[]) {
       for (const k of ['id', 'name', 'age', 'role', 'look', 'voiceSignature', 'publicBio']) expect(c[k], `${c.id}.${k}`).toBeTruthy();
       for (const k of ['subject', 'knownAssociates', 'lastSeen', 'risk']) expect(c.dossier[k], `${c.id}.dossier.${k}`).toBeTruthy();
-      expect(c.portraitDossier).toBeNull();
-      expect(c.portraitBust).toBeNull();
+      // Prompt 07: in-engine portraits (tools/shoot-portraits.mjs), a 3:4 dossier and a square bust, shipped in public/.
+      expect(c.portraitDossier).toBe(`assets/portraits/${c.id}-dossier.webp`);
+      expect(c.portraitBust).toBe(`assets/portraits/${c.id}-bust.webp`);
+      expect(existsSync(`public/${c.portraitDossier}`), c.portraitDossier).toBe(true);
+      expect(existsSync(`public/${c.portraitBust}`), c.portraitBust).toBe(true);
     }
   });
   it('factions cover the four powers', () => {

@@ -30,7 +30,7 @@ describe('content files validate', () => {
   it('endings.json has 3 endings', () => {
     const r = validateEndings(endings);
     expect(r.ok).toBe(true);
-    expect((endings as unknown[]).length).toBe(3);
+    expect((endings as { endings: unknown[] }).endings.length).toBe(3);
   });
   it('dialogue/prologue.json', () => {
     const r = validateDialogue(prologue);

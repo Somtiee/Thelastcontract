@@ -154,12 +154,17 @@ export function startApp(root: HTMLElement = document.body): App {
     const token = ++playToken;
     if (!renderer) return;
     const r = renderer;
-    const districtParam = new URLSearchParams(location.search).get('district');
-    const chosen: import('./player/Play').LevelName = devLevel === 'greybox' ? 'greybox'
-      : (districtParam === 'old-veyra' || districtParam === 'underline' || districtParam === 'glass' || districtParam === 'spire') ? districtParam
-      : 'old-veyra';   // Old Veyra holds the Prologue (bible §5.3)
-    import('./player/Play')
-      .then(m => m.Play.create(r, input, chosen))
+    const qs = new URLSearchParams(location.search);
+    const districtParam = qs.get('district');
+    const dialogueId = __DEV_HOOKS__ && devLevel === 'dialogue' ? qs.get('id') : null;
+    const pick = (): Promise<import('./player/Play').LevelName> => {
+      if (devLevel === 'greybox') return Promise.resolve('greybox');
+      if (districtParam === 'old-veyra' || districtParam === 'underline' || districtParam === 'glass' || districtParam === 'spire') return Promise.resolve(districtParam);
+      if (dialogueId) return import('./ui/dialogue/Stage').then(m => m.stageFor(dialogueId, qs.get('entry') ?? undefined).district);
+      return Promise.resolve('old-veyra');   // Old Veyra holds the Prologue (bible §5.3)
+    };
+    pick()
+      .then(chosen => import('./player/Play').then(m => m.Play.create(r, input, chosen)))
       .then(p => {
         if (token !== playToken || sm.state !== 'game') { p.dispose(); return; }
         play = p;
@@ -168,8 +173,9 @@ export function startApp(root: HTMLElement = document.body): App {
         const state = narrative.state();
         const prologueDone = state.flags['prologueComplete'] === true;
         const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
-        if (!prologueDone) { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
+        if (!prologueDone && devLevel !== 'dialogue') { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
         if (__DEV_HOOKS__) import('./player/PlayHooks').then(h => { if (play === p) h.installPlayHooks(p, loop, input); }).catch(e => console.error('[play hooks]', e));
+        if (__DEV_HOOKS__ && devLevel === 'dialogue') import('./ui/dialogue/Harness').then(h => { if (play === p) h.installDialogueHarness(p, { id: dialogueId, entry: qs.get('entry') }); }).catch(e => console.error('[dialogue harness]', e));
       })
       .catch(err => {
         console.error('[play]', err);
@@ -189,12 +195,14 @@ export function startApp(root: HTMLElement = document.body): App {
     if (document.pointerLockElement) document.exitPointerLock();
   }
   // Losing the lock (Esc, alt-tab) pauses; getting it back is a click on Resume or the canvas.
+  // A conversation owns Esc, Tab and the mouse while it runs (Prompt 07): no pause, no menus, no re-lock.
+  const inDialogue = () => document.body.classList.contains('dialogue-on');
   events.on('input:pointerlock', ({ locked, refused }) => {
-    if (sm.state !== 'game') return;
+    if (sm.state !== 'game' || inDialogue()) return;
     if (!locked && !refused) setPaused(true);
   });
   events.on('input:action', ({ action, pressed }) => {
-    if (!pressed || sm.state !== 'game' || !play) return;
+    if (!pressed || sm.state !== 'game' || !play || inDialogue()) return;
     if (action === 'pause') {
       if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); return; }
       if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); return; }
@@ -209,13 +217,13 @@ export function startApp(root: HTMLElement = document.body): App {
   events.on('player:defeat', () => { if (sm.state === 'game' && play) { setPaused(false); defeat.show(); if (document.pointerLockElement) document.exitPointerLock(); } });
   events.on('mission:flag', ({ key, value }) => { narrative.setFlag(key, value); if (key === 'prologueComplete' && value) { narrative.addInsight(1); events.emit('insight:gain', { total: narrative.state().insight, reason: 'Prologue' }); } });
   canvas.addEventListener('mousedown', () => {
-    if (sm.state === 'game' && !paused && !input.locked) input.requestPointerLock();
+    if (sm.state === 'game' && !paused && !input.locked && !inDialogue()) input.requestPointerLock();
   });
 
   // Enter title from boot.
   sm.enter('title');
   // The movement greybox (dev / capture only) skips the title.
-  if (__DEV_HOOKS__ && devLevel === 'greybox') sm.enter('game');
+  if (__DEV_HOOKS__ && (devLevel === 'greybox' || devLevel === 'dialogue')) sm.enter('game');
   // Capture-build tests set ?district=<id> to run gameplay tests without clicking New Game first.
   if (__DEV_HOOKS__ && new URLSearchParams(location.search).get('district')) sm.enter('game');
 
@@ -249,5 +257,10 @@ export function startApp(root: HTMLElement = document.body): App {
 
 // Auto-start in the browser only.
 if (typeof window !== 'undefined' && !('__CROWNFALL_NO_AUTOSTART__' in window)) {
-  try { startApp(); } catch (e) { console.error('[boot]', e); }
+  if (__DEV_HOOKS__ && new URLSearchParams(location.search).get('dev') === 'portraits') {
+    // The portrait studio (Prompt 07): renders dossiers and busts for tools/shoot-portraits.mjs; no game boot.
+    import('./dev/PortraitStudio').then(m => m.installPortraitStudio()).catch(e => console.error('[portraits]', e));
+  } else {
+    try { startApp(); } catch (e) { console.error('[boot]', e); }
+  }
 }

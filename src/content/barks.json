@@ -1,0 +1,251 @@
+{
+  "$comment": "Crowd and NPC barks for district states (bible §8.6). A district picks the barks whose `when` holds (dialogue DSL) when it loads; Prompt 08 places the speakers. Speakers: crowd (an unnamed passer-by), tenant, steward, broadcast. Wraith's combat and traversal barks (district 'any', bible §7.3 Tier 2) fire from gameplay events.",
+  "barks": [
+    {
+      "id": "ov.lights.on",
+      "district": "old-veyra",
+      "speaker": "tenant",
+      "when": [
+        "state:sera=sheltered"
+      ],
+      "line": "Lights stayed on all week. Somebody fixed the feeder and didn't even leave a bill."
+    },
+    {
+      "id": "ov.lights.off",
+      "district": "old-veyra",
+      "speaker": "tenant",
+      "when": [
+        "resolved:c001",
+        "!state:sera=sheltered"
+      ],
+      "line": "Dark again tonight. Three nights out of four, now."
+    },
+    {
+      "id": "ov.checkpoints",
+      "district": "old-veyra",
+      "speaker": "crowd",
+      "when": [
+        "state:sera=custody"
+      ],
+      "line": "Two checkpoints between my door and the bakery. Two. For bread."
+    },
+    {
+      "id": "ov.lanterns",
+      "district": "old-veyra",
+      "speaker": "crowd",
+      "when": [
+        "state:sera=dominion"
+      ],
+      "line": "Red lanterns on our street now. The pumps work, I'll give them that."
+    },
+    {
+      "id": "ov.posters.ivo",
+      "district": "old-veyra",
+      "speaker": "crowd",
+      "when": [
+        "state:ivo=sheltered"
+      ],
+      "line": "Read the paper on the wall? Uniforms sent them toward the bridge. Toward it."
+    },
+    {
+      "id": "ov.posters.wanted",
+      "district": "old-veyra",
+      "speaker": "crowd",
+      "when": [
+        "resolved:c003",
+        "!state:ivo=sheltered"
+      ],
+      "line": "That's him on the poster. The rogue operative. Keep your head down."
+    },
+    {
+      "id": "ov.public.high",
+      "district": "old-veyra",
+      "speaker": "tenant",
+      "when": [
+        "rep.public>=4"
+      ],
+      "line": "That's the one who hides people instead of handing them over. Let him through."
+    },
+    {
+      "id": "ov.public.low",
+      "district": "old-veyra",
+      "speaker": "tenant",
+      "when": [
+        "rep.public<=-3"
+      ],
+      "line": "Doors shut when he walks past. Learned that the hard way."
+    },
+    {
+      "id": "ul.dominion.high",
+      "district": "underline",
+      "speaker": "crowd",
+      "when": [
+        "rep.dominion>=4"
+      ],
+      "line": "Make way, he's a friend of the Lock!"
+    },
+    {
+      "id": "ul.dominion.mid",
+      "district": "underline",
+      "speaker": "crowd",
+      "when": [
+        "rep.dominion>-3",
+        "rep.dominion<4"
+      ],
+      "line": "Don't stare. He's somebody's business, not ours."
+    },
+    {
+      "id": "ul.dominion.low",
+      "district": "underline",
+      "speaker": "crowd",
+      "when": [
+        "rep.dominion<=-3"
+      ],
+      "line": "That's the one who sold the Lock out. Move. Move!"
+    },
+    {
+      "id": "ul.steward",
+      "district": "underline",
+      "speaker": "steward",
+      "when": [
+        "free:lucien"
+      ],
+      "line": "Evening, sir. He says the umbrella's on the house."
+    },
+    {
+      "id": "ul.steward.ledger",
+      "district": "underline",
+      "speaker": "steward",
+      "when": [
+        "!free:lucien"
+      ],
+      "line": "Mind the water, sir. Mr Ledger runs the pumps now, and he counts every one."
+    },
+    {
+      "id": "gd.broadcast.propaganda",
+      "district": "glass",
+      "speaker": "broadcast",
+      "when": [
+        "!state:rusk=sheltered"
+      ],
+      "line": "The Directorate thanks you for your continuity. Report unlicensed paper to your nearest Warden."
+    },
+    {
+      "id": "gd.broadcast.resign",
+      "district": "glass",
+      "speaker": "broadcast",
+      "when": [
+        "state:rusk=sheltered"
+      ],
+      "line": "Continuity notice. Following the Minister's resignation, the Charter is suspended pending review."
+    },
+    {
+      "id": "gd.broadcast.lucien",
+      "district": "glass",
+      "speaker": "broadcast",
+      "when": [
+        "rep.dominion>=4",
+        "free:lucien"
+      ],
+      "line": "A word from the Velvet Lock. Friends, the pumps run tonight because you do."
+    },
+    {
+      "id": "gd.patrol.dense",
+      "district": "glass",
+      "speaker": "crowd",
+      "when": [
+        "rep.directorate<=-3"
+      ],
+      "line": "Wardens on every bridge tonight. Somebody upset somebody."
+    },
+    {
+      "id": "gd.patrol.light",
+      "district": "glass",
+      "speaker": "crowd",
+      "when": [
+        "rep.directorate>=4"
+      ],
+      "line": "Quiet on the bridges. Too quiet, my mother would say."
+    },
+    {
+      "id": "wraith.parry",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.parry",
+      "line": "Not today."
+    },
+    {
+      "id": "wraith.strike",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.strike",
+      "line": "Stay down."
+    },
+    {
+      "id": "wraith.shockwave",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.shockwave",
+      "line": "Clear."
+    },
+    {
+      "id": "wraith.dash",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.dash",
+      "line": "Gone."
+    },
+    {
+      "id": "wraith.hurt",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.hurt",
+      "line": "That one counted."
+    },
+    {
+      "id": "wraith.resync",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.resync",
+      "line": "Again. Slower."
+    },
+    {
+      "id": "wraith.glide",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.glide",
+      "line": "Wind's with me tonight."
+    },
+    {
+      "id": "wraith.wardens",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.wardens",
+      "line": "Wardens. Of course."
+    },
+    {
+      "id": "wraith.hounds",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.hounds",
+      "line": "Red paint on old dogs."
+    },
+    {
+      "id": "wraith.vault",
+      "district": "any",
+      "speaker": "wraith",
+      "when": [],
+      "vo": "vo.bark.wraith.vault",
+      "line": "Mind the gap."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "$comment": "Contract 001, The Architect (bible §4.3, §5.4). Entries: watch (talk past the tenants' watch; an ordinary option, no ability gate), sera (the conversation and resolution). ✦ Insight: MIND II or clue.03 → 'a minister's continuity office' (lead to C004). Numbers: DELIVER Dir+2 Pub−1 rel.sera−2; SURRENDER Dom+2 Pub−1 rel.sera−1; SHELTER Pub+2 Dir−1 Dom−1 rel.sera+2 rel.nera+1 Testimony sera_logs.",
+  "id": "c001",
+  "location": "old-veyra",
+  "partner": "sera",
+  "contract": "c001",
+  "entries": ["watch", "sera"],
+  "nodes": [
+    { "id": "watch", "speaker": "tamsin", "line": "Stairs are closed. Council business. Whoever sent you, the answer is no.", "choices": [
+      { "id": "pumps", "label": "Offer to get the pumps running.", "tone": "measured", "next": "watch_w1" },
+      { "id": "danger", "label": "Warn her the drones are coming for Sera.", "tone": "pressing", "next": "watch_w2" },
+      { "id": "wait", "label": "Stand in the rain and wait.", "tone": "silent", "next": "watch_w3" }
+    ] },
+    { "id": "watch_w1", "speaker": "wraith", "line": "Your basement's flooding. I can fix that, or I can stand here and watch it.", "next": "watch_t1" },
+    { "id": "watch_t1", "speaker": "tamsin", "line": "Three valves, and the third one bites. If the lights come back, you can knock.", "effects": ["flag:c001_watch"], "end": true },
+    { "id": "watch_w2", "speaker": "wraith", "line": "The Directorate's drones track a harness like mine. They'll be here whether you open that door or not.", "next": "watch_t2" },
+    { "id": "watch_t2", "speaker": "tamsin", "line": "Then you'd better be worth the trouble. Go on. Mind the third valve.", "effects": ["flag:c001_watch"], "end": true },
+    { "id": "watch_w3", "speaker": "wraith", "line": "…", "next": "watch_t3" },
+    { "id": "watch_t3", "speaker": "tamsin", "line": "You're going to stand there all night, aren't you. Fine. Fix the pumps on your way down.", "effects": ["flag:c001_watch"], "end": true },
+
+    { "id": "sera", "speaker": "sera", "line": "Stop there. Hands where the water can see them.", "next": "s2" },
+    { "id": "s2", "speaker": "sera", "vo": "vo.c001.sera.meet", "line": "No, wait. I know that voice. The ghost. You were on the approvals. Don't look at me like that, I read everything.", "next": "w1" },
+    { "id": "w1", "speaker": "wraith", "line": "I read less.", "next": "s3" },
+    { "id": "s3", "speaker": "sera", "line": "Clearly. Sit, if you can find anything dry. I keep the city's paper dry and I can't keep my own feet dry, which tells you something about priorities.", "choices": [
+      { "id": "built", "label": "Ask what Crownfall was for.", "tone": "measured", "next": "w2" },
+      { "id": "wanted", "label": "Tell her the Directorate wants her back.", "tone": "pressing", "next": "w3" },
+      { "id": "quiet", "label": "Let her talk.", "tone": "silent", "next": "w4" }
+    ] },
+    { "id": "w2", "speaker": "wraith", "line": "Tell me what you built. Before they added to it.", "next": "s4" },
+    { "id": "w3", "speaker": "wraith", "line": "The Directorate wants you back. So does everyone else.", "next": "s3b" },
+    { "id": "s3b", "speaker": "sera", "line": "Of course they do. Nobody else can finish it, and finishing it is the last thing it needs.", "next": "s4" },
+    { "id": "w4", "speaker": "wraith", "line": "…", "next": "s4" },
+    { "id": "s4", "speaker": "sera", "line": "Crownfall. A grid that lets every district keep its own power, water and voice if the centre drowns again. Three districts, three hands. No, three hearts, hands is the wrong word.", "next": "s5" },
+    { "id": "s5", "speaker": "sera", "vo": "vo.c001.sera.crown", "line": "It was a crown with no head. They gave it one. That's not an upgrade, that's a guillotine turned upside down.", "next": "s6" },
+    { "id": "s6", "speaker": "sera", "line": "The Crown Key. One override, every district system, every civic camera. And it's incomplete, you know. Someone walked out with the heart of it.", "choices": [
+      { "id": "night", "label": "Steer her to the Night of Glass.", "tone": "measured", "next": "w5" },
+      { "id": "heart", "label": "Ask who has the heart.", "tone": "pressing", "next": "w6" }
+    ] },
+    { "id": "w5", "speaker": "wraith", "line": "Tell me about the Night of Glass.", "next": "s7" },
+    { "id": "w6", "speaker": "wraith", "line": "Who walked out with it?", "next": "s6b" },
+    { "id": "s6b", "speaker": "sera", "line": "If I knew, I'd send them flowers. Or an invoice. Ask me something I can answer.", "next": "s7" },
+    { "id": "s7", "speaker": "sera", "vo": "vo.c001.sera.reveal", "line": "The activation logs. Look at the stamps. The Key fired at 03:12. The first window broke at 03:40.", "next": "s8" },
+    { "id": "s8", "speaker": "sera", "line": "Twenty-eight minutes early. Nobody declares an emergency before it happens. Unless they planned it.", "choices": [
+      { "id": "timing", "label": "Who else knew the timing?", "tone": "insight", "insightClue": "clue.03", "next": "w7" },
+      { "id": "logs", "label": "Ask what she wants done with the logs.", "tone": "measured", "next": "w8" },
+      { "id": "side", "label": "Tell her it's time to pick a side.", "tone": "pressing", "next": "w9" }
+    ] },
+    { "id": "w7", "speaker": "wraith", "line": "Who else knew the timing?", "next": "s9" },
+    { "id": "s9", "speaker": "sera", "line": "Knew it? They scheduled it. The order came down as a timetable, stamped by a minister's continuity office. They called it a drill.", "effects": ["flag:c001_lead_rusk"], "next": "s10" },
+    { "id": "w8", "speaker": "wraith", "line": "Those logs can't stay in a basement.", "next": "s10" },
+    { "id": "w9", "speaker": "wraith", "line": "Everyone in this city wants to save it. That's the problem.", "next": "s10" },
+    { "id": "s10", "speaker": "sera", "line": "No. And neither can I, apparently. So. Who are you handing me to, ghost?", "choices": [
+      { "id": "deliver", "label": "Deliver her to Mara's network.", "tone": "measured", "resolution": "DELIVER", "effects": ["resolve:c001=DELIVER", "rep.directorate+2", "rep.public-1", "rel.sera-2"], "next": "d1" },
+      { "id": "surrender", "label": "Surrender her to the Dominion.", "tone": "pressing", "resolution": "SURRENDER", "effects": ["resolve:c001=SURRENDER", "rep.dominion+2", "rep.public-1", "rel.sera-1"], "next": ["su1_lucien", "su1_ledger"] },
+      { "id": "shelter", "label": "Shelter her with the tenants.", "tone": "measured", "resolution": "SHELTER", "effects": ["resolve:c001=SHELTER", "rep.public+2", "rep.directorate-1", "rep.dominion-1", "rel.sera+2", "rel.nera+1", "testimony:sera_logs"], "next": "sh1" }
+    ] },
+    { "id": "d1", "speaker": "wraith", "line": "The Directorate wants its architect home. Mara's people will be gentle.", "next": "d2" },
+    { "id": "d2", "speaker": "sera", "line": "Polite. They'll be polite, it isn't the same thing. They'll ask me to finish it, and when I won't, they'll find someone who will.", "next": "d3" },
+    { "id": "d3", "speaker": "hollow", "radio": true, "line": "Contract 001: delivered. The Directorate says thank you. I don't.", "end": true },
+    { "id": "su1_lucien", "speaker": "wraith", "conditions": ["free:lucien"], "line": "Lucien needs his grid rewired. He pays in pumps.", "next": "su2" },
+    { "id": "su1_ledger", "speaker": "wraith", "line": "The Dominion's accountant needs an engineer. He pays on time.", "next": "su2" },
+    { "id": "su2", "speaker": "sera", "line": "They'll keep the Underline dry and Old Veyra's lights will run on their say-so. Fine. At least they admit they want a crown.", "next": "su3" },
+    { "id": "su3", "speaker": "hollow", "radio": true, "line": "Contract 001: surrendered. The Dominion gets an engineer. Count what it takes next.", "end": true },
+    { "id": "sh1", "speaker": "wraith", "line": "The tenants owe you. Let them pay it.", "next": "sh2" },
+    { "id": "sh2", "speaker": "sera", "line": "And the logs go to the people they were stolen from. Good. Better than good. I'll fix the streetlights while I'm hiding, I can't help myself.", "next": "sh3" },
+    { "id": "sh3", "speaker": "tamsin", "line": "Council's got her. Nobody comes down these stairs without a key and a reason.", "next": "sh4" },
+    { "id": "sh4", "speaker": "hollow", "radio": true, "line": "Contract 001: sheltered. Logs received. Clear and quiet.", "end": true }
+  ]
+}

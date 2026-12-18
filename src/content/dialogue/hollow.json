@@ -1,0 +1,15 @@
+{
+  "$comment": "The six HOLLOW briefings (bible §5.4–§5.9), word for word. Radio voice, empty-circle glyph. C005 glitches harder (more personal); C006 is the sixth card.",
+  "id": "hollow",
+  "location": "radio",
+  "entries": ["c001", "c002", "c003", "c004", "c005", "c006"],
+  "nodes": [
+    { "id": "c001", "speaker": "hollow", "radio": true, "vo": "vo.hollow.c001", "line": "Contract 001. Dr. Sera Venn. She built a crown with no head. Ask her who gave it one.", "end": true },
+    { "id": "c002", "speaker": "hollow", "radio": true, "vo": "vo.hollow.c002", "line": "Contract 002. Lucien Vale. He will offer you the city. Ask him what it cost.", "end": true },
+    { "id": "c003", "speaker": "hollow", "radio": true, "vo": "vo.hollow.c003", "line": "Contract 003. Ivo Sen. He has kept the night on paper. Both of them want the paper. So does someone else.", "end": true },
+    { "id": "c004", "speaker": "hollow", "radio": true, "vo": "vo.hollow.c004", "line": "Contract 004. Anika Rusk. She signed the law. Ask her who signed the rest.", "end": true },
+    { "id": "c005", "speaker": "hollow", "radio": true, "cue": "glitchHeavy", "vo": "vo.hollow.c005", "line": "Contract 005. Mara Voss. She put you in the ground. Ask her why you're still breathing.", "end": true },
+    { "id": "c006", "speaker": "hollow", "radio": true, "cue": "glitchHeavy", "vo": "vo.hollow.c006", "line": "Contract 006. Subject: Wraith. Charge: Crownfall. Status: unfinished.", "next": "c006b" },
+    { "id": "c006b", "speaker": "hollow", "radio": true, "line": "The Spire. Come up. I'll be waiting.", "end": true }
+  ]
+}

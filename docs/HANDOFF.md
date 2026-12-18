@@ -668,3 +668,161 @@ Bible §14.4 **cut 6** applied by default to keep inside the time box: Sentinel 
 
 ### Next prompt
 Prompt 07 (dialogue runner + NPCs, running in Session B if parallel), then Prompt 08 (five-contract playable assembly).
+
+## Prompt 07 — Characters and dialogue: runner, cinematic UI, NPCs, portraits, the full script (Fri 18 Dec 2026)
+
+### Status
+**PARTIAL.** Everything in the acceptance block is built and observed:
+- the dialogue runner and its lint;
+- the cinematic UI with the two-shot camera;
+- nine NPCs on the shared rig;
+- 18 in-engine portraits;
+- every conversation from the Prologue to C006, the three ending sequences, 15 epilogue cards and crowd barks;
+- the VO script.
+
+The row is PARTIAL, not DONE, for three reasons:
+- the NPCs are code-built and the portraits are in-engine renders, because no Meshy NPC batch and no fal use was approved;
+- there are no expression variants;
+- the voice-texture hook fires but makes no sound until Prompt 10.
+
+Scope guard kept: no mission steps, no NPC placement in levels, no ending gameplay and no audio. The ending sequences are data plus `endingSequence()`, for Prompt 09 to play.
+
+### Files changed
+- **Runner:**
+  - `src/narrative/DialogueDsl.ts` (new, import-free; tools import it under Node type stripping);
+  - `src/narrative/Dialogue.ts` (new): `DialogueRunner`, conditions/effects through `narrative` reducers only, insight gating via `isInsightAvailable`, seen-line tracking `${file}.${node}`, `import.meta.glob` loader and preload.
+- **Presentation:**
+  - `src/ui/dialogue/DialogueView.ts`, `dialogue.css` (letterbox, portrait panel, Cormorant small-caps plate, typewriter per speaker, tone icons ◇ ◆ ✦ ◯, radio glitch frame and the HOLLOW glyph, locked/secret choices, subtitle size from settings);
+  - `TwoShot.ts` (OTS alternation, 180° rule, slow push, sphere-cast clearance with mirror → clean single → wide fallbacks);
+  - `Stage.ts` (district marks, offsets, Wraith placement);
+  - `Conversation.ts` (keys/mouse, Esc-hold skip, preload, NPC talk/gesture, Wraith talk/gesture clips);
+  - `Harness.ts` (`?dev=dialogue&id=…&entry=…`).
+- **Engine hooks:**
+  - `src/player/Play.ts` adds `cinematic` (input drained), `focus` (the conversation key light and rim follow the speaker) and `addViewHook`. The cold-open notice is now HOLLOW's line.
+  - `src/player/CameraRig.ts` adds `shotWeight()` and blends out of the last shot.
+  - `src/core/Events.ts` adds `dialogue:*` events.
+  - `src/main.ts` gains the dialogue harness and the portrait studio route (both `__DEV_HOOKS__` only), and keeps pause and pointer-lock out of the way while a conversation is up.
+- **Content:**
+  - `src/content/dialogue/{prologue,hollow,c001…c006}.json`
+  - `src/content/endings.json` (now `{endings, epilogue}`)
+  - `src/content/barks.json` (28)
+  - `src/content/cast.json` (speaker plates, cps, rim colour, voice texture)
+  - `src/content/contracts.json` (cold-open)
+  - `src/content/characters.json` (portrait paths)
+  - `src/content/types.ts`, `validate.ts`, `src/narrative/Endings.ts` (`endingSequence`, `epilogueCards`)
+- **NPCs:**
+  - `tools/build-npcs.mjs` → `public/assets/models/npc-{sera,lucien,ivo,rusk,mara,nera,tamsin,ledger,steward}.glb` + `npcs.json`
+  - `src/world/Npc.ts`: shared materials, clips from `humanoid-clips.glb`
+  - `tools/lib/meshkit.mjs`: geometry helpers taken out of `build-wraith.mjs`
+- **Portraits:** `src/dev/PortraitStudio.ts` (dev-only) and `tools/shoot-portraits.mjs` → `public/assets/portraits/<id>-{dossier,bust}.webp`.
+- **Tools:**
+  - `tools/dialogue-lint.mjs` (`npm run dialogue-lint`, now in `verify`)
+  - `tools/vo-script.mjs` → `docs/VO_SCRIPT.md`
+- **Tests:**
+  - `tests/unit/dialogue.test.ts` (38)
+  - `tests/feel/dialogue.spec.ts` (20)
+  - `tests/unit/book.test.ts` now asserts the shipped portrait paths
+- **Docs:** `docs/ASSET_LEDGER.md` (Prompt 07: 0 credits) and `docs/screens/07/`.
+
+### Features
+- **Choices:**
+  - Each choice shows a tone icon and a short paraphrase; Wraith's full line plays after the pick.
+  - ✦ Insight options are visible with MIND II (`[Mind II]`) or with the linked clue found (`[Clue: …]`), and hidden otherwise.
+  - Gated resolutions show as locked with their reason. The Free City option in C006 is a blurred secret, "[There may have been another way]".
+- **Resolutions:** every contract has DELIVER / SURRENDER / SHELTER (C002 Accept / Deliver / Shelter), with the bible's numbers. The C004 Shelter gate is `testimony ≥ 1 | ✦`; the C002 Shelter gate is `rel.lucien ≥ 1 | clue.05`.
+- **Receiver rule:** a SURRENDER branches to Lucien when he is free and to Ledger when he is in custody. The cast-state rule holds in the endings, so a delivered Lucien never raises a glass.
+- **Voice rules are enforced by the lint:**
+  - Wraith speaks ≤ 2 sentences per line outside Nera's scene.
+  - Rusk never says I/me/my.
+  - Lucien says "friend".
+  - Ivo self-interrupts.
+  - Mara uses short clauses and says "Kid" exactly once in the whole script.
+  - The lint also checks banned words, canon years, clock times and the 37 toll.
+- **Esc:** holding Esc (300 ms) skips lines already seen and only those.
+- **Input:** keys 1–4 choose; Space, E, Enter or a click advance; the first press finishes the typing.
+
+### Excerpts
+- **Lucien's offer (C002, `offer`):** "So be my Right Hand. When the Directorate falls, and it will, someone has to decide where the water goes in every district. I'd rather it was someone who has seen the bottom of the river."
+- **Rusk's reveal (C004, `r5`):** "The Ratification Order. The field officer's countersignature, blank, as it has been for three years. Your signature started it. Your refusal is the only reason it isn't finished. Which man are you today?"
+- **Nera (C006, `n3`):** "I thought you built it. Then Ivo showed me a photograph of you going the wrong way." This echoes Ivo's C003 line: "You were the only uniform going the wrong way."
+
+### Cold-open fix
+The Prologue opened on a notice that wasn't in the bible ("You weren't on the list. Now you make it."). It now opens on HOLLOW's radio line, "Six names. Five you'll recognise. Finish what you signed.", in three places:
+- `contracts.json` `open`;
+- `Play.beginContract`;
+- `prologue.json` `cold`.
+
+### Tests run
+- `npm run verify`: typecheck, canon-check, **dialogue-lint**, book:words, vitest, build, budget, secrets, URLs.
+- `npm run smoke`: Playwright e2e + feel.
+- Lint negative proof: a copied content dir with `w2.next = 's4_missing'` makes the lint exit 1 with "target 's4_missing' does not exist" and "cannot reach an end". Unit tests also show that a Rusk line with "I" and a drifted C004 number both fail the lint.
+
+### Test results
+- **dialogue-lint:** `8 files · 210 nodes · 63 choices · 348 lines · 52 conditions · 90 effects · 48 VO rows · OK`.
+- **Unit:** 122 / 122.
+  - One store-diff test per contract × resolution against a hand-written table of the bible's numbers.
+  - Insight: hidden, visible with MIND II, visible with the clue.
+  - C004 Shelter: locked with 0 testimonies, available with 1, available after ✦.
+  - Also: the C002/C005 gates, the receiver variant, shard and "Kid", the name duck, the Ending C secret label, the Ending B empty chair, 15 epilogue cards, seen tracking.
+- **Feel (dialogue):** 20 / 20.
+  - All 13 entry points play to an end in their own district with the lens clear: prologue cold/locker/offers/list, hollow c001/c006, c001 watch/sera, c002…c006.
+  - Keys, Esc-skip (seen only), the radio frame, legibility at 1920×1080 and 1024×640 (`fits`, line font ≥ 26 / ≥ 18 px), start latency, and the NPC sheet.
+- **Smoke total:** `npm run smoke` 95 / 95 passed (8.9 min).
+- **Verify:** green.
+
+### Browser verification
+In `docs/screens/07/`:
+- `dialogue-offer-{1920,1024}.png`
+- `dialogue-choices-{1920,1024}.png`
+- `dialogue-reverse-{1920,1024}.png`
+- `radio-1920.png`
+- `npcs.png`
+- `portraits.png`
+
+Observed:
+- **c002 OTS:** the camera looks up at Lucien on the Velvet Lock dais, with Ledger beside him. The panel and portrait sit left, the speaker right, and the text is unclipped.
+- **c004 reverse:** over Rusk's shoulder onto Wraith, across her desk.
+- **c001 watch:** a wall behind Tamsin forced the clean-single fallback for Wraith's lines, so the lens never enters her head.
+- **Prologue cold open:** a wide two-shot in the rain under the Steward's umbrella, with the HOLLOW glyph in the portrait slot.
+
+Fixed while looking:
+- **Rusk on her desk:** her mark sits on the desktop, so a stage offset now puts her behind it.
+- **Tamsin inside her booth:** an offset of 1.2 m puts her in front of it.
+- **Lens inside the foreground head:** a minimum lens distance and fallbacks prevent it.
+- **NPCs reading black:** `meshkit.lin()` converted sRGB to linear twice. three's `Color(hex)` already returns linear, so every NPC albedo was squared. Fixed and the NPCs rebuilt.
+
+### Performance
+Capture build on a software GPU, so the numbers are relative.
+- **Start latency:** a conversation starts in **≈ 3 ms** once preloaded (budget ≤ 50 ms). The preload covers the JSON, NPC GLBs, clips and busts.
+- **NPC cost:** each NPC is one or two primitives on two shared materials (`NpcBody`, `NpcGlow`). Four NPCs on screen cost **5 draw calls** (budget ≤ 12). c002 with Lucien and Ledger costs 4.
+- **Size:** NPCs are 39–46 KB and 4.5–5.1 k tris each (budget ≤ 2.5 MB, ≤ 12 k).
+- **Portraits:** 276 KB for all 18.
+- **Budget:** `check:budget` OK, 3.92 MiB total.
+
+### Assets / credits
+- 0 credits, no paid service.
+- NPCs are code-built (Meshy not approved for NPC batches).
+- Portraits are in-engine renders (fal not approved): a dark ground, a district-colour rim, a slight 45° halftone and grain.
+- Wraith's dossier raises his signing (right) hand toward the lens, with the pale scar across the back of the glove.
+- No sponsor is listed as used for this prompt.
+
+### Known defects
+- **NPC faces:** the code-built figures are simple. The portraits are lit as silhouettes to suit them, and close two-shots show the simplicity.
+- **Lucien on the dais:** Lucien stands on the Velvet Lock dais (Prompt 05 geometry), so the c002 OTS is a low angle with less of Wraith's shoulder than the other scenes. It's intentional for the Kingmaker; it could be revisited in Prompt 08 when the room is dressed.
+- **Number keys while typing:** pressing 1–4 while a line is still typing does nothing. Press Space first, or wait.
+- **Voice texture:** `setVoiceTextureHook` fires once for each line without VO, with the speaker's texture id and the character count, but nothing is attached to it yet (Prompt 10).
+- **Glass district view:** the Rusk office sheet tile shows the district's "E — READ" interaction prompt, because the harness leaves world interactions live.
+
+### Cut-line items
+- Expression-variant portraits (bible §11.5, "if possible") are not made.
+- Depth-of-field in conversations (bible §7, [CUT-LINE]) is skipped.
+
+### Remaining work
+- **Prompt 08:**
+  - place NPCs in levels and call `playConversation(play, id, { entry })` from mission `talk`/`choose` steps;
+  - choose the `hollow` entry per contract;
+  - play the barks per district state.
+- **Prompt 09:** play `endingSequence(id)` lines in order, `epilogueCards(state)`, and the `finalChoice` flag from c006.
+- **Prompt 10:** record or produce `docs/VO_SCRIPT.md` (Tier 1: 25 lines, Tier 2: 15, Tier 3: 8) into `public/assets/audio/vo/<id>.ogg`, and attach voice textures to `setVoiceTextureHook`.
+
+Next prompt: Prompt 08

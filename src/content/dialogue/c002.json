@@ -1,0 +1,55 @@
+{
+  "$comment": "Contract 002, The Kingmaker (bible §4.4, §5.5). Custom options: Accept His Hand = SURRENDER (Dom+3 rel.lucien+2 Dir−2 Pub−1; an edited ledger copy, MIND II reveals it); Deliver Him = DELIVER (Dir+3 Dom−3 rel.lucien−3 Pub−1; the Hounds' escape cue); Shelter the Ledger = SHELTER (needs rel.lucien ≥ 1 or clue.05, shown locked otherwise; Pub+2 Dom−1 rel.lucien+1 rel.nera+1 Testimony lucien_ledger). ✦ Insight: MIND II or clue.05 → rel.lucien+1.",
+  "id": "c002",
+  "location": "underline",
+  "partner": "lucien",
+  "contract": "c002",
+  "nodes": [
+    { "id": "l1", "speaker": "lucien", "line": "Friend! Come in out of the wet. Nobody is searched at my door, it's bad manners, and my Hounds have already looked.", "next": "lg1" },
+    { "id": "lg1", "speaker": "ledger", "line": "One harness. One bad reputation. Both noted.", "next": "l2" },
+    { "id": "l2", "speaker": "lucien", "vo": "vo.c002.lucien.meet", "line": "The Directorate builds walls and calls them order. I build pumps, friend, and I keep the water out of children's beds. Tell me which of us the city should fear.", "choices": [
+      { "id": "receipts", "label": "The one who keeps the receipts.", "tone": "measured", "next": "w1" },
+      { "id": "hijack", "label": "Your Hounds were hijacked tonight.", "tone": "insight", "insightClue": "clue.05", "next": "w2" },
+      { "id": "collect", "label": "I'm not here to choose. I'm here to collect.", "tone": "pressing", "next": "w3" }
+    ] },
+    { "id": "w1", "speaker": "wraith", "line": "The one who keeps the receipts.", "next": "l3" },
+    { "id": "l3", "speaker": "lucien", "line": "Ha! Then you'll like Ledger. He keeps everything. He kept a button off my coat for twenty years and he still won't tell me why.", "next": "parable" },
+    { "id": "w2", "speaker": "wraith", "line": "Your Hounds were hijacked tonight. Someone in the Directorate wants you to blame me.", "next": "lg2" },
+    { "id": "lg2", "speaker": "ledger", "line": "Serial under the red paint. Horizon run. Not ours.", "next": "l4" },
+    { "id": "l4", "speaker": "lucien", "line": "Then someone owes me an apology and a pack of dogs. You walked in here and told me the truth first, friend. I remember that sort of thing.", "effects": ["rel.lucien+1", "flag:c002_insight"], "next": "parable" },
+    { "id": "w3", "speaker": "wraith", "line": "I'm not here to choose. I'm here to collect.", "next": "l5" },
+    { "id": "l5", "speaker": "lucien", "line": "Everyone who walks into the Lock is here to collect, friend. The trick is leaving with more than you brought.", "next": "parable" },
+    { "id": "parable", "speaker": "lucien", "line": "Let me tell you about pumps. A pump doesn't love the water and it doesn't hate it. It decides, a thousand times a night, where the water goes. That's all power is, friend, a thing that decides where the water goes.", "next": "offer" },
+    { "id": "offer", "speaker": "lucien", "vo": "vo.c002.lucien.offer", "line": "So be my Right Hand. When the Directorate falls, and it will, someone has to decide where the water goes in every district. I'd rather it was someone who has seen the bottom of the river.", "choices": [
+      { "id": "cost", "label": "Ask what the Night of Glass cost him.", "tone": "measured", "next": "w4" },
+      { "id": "money", "label": "Say he took their money.", "tone": "pressing", "next": "w5" },
+      { "id": "silent", "label": "Say nothing. Let him fill the quiet.", "tone": "silent", "next": "w6" }
+    ] },
+    { "id": "w4", "speaker": "wraith", "line": "What did the Night of Glass cost you?", "next": "r1" },
+    { "id": "w5", "speaker": "wraith", "line": "You took their money. I want to hear you say it.", "next": "r1" },
+    { "id": "w6", "speaker": "wraith", "line": "…", "next": "r1" },
+    { "id": "r1", "speaker": "lucien", "line": "They paid me. Rusk's office paid the Dominion to start some trouble on the night of 3 Frost. A show, friend, that's what they called it. Shout, break some glass, go home.", "next": "r2" },
+    { "id": "r2", "speaker": "lucien", "vo": "vo.c002.lucien.reveal", "line": "Thirty-seven people taught me what a show costs.", "next": "r3" },
+    { "id": "r3", "speaker": "lucien", "line": "I kept a ledger of every payment, friend. It names the office that paid. Ledger, don't look at me like that.", "next": "lg3" },
+    { "id": "lg3", "speaker": "ledger", "line": "I wasn't. I was looking at the exits.", "next": "decide" },
+    { "id": "decide", "speaker": "lucien", "line": "So, friend. Do you take my hand?", "choices": [
+      { "id": "accept", "label": "Accept his hand.", "tone": "measured", "resolution": "SURRENDER", "effects": ["resolve:c002=SURRENDER", "rep.dominion+3", "rel.lucien+2", "rep.directorate-2", "rep.public-1"], "next": "a1" },
+      { "id": "deliver", "label": "Deliver him to Mara.", "tone": "pressing", "resolution": "DELIVER", "effects": ["resolve:c002=DELIVER", "rep.directorate+3", "rep.dominion-3", "rel.lucien-3", "rep.public-1"], "next": "d1" },
+      { "id": "shelter", "label": "Shelter the ledger, not the man.", "tone": "measured", "resolution": "SHELTER", "conditions": ["rel.lucien>=1 | clue:clue.05"], "locked": "Needs Lucien's trust, or proof his Hounds were hijacked", "effects": ["resolve:c002=SHELTER", "rep.public+2", "rep.dominion-1", "rel.lucien+1", "rel.nera+1", "testimony:lucien_ledger"], "next": "s1" }
+    ] },
+    { "id": "a1", "speaker": "wraith", "line": "I'll take the hand. Keep the parables.", "next": "a2" },
+    { "id": "a2", "speaker": "lucien", "line": "Ha! You'll grow to love them. Ledger, give our friend a copy of the book. The copy.", "next": "a3" },
+    { "id": "a3", "speaker": "ledger", "line": "The copy.", "next": ["a4_mind", "a4"] },
+    { "id": "a4_mind", "speaker": "wraith", "conditions": ["ability:mind2"], "line": "One name has been scraped off every page. Guess whose.", "effects": ["flag:c002_copy_edited"], "next": "a5" },
+    { "id": "a4", "speaker": "wraith", "line": "Thank you.", "next": "a5" },
+    { "id": "a5", "speaker": "hollow", "radio": true, "line": "Contract 002: surrendered. The Dominion has a Right Hand. Read the book he gave you.", "end": true },
+    { "id": "d1", "speaker": "wraith", "line": "Mara's people are on the stairs. Walk out with me, or wait for them.", "next": "d2" },
+    { "id": "d2", "speaker": "lucien", "line": "Ah. Then the parable ends badly for the pump. Ledger, the Hounds.", "next": "d3" },
+    { "id": "d3", "speaker": "ledger", "cue": "escape", "line": "Already moving. Side lock, sir. They'll make a corridor.", "next": "d4" },
+    { "id": "d4", "speaker": "hollow", "radio": true, "line": "Contract 002: delivered. The ledger goes to the Directorate. They'll read it carefully, and then they'll burn it.", "end": true },
+    { "id": "s1", "speaker": "wraith", "line": "Give the whole ledger to the public. Your crews walk free, and you answer for the rest.", "next": "s2" },
+    { "id": "s2", "speaker": "lucien", "line": "Amnesty for my crews. The original book, every name in it, mine at the top. A good parable needs a cost, friend. Ledger, the original.", "next": "s3" },
+    { "id": "s3", "speaker": "ledger", "line": "The original. With the coffee stain.", "next": "s4" },
+    { "id": "s4", "speaker": "hollow", "radio": true, "line": "Contract 002: sheltered. The ledger, not the man. Clear and quiet.", "end": true }
+  ]
+}

@@ -1,12 +1,86 @@
-[
-  { "id": "A", "title": "The Guardian of Veyra", "tone": "bittersweet order",
-    "availability": "always",
-    "tier1": { "spireLight": "white",   "finalFrame": "ministry-roof", "text": [], "musicCue": "ending-a" } },
-  { "id": "B", "title": "The Sovereign of Veyra", "tone": "seductive, ominous",
-    "availability": "always",
-    "tier1": { "spireLight": "crimson", "finalFrame": "velvet-lock",   "text": [], "musicCue": "ending-b" } },
-  { "id": "C", "title": "The Free City", "tone": "earned hope",
-    "availability": "secret",
-    "requirements": { "publicRep": 4, "testimonies": 3, "relNera": 1 },
-    "tier1": { "spireLight": "three-lamp", "finalFrame": "sel-dawn",  "text": [], "musicCue": "ending-c" } }
-]
+{
+  "$comment": "Endings (bible §6). Each ending's Tier 1 text is cast-agnostic narration; `lines` are the sequence's spoken lines, each gated by `when` (dialogue DSL) so a person in custody never appears free (§6.4 cast-state rule). `epilogue` holds the 15 resolution-only cards (5 people × 3 resolutions), true under every ending; the 30 ending-specific variants are the §6.3 cut-line. Prompt 09 stages the sequences.",
+  "endings": [
+    { "id": "A", "title": "The Guardian of Veyra", "tone": "bittersweet order",
+      "availability": "always",
+      "tier1": { "spireLight": "white", "finalFrame": "ministry-roof", "musicCue": "ending-a",
+        "text": [
+          "The Spire lights white.",
+          "The reformed Night Division walks the rooftops, and the city is safer for it.",
+          "It is quieter, too. Fewer people speak in the streets."
+        ],
+        "lines": [
+          { "speaker": "broadcast", "line": "Continuity notice. The reformed Night Division is now on duty. Thank you for your continuity." },
+          { "speaker": "narrator", "when": ["state:mara=custody"], "line": "Mara Voss stands at his shoulder as his deputy, and files every report he asks for." },
+          { "speaker": "narrator", "when": ["!state:mara=custody"], "line": "The deputy's chair stays empty. Nobody asks why." },
+          { "speaker": "wraith", "line": "Director. It's mostly paperwork." },
+          { "speaker": "nera", "radio": true, "line": "Look after it. I'll be watching you look after it." }
+        ] } },
+    { "id": "B", "title": "The Sovereign of Veyra", "tone": "seductive, ominous",
+      "availability": "always",
+      "tier1": { "spireLight": "crimson", "finalFrame": "velvet-lock", "musicCue": "ending-b",
+        "text": [
+          "The Spire lights crimson.",
+          "Dominion pumps run in Old Veyra, and a Steward stands at every checkpoint.",
+          "The Velvet Lock is full every night."
+        ],
+        "lines": [
+          { "speaker": "lucien", "when": ["free:lucien"], "line": "To the city, friends! To the hand above the hand." },
+          { "speaker": "narrator", "when": ["free:lucien"], "line": "Wraith sits behind Lucien's chair, in the shadow, where the stage light does not reach." },
+          { "speaker": "narrator", "when": ["!free:lucien"], "line": "Lucien's chair is empty. Ledger pours one glass." },
+          { "speaker": "ledger", "when": ["!free:lucien"], "line": "Sir." },
+          { "speaker": "narrator", "when": ["!free:lucien"], "line": "Wraith takes the chair." },
+          { "speaker": "broadcast", "line": "Subject 006. Signed, dated, published. The city has a name for him now: the Sovereign." }
+        ] } },
+    { "id": "C", "title": "The Free City", "tone": "earned hope",
+      "availability": "secret",
+      "requirements": { "publicRep": 4, "testimonies": 3, "relNera": 1 },
+      "tier1": { "spireLight": "three-lamp", "finalFrame": "sel-dawn", "musicCue": "ending-c",
+        "text": [
+          "The Spire's lamp splits into three lights: white, crimson, orange.",
+          "Every Testimony plays on the Spire's own channel. Those he handed over are named in it, with where they were taken.",
+          "Tamsin's councils take the district systems, one switch at a time."
+        ],
+        "lines": [
+          { "speaker": "ivo", "when": ["state:ivo=sheltered"], "line": "This is Ivo Sen, on the Spire's own channel, which— which I'm told is ours now. Everything you're about to hear is true. I checked." },
+          { "speaker": "narrator", "when": ["!state:ivo=sheltered"], "line": "Ivo Sen's photographs fill every screen. He is not there to see it." },
+          { "speaker": "sera", "when": ["state:sera=sheltered"], "line": "The Key fired at 03:12. I have the logs. Here they are, all of them, read them yourselves." },
+          { "speaker": "lucien", "when": ["state:lucien=sheltered"], "line": "Every payment in the ledger, friends. My name is at the top, where it belongs." },
+          { "speaker": "rusk", "when": ["state:rusk=sheltered"], "line": "The office signed the Charter. The office has read its Order aloud. The office is finished." },
+          { "speaker": "mara", "when": ["state:mara=sheltered"], "line": "Mara Voss. I ran the channel. Read my name first." },
+          { "speaker": "lucien", "when": ["free:lucien"], "line": "Amnesty for my crews and not a single crown left in the city. You've robbed me blind, friend. I've never been prouder to be robbed." },
+          { "speaker": "tamsin", "line": "Councils have the lights. All three lamps. Nobody gets to be king of them." },
+          { "speaker": "narrator", "line": "Dawn on the Sel footbridge. The first sunrise Veyra has seen in a long time." },
+          { "speaker": "nera", "cue": "duckName", "subtitle": "—", "line": "[his name]" },
+          { "speaker": "nera", "line": "Good morning." },
+          { "speaker": "wraith", "line": "Clear and quiet." }
+        ] } }
+  ],
+  "epilogue": {
+    "sera": {
+      "DELIVER": "Dr. Sera Venn works in a clean Glass District lab with a guard at the door. She has not finished Crownfall. Every week she tells them she is close.",
+      "SURRENDER": "Sera Venn rewired the Underline grid for the Dominion. The pumps have never run better. She keeps a second set of drawings where nobody looks.",
+      "SHELTER": "Sera Venn lives under Old Veyra with the tenants' council. The streetlights on her street have not failed once."
+    },
+    "lucien": {
+      "DELIVER": "Lucien Vale waits on the Directorate's pleasure in a room without music. Ledger visits on Thursdays and brings the accounts.",
+      "SURRENDER": "Lucien Vale still holds court at the Velvet Lock. The copy of his ledger in your coat is missing one name.",
+      "SHELTER": "Lucien Vale's crews walked free. His original ledger hangs in the Old Veyra council hall, his own name at the top, and he visits it more than he admits."
+    },
+    "ivo": {
+      "DELIVER": "Ivo Sen is held for his own protection in a room with no paper. He has started writing on the walls in pencil.",
+      "SURRENDER": "Ivo Sen prints for the Dominion now. Some of it is true. He circles those parts in the margin for anyone who looks.",
+      "SHELTER": "Ivo Sen's broadsheet is pasted on walls in every district. Nobody calls him disgraced any more. He misses it, a little."
+    },
+    "rusk": {
+      "DELIVER": "Anika Rusk's inquiry sat, and stood, and found nothing, as designed. She keeps a garden in the Glass District now.",
+      "SURRENDER": "Anika Rusk is the Dominion's most valuable guest. She has learned the name of every Steward who brings her tea.",
+      "SHELTER": "Anika Rusk resigned live on every screen in Veyra. She read her own Order aloud and never once said 'I'."
+    },
+    "mara": {
+      "DELIVER": "Mara Voss went back to command, and the reports began. She reads every one, even the ones about you.",
+      "SURRENDER": "Mara Voss is held at the Velvet Lock. She has said one word since she arrived: understood.",
+      "SHELTER": "Mara Voss's confession played on the Spire's channel. She asked for her name to be read first, and it was."
+    }
+  }
+}

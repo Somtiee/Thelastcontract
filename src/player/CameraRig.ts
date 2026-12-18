@@ -40,6 +40,7 @@ export class CameraRig {
   private assist: { yaw: () => number | null; strength: number } | null = null;
   private shot: Shot | null = null;
   private shotBlend = 0;
+  private lastShot: Shot | null = null;
   /** Last frame's answers, for tests and the dev overlay. */
   readonly last = { armLength: CAMERA.distance as number, clearance: 0, costMs: 0 };
 
@@ -60,7 +61,9 @@ export class CameraRig {
   }
 
   setAssist(a: { yaw: () => number | null; strength: number } | null): void { this.assist = a; }
-  setShot(s: Shot | null): void { this.shot = s; }
+  setShot(s: Shot | null): void { this.shot = s; if (s) this.lastShot = s; }
+  /** 0 = gameplay camera, 1 = fully on the framed shot. */
+  shotWeight(): number { return this.shotBlend; }
 
   forward(out = new THREE.Vector3()): THREE.Vector3 {
     return out.set(Math.sin(this.yaw) * Math.cos(this.pitch), -Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch));
@@ -115,13 +118,14 @@ export class CameraRig {
     // Dialogue two-shot (Prompt 07): blend to the framed shot over 0.4 s.
     this.shotBlend = Math.max(0, Math.min(1, this.shotBlend + (this.shot ? dt : -dt) / 0.4));
     const cam = this.camera;
-    if (this.shot && this.shotBlend > 0) {
+    const shot = this.shot ?? this.lastShot;
+    if (shot && this.shotBlend > 0) {
       const s = this.shotBlend * this.shotBlend * (3 - 2 * this.shotBlend);
-      cam.position.copy(pos).lerp(this.shot.position, s);
-      const look = shoulder.clone().addScaledVector(fwd, 10).lerp(this.shot.lookAt, s);
+      cam.position.copy(pos).lerp(shot.position, s);
+      const look = shoulder.clone().addScaledVector(fwd, 10).lerp(shot.lookAt, s);
       cam.up.copy(UP);
       cam.lookAt(look);
-      cam.fov = this.fov + ((this.shot.fov ?? this.fov) - this.fov) * s;
+      cam.fov = this.fov + ((shot.fov ?? this.fov) - this.fov) * s;
     } else {
       cam.position.copy(pos);
       cam.up.copy(UP);

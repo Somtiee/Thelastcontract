@@ -1,0 +1,47 @@
+{
+  "$comment": "Contract 003, The Witness (bible §4.5, §5.6), at the Sel footbridge memorial. ✦ Insight: MIND II or clue.03 → the 03:12 timestamp binds the evidence and records clue.08. Numbers: DELIVER Dir+2 Pub−1 rel.ivo−2; SURRENDER Dom+2 Pub−1 rel.ivo−1 (to Lucien if free, else Ledger); SHELTER Pub+2 Dir−1 Dom−1 rel.ivo+2 rel.nera+1 Testimony ivo_photos.",
+  "id": "c003",
+  "location": "old-veyra",
+  "partner": "ivo",
+  "contract": "c003",
+  "nodes": [
+    { "id": "i1", "speaker": "ivo", "line": "Don't— stay back, I've got a— I've got a flash and I'm not afraid to— okay, I'm a little afraid to use it.", "next": "i2" },
+    { "id": "i2", "speaker": "ivo", "vo": "vo.c003.ivo.meet", "line": "You. You were there.", "choices": [
+      { "id": "paper", "label": "Tell him you're not here to burn the paper.", "tone": "measured", "next": "w1" },
+      { "id": "photos", "label": "Ask for the photographs.", "tone": "pressing", "next": "w2" },
+      { "id": "wait", "label": "Lower your hands and wait.", "tone": "silent", "next": "w3" }
+    ] },
+    { "id": "w1", "speaker": "wraith", "line": "I'm not here to burn anything. Both of them are, so talk fast.", "next": "i3" },
+    { "id": "w2", "speaker": "wraith", "line": "Show me the photographs.", "next": "i3" },
+    { "id": "w3", "speaker": "wraith", "line": "…", "next": "i3" },
+    { "id": "i3", "speaker": "ivo", "line": "I've been right for three years and it's done wonders for my career. Fine. Fine, look, but if you tear one I'll— I don't know what I'll do, write about it.", "next": "i4" },
+    { "id": "i4", "speaker": "ivo", "line": "The footbridge, 3 Frost. According to— well, according to me, which nobody believes, those are Night Division uniforms. Directing people toward the barricade. Toward it.", "next": "i5" },
+    { "id": "i5", "speaker": "ivo", "vo": "vo.c003.ivo.reveal", "line": "And this one. That's you, pulling people back. You were the only uniform going the wrong way.", "next": "w4" },
+    { "id": "w4", "speaker": "wraith", "line": "I was trying to get them off the bridge. I didn't get enough of them.", "next": "i6" },
+    { "id": "i6", "speaker": "ivo", "line": "Somebody pays for my ink— I never saw a face, it was dark, it's always dark. A woman with a lamp pendant. Brass. She paid in cash and she said, print it when it's true.", "choices": [
+      { "id": "stamp", "label": "The timestamp matches Sera's log.", "tone": "insight", "insightClue": "clue.03", "next": "w5" },
+      { "id": "lamp", "label": "Ask about the lamp pendant.", "tone": "measured", "next": "w6" },
+      { "id": "time", "label": "Tell him time's up.", "tone": "pressing", "next": "w7" }
+    ] },
+    { "id": "w5", "speaker": "wraith", "line": "Your timestamp says 03:12. So does the Key's activation log.", "next": "i7" },
+    { "id": "i7", "speaker": "ivo", "line": "The same— wait. The same minute? Then the photos and the logs are one story, and one story with two sources is— that's a story. That's an actual story.", "effects": ["clue:clue.08", "flag:c003_bound"], "next": "decide" },
+    { "id": "w6", "speaker": "wraith", "line": "A brass lamp. Did she say anything else?", "next": "i8" },
+    { "id": "i8", "speaker": "ivo", "line": "She said you'd come. Not you, I mean— someone like you. No, she said you. I didn't believe her. I'm starting to.", "next": "decide" },
+    { "id": "w7", "speaker": "wraith", "line": "Both factions are a street away. Decide what you can carry.", "next": "decide" },
+    { "id": "decide", "speaker": "ivo", "line": "So who gets me? Don't say— please don't say the Directorate.", "choices": [
+      { "id": "deliver", "label": "Deliver him to Mara's network.", "tone": "measured", "resolution": "DELIVER", "effects": ["resolve:c003=DELIVER", "rep.directorate+2", "rep.public-1", "rel.ivo-2"], "next": "d1" },
+      { "id": "surrender", "label": "Surrender him to the Dominion.", "tone": "pressing", "resolution": "SURRENDER", "effects": ["resolve:c003=SURRENDER", "rep.dominion+2", "rep.public-1", "rel.ivo-1"], "next": ["su1_lucien", "su1_ledger"] },
+      { "id": "shelter", "label": "Shelter him with the councils.", "tone": "measured", "resolution": "SHELTER", "effects": ["resolve:c003=SHELTER", "rep.public+2", "rep.directorate-1", "rep.dominion-1", "rel.ivo+2", "rel.nera+1", "testimony:ivo_photos"], "next": "sh1" }
+    ] },
+    { "id": "d1", "speaker": "wraith", "line": "Mara's network takes the photographs. They'll keep you safe.", "next": "d2" },
+    { "id": "d2", "speaker": "ivo", "line": "They'll keep me in a room with no paper. You know that, right? You know what that is, for me.", "next": "d3" },
+    { "id": "d3", "speaker": "hollow", "radio": true, "line": "Contract 003: delivered. The photographs go into a drawer. Drawers in the Glass District don't open.", "end": true },
+    { "id": "su1_lucien", "speaker": "wraith", "conditions": ["free:lucien"], "line": "Lucien keeps his own presses. He'll print what suits him.", "next": "su2" },
+    { "id": "su1_ledger", "speaker": "wraith", "line": "The Dominion's accountant buys paper by the ton. He'll find a use for yours.", "next": "su2" },
+    { "id": "su2", "speaker": "ivo", "line": "Print what suits— that's the exact opposite of— fine. Fine. At least they own ink.", "next": "su3" },
+    { "id": "su3", "speaker": "hollow", "radio": true, "line": "Contract 003: surrendered. The Dominion owns the photographs now. Watch what it prints.", "end": true },
+    { "id": "sh1", "speaker": "wraith", "line": "Tamsin's councils have a cellar and a press. Print it when it's true.", "next": "sh2" },
+    { "id": "sh2", "speaker": "ivo", "line": "Print it when it's— that's what she said. The lamp woman. Are you two— no. Don't tell me. Paper first, questions after.", "next": "sh3" },
+    { "id": "sh3", "speaker": "hollow", "radio": true, "line": "Contract 003: sheltered. Paper can't be overwritten from a ministry. Clear and quiet.", "end": true }
+  ]
+}

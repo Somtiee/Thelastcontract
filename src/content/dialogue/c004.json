@@ -1,0 +1,50 @@
+{
+  "$comment": "Contract 004, The Minister (bible §4.6, §5.7). Rusk never says 'I': always 'the office'. Custom options: Deliver to her own inquiry = DELIVER (Dir+2 rel.rusk+1 Pub−1); Surrender = SURRENDER (Dom+3 Dir−3 Pub−1; Lucien if free, else Ledger); Shelter the Order = SHELTER (needs ≥1 prior Testimony or the ✦ answer; Pub+2 Dir−2 rel.nera+1 Testimony rusk_order; she resigns live). ✦ Insight: MIND II or clue.09 → 'continuity liaison', meaning Mara.",
+  "id": "c004",
+  "location": "glass",
+  "partner": "rusk",
+  "contract": "c004",
+  "nodes": [
+    { "id": "r1", "speaker": "rusk", "vo": "vo.c004.rusk.meet", "line": "The office expected you. The office expected you three years ago.", "choices": [
+      { "id": "guards", "label": "Ask why she hasn't called the guards.", "tone": "measured", "next": "w1" },
+      { "id": "planned", "label": "Tell her the Night of Glass was planned.", "tone": "pressing", "next": "w2" },
+      { "id": "stand", "label": "Stand at the window and wait.", "tone": "silent", "next": "w3" }
+    ] },
+    { "id": "w1", "speaker": "wraith", "line": "No guards? You're either brave or out of options.", "next": "r2" },
+    { "id": "w2", "speaker": "wraith", "line": "The Key fired twenty-eight minutes before the first window broke. Your office wrote the timetable.", "next": "r2" },
+    { "id": "w3", "speaker": "wraith", "line": "…", "next": "r2" },
+    { "id": "r2", "speaker": "rusk", "line": "The office acted within the Charter. That the Charter was insufficient is a matter for historians.", "next": "r3" },
+    { "id": "r3", "speaker": "rusk", "line": "The operational framework, VC 209. The office keeps a copy, as the office keeps everything. The signature on page four will be familiar.", "next": "w4" },
+    { "id": "w4", "speaker": "wraith", "line": "Old paper. Everyone signed something that year.", "next": "r4" },
+    { "id": "r4", "speaker": "rusk", "line": "Not everyone signed this. And not everyone declined to sign the next one.", "next": "r5" },
+    { "id": "r5", "speaker": "rusk", "vo": "vo.c004.rusk.reveal", "line": "The Ratification Order. The field officer's countersignature, blank, as it has been for three years. Your signature started it. Your refusal is the only reason it isn't finished. Which man are you today?", "next": "w5" },
+    { "id": "w5", "speaker": "wraith", "vo": "vo.c004.wraith.lock", "line": "I signed it because they told me it was a lock. I found out it was a key.", "next": "r6" },
+    { "id": "r6", "speaker": "rusk", "line": "The office was told the same, and chose to keep believing it. That is the difference between a minister and a field officer: the field officer can afford doubts.", "choices": [
+      { "id": "liaison", "label": "Ask who carried the money.", "tone": "insight", "insightClue": "clue.09", "next": "w6" },
+      { "id": "inquiry", "label": "Ask what her inquiry will find.", "tone": "measured", "next": "w7" },
+      { "id": "finished", "label": "Tell her she's finished.", "tone": "pressing", "next": "w8" }
+    ] },
+    { "id": "w6", "speaker": "wraith", "line": "The payments went through someone before they reached Lucien. Who carried them?", "next": "r7" },
+    { "id": "r7", "speaker": "rusk", "line": "Continuity liaison, as the Charter permits. The Night Division's own channel. Commander Voss signed for every transfer, in the same ink she uses for everything else.", "effects": ["flag:c004_insight"], "next": "r10" },
+    { "id": "w7", "speaker": "wraith", "line": "What will your inquiry find?", "next": "r8" },
+    { "id": "r8", "speaker": "rusk", "line": "Nothing. The office arranged for it to find nothing, and the office is thorough.", "next": "r10" },
+    { "id": "w8", "speaker": "wraith", "line": "You're finished. You just haven't been told.", "next": "r9" },
+    { "id": "r9", "speaker": "rusk", "line": "The office has been finished before. It keeps being reappointed.", "next": "r10" },
+    { "id": "r10", "speaker": "rusk", "line": "Well. The office is at your disposal, which is a sentence it never expected to say.", "choices": [
+      { "id": "deliver", "label": "Deliver her to her own inquiry, under guard.", "tone": "measured", "resolution": "DELIVER", "effects": ["resolve:c004=DELIVER", "rep.directorate+2", "rel.rusk+1", "rep.public-1"], "next": "d1" },
+      { "id": "surrender", "label": "Surrender her to the Dominion.", "tone": "pressing", "resolution": "SURRENDER", "effects": ["resolve:c004=SURRENDER", "rep.dominion+3", "rep.directorate-3", "rep.public-1"], "next": ["su1_lucien", "su1_ledger"] },
+      { "id": "shelter", "label": "Take her signed Order to the public.", "tone": "measured", "resolution": "SHELTER", "conditions": ["testimony>=1 | flag:c004_insight"], "locked": "Needs a Testimony, or the ✦ answer, to convince her she's finished", "effects": ["resolve:c004=SHELTER", "rep.public+2", "rep.directorate-2", "rel.nera+1", "testimony:rusk_order"], "next": "sh1" }
+    ] },
+    { "id": "d1", "speaker": "wraith", "line": "Your inquiry, under guard. Let's see how closed that door really is.", "next": "d2" },
+    { "id": "d2", "speaker": "rusk", "line": "Closed. The office designed the hinges.", "next": "d3" },
+    { "id": "d3", "speaker": "hollow", "radio": true, "line": "Contract 004: delivered. The inquiry will sit, and stand, and find nothing. She walks.", "end": true },
+    { "id": "su1_lucien", "speaker": "wraith", "conditions": ["free:lucien"], "line": "Lucien will want to hear about the money from your end.", "next": "su2" },
+    { "id": "su1_ledger", "speaker": "wraith", "line": "The Dominion's accountant has questions about some old payments.", "next": "su2" },
+    { "id": "su2", "speaker": "rusk", "line": "The Dominion will use the office as leverage. The office has been leverage before; it is mostly a matter of posture.", "next": "su3" },
+    { "id": "su3", "speaker": "hollow", "radio": true, "line": "Contract 004: surrendered. The Dominion holds a minister. Leverage is a kind of crown.", "end": true },
+    { "id": "sh1", "speaker": "wraith", "line": "The Order goes on every screen in the city. Read it out yourself, or watch someone else do it.", "next": "sh2" },
+    { "id": "sh2", "speaker": "rusk", "line": "The office has seen the testimonies. The office is finished. It would prefer to say so in its own voice.", "next": "sh3" },
+    { "id": "sh3", "speaker": "broadcast", "cue": "resignation", "line": "Continuity notice. The Minister for Civic Continuity will now make a statement.", "next": "sh4" },
+    { "id": "sh4", "speaker": "hollow", "radio": true, "line": "Contract 004: sheltered. She resigns live, in her own voice. Clear and quiet.", "end": true }
+  ]
+}

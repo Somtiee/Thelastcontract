@@ -1,8 +1,33 @@
 {
+  "$comment": "Prologue, bible §5.3. Entries: cold (beat 1, plays over the first gameplay frame), locker (beat 2), offers (beat 4: Mara's clean transmission and Lucien's card; no choice is asked), list (beat 6).",
   "id": "prologue",
-  "speakerDefault": "hollow",
+  "location": "old-veyra",
+  "partner": "steward",
+  "entries": ["cold", "locker", "offers", "list"],
   "nodes": [
-    { "id": "n0", "speaker": "hollow", "radio": true, "line": "Six names. Five you'll recognise. Finish what you signed.", "next": "n1" },
-    { "id": "n1", "speaker": "wraith", "line": "I've been dead three years. It's mostly paperwork.", "end": true }
+    { "id": "cold", "speaker": "hollow", "radio": true, "vo": "vo.prologue.hollow.cold", "line": "Six names. Five you'll recognise. Finish what you signed.", "end": true },
+
+    { "id": "locker", "speaker": "wraith", "line": "An empty circle. Somebody's thumb wore it smooth.", "effects": ["clue:clue.01"], "next": "locker2" },
+    { "id": "locker2", "speaker": "wraith", "vo": "vo.prologue.wraith.paperwork", "line": "I've been dead three years. It's mostly paperwork.", "end": true },
+
+    { "id": "offers", "speaker": "broadcast", "line": "Continuity notice. The Directorate thanks Old Veyra for its patience. Please remain indoors after the second bell.", "next": "mara1" },
+    { "id": "mara1", "speaker": "mara", "radio": true, "line": "This is Voss. Private channel. I know you're listening.", "next": "mara2" },
+    { "id": "mara2", "speaker": "mara", "radio": true, "vo": "vo.prologue.mara.offer", "line": "The Division needs a field officer. You need a name again. Meridian roof. Any night. Come alone.", "next": "w1" },
+    { "id": "w1", "speaker": "wraith", "line": "She never did ask twice.", "next": "st1" },
+    { "id": "st1", "speaker": "steward", "line": "From the Velvet Lock, sir. He said you'd want it dry.", "next": "card" },
+    { "id": "card", "speaker": "lucien", "cue": "card", "vo": "vo.prologue.lucien.card", "line": "Friend. A city is a house with too many doors, and I hold the keys to most of them. Come down to the Lock and let me show you the rest. L.V.", "next": "react" },
+    { "id": "react", "speaker": "steward", "line": "He doesn't need an answer tonight. He likes the waiting.", "choices": [
+      { "id": "keep", "label": "Keep both offers.", "tone": "measured", "next": "w2" },
+      { "id": "burn", "label": "Tell him what to do with the card.", "tone": "pressing", "next": "w3" },
+      { "id": "pocket", "label": "Pocket the card.", "tone": "silent", "next": "w4" }
+    ] },
+    { "id": "w2", "speaker": "wraith", "line": "Two offers in one night. I must be worth more dead.", "next": "h1" },
+    { "id": "w3", "speaker": "wraith", "line": "Tell him I read it. Tell him I'm still deciding what it cost.", "next": "st2" },
+    { "id": "st2", "speaker": "steward", "line": "He'll like that. He likes a man who counts.", "next": "h1" },
+    { "id": "w4", "speaker": "wraith", "line": "…", "next": "h1" },
+    { "id": "h1", "speaker": "hollow", "radio": true, "line": "They both want you. Neither of them asked what you signed.", "effects": ["flag:prologue_offers"], "end": true },
+
+    { "id": "list", "speaker": "hollow", "radio": true, "line": "The Hollow List. Five contracts. Bring them in. Choose who to.", "next": "list2" },
+    { "id": "list2", "speaker": "hollow", "radio": true, "line": "Contract 001 is open. Clear and quiet.", "end": true }
   ]
 }

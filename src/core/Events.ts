@@ -69,6 +69,13 @@ export type EventMap = {
   'encounter:end': { id: string; win: boolean };
   'insight:gain': { total: number; reason: string };
 
+  // Dialogue (Prompt 07): one runner; the UI and later prompts listen.
+  'dialogue:start': { id: string; node: string };
+  'dialogue:line': { id: string; node: string; speaker: string; radio: boolean; vo: string | null };
+  'dialogue:choice': { id: string; node: string; choice: string; tone: string };
+  'dialogue:cue': { id: string; node: string; cue: string };
+  'dialogue:end': { id: string; node: string; skipped: boolean };
+
   // Misc
   'notice': { text: string; ms?: number };
 };

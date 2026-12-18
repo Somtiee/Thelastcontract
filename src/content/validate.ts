@@ -2,7 +2,7 @@
 
 import type {
   CharacterEntry, ClueEntry, ContractEntry, ContractStep,
-  EndingEntry, DialogueFile, DialogueNode, StringsFile
+  EndingEntry, EndingsFile, DialogueFile, DialogueNode, StringsFile
 } from './types';
 
 export interface ValidationError { path: string; msg: string }
@@ -95,10 +95,20 @@ export function validateDialogue(data: unknown): Result<DialogueFile> {
   return errors.length ? { ok: false, errors } : { ok: true, value: data as unknown as DialogueFile };
 }
 
-export function validateEndings(data: unknown): Result<EndingEntry[]> {
+export function validateEndings(data: unknown): Result<EndingsFile> {
   const errors: ValidationError[] = [];
-  if (!Array.isArray(data)) { err(errors, '$', 'array'); return { ok: false, errors }; }
-  return { ok: true, value: data as EndingEntry[] };
+  if (!isObj(data)) { err(errors, '$', 'object'); return { ok: false, errors }; }
+  const d = data as any;
+  if (!Array.isArray(d.endings)) err(errors, '$.endings', 'array');
+  else (d.endings as any[]).forEach((e: any, i: number) => {
+    if (!e || typeof e !== 'object' || !['A', 'B', 'C'].includes(e.id)) err(errors, `$.endings[${i}].id`, 'A|B|C');
+    else if (!Array.isArray(e.tier1?.text) || !e.tier1.text.length) err(errors, `$.endings[${i}].tier1.text`, 'non-empty');
+    else if (!Array.isArray(e.tier1?.lines)) err(errors, `$.endings[${i}].tier1.lines`, 'array');
+  });
+  for (const p of ['sera', 'lucien', 'ivo', 'rusk', 'mara']) for (const r of ['DELIVER', 'SURRENDER', 'SHELTER']) {
+    if (!isStr(d.epilogue?.[p]?.[r])) err(errors, `$.epilogue.${p}.${r}`, 'required');
+  }
+  return errors.length ? { ok: false, errors } : { ok: true, value: data as unknown as EndingsFile };
 }
 
 export function validateStrings(data: unknown): Result<StringsFile> {

@@ -1,0 +1,20 @@
+{
+  "$comment": "Dialogue presentation per speaker (Prompt 07): the name plate, the typewriter speed (characters per second, tuned to bible §7.2 pace), the voice-texture sound id used for lines without VO, the rim colour of the portrait (district light) and the NPC model. Speakers absent from characters.json are listed here too.",
+  "speakers": {
+    "wraith":    { "name": "Wraith",          "plate": "DECLARED DEAD",   "cps": 38, "texture": "breath-low",   "rim": "#7FD8FF", "model": null },
+    "hollow":    { "name": "HOLLOW",          "plate": "THE LIST",        "cps": 30, "texture": "static",       "rim": "#B8C6D6", "model": null, "radio": true },
+    "nera":      { "name": "Nera Quill",      "plate": "HOLLOW",          "cps": 52, "texture": "breath-warm",  "rim": "#F2B35A", "model": "npc-nera" },
+    "sera":      { "name": "Dr. Sera Venn",   "plate": "THE ARCHITECT",   "cps": 50, "texture": "murmur-crisp", "rim": "#E0A243", "model": "npc-sera" },
+    "lucien":    { "name": "Lucien Vale",     "plate": "THE KINGMAKER",   "cps": 26, "texture": "murmur-velvet","rim": "#C0234A", "model": "npc-lucien" },
+    "ivo":       { "name": "Ivo Sen",         "plate": "THE WITNESS",     "cps": 72, "texture": "breath-quick", "rim": "#E0A243", "model": "npc-ivo" },
+    "rusk":      { "name": "Anika Rusk",      "plate": "THE MINISTER",    "cps": 34, "texture": "murmur-flat",  "rim": "#66D1F2", "model": "npc-rusk" },
+    "mara":      { "name": "Mara Voss",       "plate": "THE HANDLER",     "cps": 30, "texture": "breath-gravel","rim": "#F2A93B", "model": "npc-mara" },
+    "tamsin":    { "name": "Tamsin Oyelaran", "plate": "TENANTS' COUNCIL","cps": 46, "texture": "murmur-warm",  "rim": "#E0A243", "model": "npc-tamsin" },
+    "ledger":    { "name": "Ledger",          "plate": "THE DOMINION",    "cps": 36, "texture": "murmur-flat",  "rim": "#C0234A", "model": "npc-ledger" },
+    "steward":   { "name": "Dominion Steward","plate": "THE DOMINION",    "cps": 40, "texture": "murmur-velvet","rim": "#C0234A", "model": "npc-steward" },
+    "broadcast": { "name": "The Broadcast",   "plate": "DIRECTORATE",     "cps": 44, "texture": "chime",        "rim": "#66D1F2", "model": null, "radio": true },
+    "tenant":    { "name": "Tenant",          "plate": "OLD VEYRA",       "cps": 44, "texture": "murmur-warm",  "rim": "#E0A243", "model": null },
+    "crowd":     { "name": "Passer-by",       "plate": "VEYRA",           "cps": 44, "texture": "murmur-warm",  "rim": "#B8C6D6", "model": null },
+    "narrator":  { "name": "",                "plate": "",                "cps": 40, "texture": null,           "rim": "#B8C6D6", "model": null }
+  }
+}

@@ -24,9 +24,12 @@ Every shipped file that was not written by hand in this repo gets one row here. 
 ## Not in the ledger (made in code, nothing generated)
 - The title key art (src/ui/title/Skyline.ts) and rain (src/ui/title/Rain.ts) are drawn at runtime; there is no image file.
 - The greybox and the stub rooftops (src/world/greybox.ts, src/world/StubRoof.ts) are code-built blocks with canvas-drawn grid textures; the meshopt decoder is bundled from three.js.
+- Prompt 07 NPCs (public/assets/models/npc-*.glb, npcs.json): code-built by tools/build-npcs.mjs on the shared 27-bone rig, vertex-coloured, animated by humanoid-clips.glb. No batch was approved for them, so no generation service was used.
+- Prompt 07 portraits (public/assets/portraits/*-dossier.webp, *-bust.webp): rendered in-engine from the shipped figures by tools/shoot-portraits.mjs (dev-only studio, ?dev=portraits), with rim light and a halftone screen. fal is not approved in docs/SERVICES.md.
 - Concept targets in docs/visual-targets/ are reference only and never ship (see docs/visual-targets/README in LOOK.md).
 
 ## Generation spend
+- Prompt 07: none. NPCs code-built and portraits rendered in-engine. 0 credits.
 - Meshy batch 1 "wraith" (18 Dec 2026): 45 credits, 3 variants (wraith-a, -b, -c in assets-src/meshy/). Variant a ships as wraith.glb; b and c are kept as source only. Balance 1,100 → 1,055.
 - Prompt 04: none. Wraith is route (c), built in code; Meshy is not approved in docs/SERVICES.md. 0 credits.
 - Prompt 02: none. docs/SERVICES.md approves no paid service, so Route B (HTML/SVG mockups) was used. 0 credits.
