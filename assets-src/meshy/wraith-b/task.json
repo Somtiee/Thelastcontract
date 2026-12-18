@@ -1,0 +1,26 @@
+{
+  "job": "wraith-b",
+  "batch": "wraith",
+  "kind": "text-to-3d",
+  "task_id": "01a2878a-7b3d-75e4-803b-54eb981addd5",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a lean, tall operative in a long dark charcoal coat with a tall upturned collar, split at the back, fitted dark trousers, heavy black boots, black gloves, close-cropped dark hair, a sleek black visor across the eyes like a half mask, a faint white-blue light strip along the spine and the forearms. Cinematic neo-noir, stylised, clean silhouette, matte fabric.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Charcoal coat fabric with subtle wear, black leather, smoked black visor, faint white-blue light strips on spine and forearms, desaturated neo-noir palette.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T05:05:40.575Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T05:08:05.117Z",
+  "face_count": 11804,
+  "glb_bytes": 6748076
+}

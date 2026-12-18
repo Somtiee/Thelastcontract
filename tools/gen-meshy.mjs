@@ -5,7 +5,8 @@
 //   node tools/gen-meshy.mjs --batch wraith --yes    spend: runs only jobs whose output does not exist yet
 //
 // Key: MESHY_API_KEY from the environment or .env.local (git-ignored). If neither has it, requests go out with no
-// Authorization header, for a cloud environment whose network secret adds it on the way to api.meshy.ai.
+// Authorization header, for a cloud environment whose network secret adds it on the way to api.meshy.ai
+// (the script routes Node's fetch through HTTPS_PROXY for that; see below).
 // The key is never printed, logged or written anywhere.
 //
 // Every job writes assets-src/meshy/<job>/model.glb, thumb.png and a sidecar task.json (prompt, models, options,
@@ -13,6 +14,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+// Node's built-in fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY=1 (Node >= 22.21). In a cloud session the key
+// is added by that proxy, so without this every request skips it and Meshy answers 401. Re-run once with it set.
+if ((process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = spawnSync(process.execPath, ['--disable-warning=UNDICI-EHPA', ...process.execArgv, ...process.argv.slice(1)],
+    { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1' } });
+  process.exit(r.status ?? 1);
+}
 
 const API = 'https://api.meshy.ai/openapi/v2';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');

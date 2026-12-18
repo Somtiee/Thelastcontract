@@ -1,0 +1,26 @@
+{
+  "job": "wraith-a",
+  "batch": "wraith",
+  "kind": "text-to-3d",
+  "task_id": "01a28788-e707-7456-92bd-b11464831c3a",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a tall, lean man in a long charcoal-black trench coat that reaches the shins, a high stiff collar, dark fitted trousers, black boots and gloves, short dark hair, a dark half-mask visor over the eyes, thin glowing white-blue lines running down the spine and along both forearms. Neo-noir, stylised realism, clean readable shapes, matte materials. No weapon, no hood, no cape.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Matte charcoal wool coat, dark leather gloves and boots, dark grey trousers, a dark smoked visor, thin white-blue glowing lines on the spine and forearms, very low colour saturation, neo-noir.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T05:03:51.619Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T05:05:27.083Z",
+  "face_count": 11942,
+  "glb_bytes": 7281760
+}

@@ -1,0 +1,26 @@
+{
+  "job": "wraith-c",
+  "batch": "wraith",
+  "kind": "text-to-3d",
+  "task_id": "01a2878c-e2a3-743f-abf1-581394c8f793",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a tall slim man wearing a long, heavy charcoal greatcoat to mid-calf with a high collar framing the jaw, dark trousers, black boots and gloves, short black hair, a half-mask visor over the eyes, glowing pale-blue harness lines along the back and forearms. Stylised realism for a neo-noir action game, strong silhouette, matte materials, no weapons.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Matte charcoal greatcoat, dark leather, black half-mask visor, pale blue glowing harness lines on the back and forearms, muted neo-noir colours.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T05:08:10.886Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T05:09:44.988Z",
+  "face_count": 12307,
+  "glb_bytes": 8599260
+}

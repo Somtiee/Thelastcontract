@@ -487,3 +487,15 @@ Expected inputs:
    - re-run the feel and visual suites.
 4. Add an asset-ledger row (tool Meshy API v2, model `meshy-t2.5` + `meshy-7`, prompt, date, task id) and list Meshy under "Models used" only once a Meshy asset ships. The Meshy track also needs the creator's own X post.
 5. Later batches (each with its own yes): Nera, Mara, Lucien, Ivo, Sera, Rusk, and the enemy types. About 15–50 credits per character.
+
+### Batch 1 "wraith": generated (Fri 18 Dec 2026)
+- **The 401 was a client bug, not the key.** Node's built-in `fetch` ignores `HTTPS_PROXY`, so its requests skipped the proxy that adds the network secret. `curl` worked first time. `tools/gen-meshy.mjs` now re-runs itself once with `NODE_USE_ENV_PROXY=1` whenever a proxy is set, so the plain command works.
+- **Spent:** 45 credits, inside the batch cap. The creator approved it in-session. Balance 1,100 → 1,055 (the Pro month shows 1,100, not 1,000).
+- **Outputs** (committed, so the paid results survive the container): `assets-src/meshy/wraith-{a,b,c}/` with `model.glb` (6.4–8.2 MB, 11.8k–12.3k faces), `thumb.png` and `task.json` (task ids inside).
+- **Read against the bible (§4.1):** none of the three shows the white-blue glow lines; those stay as emissive strips added in code.
+  - **a:** best high stand-up collar, lean, gloves, segmented forearms that suit the glow strips. Its coat stops at the knee, and the eyewear looks like sunglasses.
+  - **b:** longest, cleanest coat and split back. Its mask is over the **mouth** (the bible says eyes) and the hands are bare.
+  - **c:** mid-calf greatcoat, gloves, cyan lenses. Its collar is a folded lapel, the build is heavier and the belt is brown.
+- **Recommendation:** a. Waiting on the creator's pick before the rig fit (step 3 above).
+- **Tests:** `npm run verify` passes. `npm run smoke` gave 50 passed and 1 timeout in `tests/feel/visual.spec.ts:76`, which passed on re-run (55 s against the 60 s limit, so a load flake). Its timeout may need raising.
+- No ledger row and no "Models used" entry yet: nothing from Meshy ships until the fitted mesh is in the game.
