@@ -499,3 +499,39 @@ Expected inputs:
 - **Recommendation:** a. Waiting on the creator's pick before the rig fit (step 3 above).
 - **Tests:** `npm run verify` passes. `npm run smoke` gave 50 passed and 1 timeout in `tests/feel/visual.spec.ts:76`, which passed on re-run (55 s against the 60 s limit, so a load flake). Its timeout may need raising.
 - No ledger row and no "Models used" entry yet: nothing from Meshy ships until the fitted mesh is in the game.
+
+### Wraith fit: variant a ships (Fri 18 Dec 2026)
+The creator picked **a**. It is now the game's Wraith: `public/assets/models/wraith.glb`, 1.31 MB, 12,310 tris, 3 primitives (body, harness, visor), 27 bones, 21 clips, 3 KTX2 textures.
+
+**How** (`tools/fit-meshy-wraith.mjs`, reproducible; landmark constants are at the top):
+- Scaled to 1.8 m, feet on y = 0. The mesh already faces +Z.
+- **Same rig, fitted proportions.** The names, hierarchy and identity rest rotations are unchanged, so every clip plays. Hips and legs keep the rig's exact offsets, because the gait IK and foot planting depend on them. The spine, neck, head, visor, shoulders and arm lengths are fitted to this mesh: clips only rotate those bones. The Meshy figure is about 6 heads tall, with its shoulder pivot at 1.40 m (the rig had 1.48) and an upper arm of 0.24 m (the rig had 0.29).
+- **A-pose bind:** a posed copy of the skeleton (arms and legs aimed along the mesh's limbs, feet kept level) gives the inverse bind matrices. At rest the arms hang down, as before.
+- **Weights by region:** arms by a cut at the armpit (vertical below it, slanted over the shoulder, widened near the armpit), then shoulder → arm → forearm → hand with blends at the elbow and wrist. Torso uses hat functions along the spine. The stand-up collar follows Spine2/Neck, not the head. The coat skirt blends from Hips onto the **four coat-panel bones** (the runtime springs). Legs below the hem (0.59 m) follow the leg chain.
+- **Added in code** (own work; Meshy painted none of it): the emissive spine line and shoulder fork, forearm strips and wrist rings, all ray-projected onto the surface; and a smoked half-mask **visor** on the Visor bone, one smooth plate over the eyes with a lit lower edge.
+- **Textures:** 2048 → 1024 KTX2. Colour is ETC1S sRGB. Metal/rough is ETC1S **linear**: `optimize-glb.mjs` used to tag every non-normal map sRGB, which is now fixed. Normal is UASTC.
+
+**Runtime (`src/player/Wraith.ts`):**
+- Vertex colours are turned on only for geometry that has them. Before, every mesh had them forced on, which would have turned a textured mesh black.
+- The visor's raise motion is read from the Visor node's extras (`visorUp: {rotX, offset}`) relative to its rest position, instead of hard-coded offsets. The code-built figure keeps its old motion through the defaults.
+
+**Other changes:**
+- `tools/build-wraith.mjs` still writes `humanoid-clips.glb`. The code-built Wraith now goes to `tools/.cache/wraith-fallback.glb`, so re-running it can no longer overwrite the shipped model. To revert, copy that file over `wraith.glb`.
+- `tests/feel/visual.spec.ts`: the 11-screenshot test gets 180 s. It was at 55 s of 60 before, and the PBR textures on a software GPU pushed it over. No assertion changed.
+- Ledger row, generation-spend line, credits line and SERVICES row updated.
+
+**Checks:**
+- `npm run verify` passes. `npm run smoke` passes 51/51.
+- Visual: 3 m 664 px tall, 15 m 137 px, 50 m 64 px tall / 381 px covered (the code-built figure had 59 / 443). The spine line still reads at 50 m.
+- `docs/screens/04/` is re-shot with the new model.
+
+**Known limits:**
+- **Glide:** with the arms horizontal (about 70° above the bind), the armpit stretches into a short sleeve "wing". This is linear-blend skinning; the fix would be a corrective shape or twist bones. From the glide camera (behind) it reads as sleeves catching air.
+- **Vault:** the knees briefly poke through the coat hem at the tuck.
+- **Lighting:** in the current stub lighting the textured coat still reads as a near-black silhouette. The texture detail will show once Prompt 05's lighting lands.
+- **toktx:** KTX-Software 4.4.2 was fetched into this session's scratchpad. A new session must install it again before re-running the fitter; `optimize-glb.mjs` fails loudly without it.
+
+**For the creator, not the agent:**
+- "Models used" at publish: Meshy (meshy-t2.5, meshy-7). The creator confirms the list.
+- The Meshy sponsor track needs the creator's own X post (a video of the game and the Meshy workflow, tagging @MeshyAI). The agent never posts.
+- Confirm the licence wording in the ledger row.

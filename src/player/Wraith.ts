@@ -1,5 +1,6 @@
-// Wraith's body: the GLB from tools/build-wraith.mjs (one skinned mesh, three primitives = three draw calls), the
-// animation graph, coat panels on springs, and the visor that slides down in combat.
+// Wraith's body: the GLB from tools/fit-meshy-wraith.mjs (one skinned mesh, three primitives = three draw calls: the
+// textured body, the emissive harness and the visor), the animation graph, coat panels on springs, and the visor that
+// slides down in combat. The code-built fallback from tools/build-wraith.mjs loads the same way.
 
 import * as THREE from 'three';
 import { loadGltf } from '../render/Assets';
@@ -32,6 +33,9 @@ export class Wraith {
   private visor: THREE.Bone | null = null;
   private visorDown = false;
   private visorT = 0;   // 0 up .. 1 down
+  /** The visor's rest offset (down) and how it moves when raised; per model, from the Visor node's glTF extras. */
+  private visorRest = new THREE.Vector3();
+  private visorUp = { rotX: -1.05, offset: [0, 0.012, -0.012] as [number, number, number] };
 
   private constructor(scene: THREE.Object3D, clips: THREE.AnimationClip[]) {
     this.root.name = 'Wraith';
@@ -48,7 +52,7 @@ export class Wraith {
       m.receiveShadow = true;
       // Harness glow: keep it HDR so bloom (when the post stack lands) catches only it.
       const mat = m.material as THREE.MeshStandardMaterial;
-      mat.vertexColors = true;
+      mat.vertexColors = !!m.geometry.getAttribute('color');   // the code-built figure is vertex-coloured; Meshy is textured
       if (mat.name === 'WraithHarness') { mat.toneMapped = false; mat.emissiveIntensity = Math.max(mat.emissiveIntensity, 2.2); m.castShadow = false; }
       if (mat.name === 'WraithCoat') { mat.envMapIntensity = 0.6; }
     }
@@ -58,6 +62,12 @@ export class Wraith {
       if (bone) this.coat.push({ bone, side, front, x: 0, vx: 0, z: 0, vz: 0 });
     }
     this.visor = this.bones.get('Visor') ?? null;
+    if (this.visor) {
+      this.visorRest.copy(this.visor.position);
+      const up = this.visor.userData.visorUp as { rotX?: number; offset?: [number, number, number] } | undefined;
+      if (up?.rotX !== undefined) this.visorUp.rotX = up.rotX;
+      if (up?.offset) this.visorUp.offset = up.offset;
+    }
     this.applyVisor();
   }
 
@@ -74,8 +84,9 @@ export class Wraith {
     if (!this.visor) return;
     const t = this.visorT * this.visorT * (3 - 2 * this.visorT);
     // Up: tilted onto the forehead. Down: over the eyes (the rest pose of the model).
-    this.visor.rotation.set(-1.05 * (1 - t), 0, 0);
-    this.visor.position.set(0, 0.1 + 0.012 * (1 - t), 0.02 - 0.012 * (1 - t));
+    const k = 1 - t, o = this.visorUp.offset;
+    this.visor.rotation.set(this.visorUp.rotX * k, 0, 0);
+    this.visor.position.set(this.visorRest.x + o[0] * k, this.visorRest.y + o[1] * k, this.visorRest.z + o[2] * k);
   }
 
   /** Advance animation and secondary motion by one simulation step. */

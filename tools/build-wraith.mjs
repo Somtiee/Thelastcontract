@@ -2,7 +2,9 @@
 // Builds Wraith (bible §4.1, §11.4 fallback route c: a designed stylised figure, never grey capsules) and the shared
 // humanoid clip file. Everything here is own work, made in code: no generation service, no third-party mesh.
 //
-//   node tools/build-wraith.mjs            → public/assets/models/wraith.glb, public/assets/models/humanoid-clips.glb
+//   node tools/build-wraith.mjs            → public/assets/models/humanoid-clips.glb, and the code-built Wraith as the
+//                                            fallback in tools/.cache/wraith-fallback.glb (the shipped wraith.glb is the
+//                                            Meshy fit from tools/fit-meshy-wraith.mjs; copy the fallback over it to revert)
 //
 // The raw files go to tools/.cache/ and are optimised by tools/optimize-glb.mjs (dedup, prune, quantise, meshopt).
 
@@ -363,7 +365,7 @@ const io = new NodeIO().registerExtensions([KHRMaterialsEmissiveStrength]);
 const rawW = `${CACHE}/wraith.raw.glb`, rawC = `${CACHE}/humanoid-clips.raw.glb`;
 await io.write(rawW, buildDoc({ withMesh: true }));
 await io.write(rawC, buildDoc({ withMesh: false }));
-const outW = `${OUT_DIR}/wraith.glb`, outC = `${OUT_DIR}/humanoid-clips.glb`;
+const outW = `${CACHE}/wraith-fallback.glb`, outC = `${OUT_DIR}/humanoid-clips.glb`;
 await optimizeGlb(rawW, outW);
 await optimizeGlb(rawC, outC);
 const sizeW = statSync(outW).size, sizeC = statSync(outC).size;
@@ -373,7 +375,7 @@ const summary = {
   clipsFile: { file: outC, bytes: sizeC }, gaits: gaitReport, date: new Date().toISOString().slice(0, 10),
   route: 'c — designed stylised fallback built in code (no generation service, no third-party mesh)'
 };
-writeFileSync(`${OUT_DIR}/wraith.json`, JSON.stringify(summary, null, 2) + '\n');
+writeFileSync(`${CACHE}/wraith-fallback.json`, JSON.stringify(summary, null, 2) + '\n');
 console.log(`[wraith] ${outW} ${(sizeW / 1024).toFixed(1)} KB · ${tris} tris · ${Object.keys(groups).length} primitives · ${BONES.length} bones · ${CLIP_NAMES.length} clips`);
 console.log(`[wraith] ${outC} ${(sizeC / 1024).toFixed(1)} KB`);
 if (sizeW > 3 * 1024 * 1024) { console.error('[wraith] over 3 MB'); process.exit(1); }

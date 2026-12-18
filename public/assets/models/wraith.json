@@ -1,33 +1,32 @@
 {
   "file": "public/assets/models/wraith.glb",
-  "bytes": 263124,
-  "triangles": 12908,
+  "bytes": 1340812,
+  "triangles": 12310,
   "primitives": 3,
   "bones": 27,
   "clips": 21,
+  "textures": 3,
   "perMaterialTriangles": {
-    "body": 5728,
-    "coat": 6644,
-    "harness": 536
+    "body": 11942,
+    "harness": 320,
+    "visor": 48
   },
-  "clipsFile": {
-    "file": "public/assets/models/humanoid-clips.glb",
-    "bytes": 167720
+  "source": {
+    "tool": "Meshy API v2",
+    "task_id": "01a28788-e707-7456-92bd-b11464831c3a",
+    "ai_model": "meshy-t2.5",
+    "texture_model": "meshy-7",
+    "created": "2026-12-18",
+    "file": "assets-src/meshy/wraith-a/model.glb"
   },
-  "gaits": {
-    "walk": {
-      "driftCm": 1.8,
-      "maxLegExtension": 0.87
-    },
-    "run": {
-      "driftCm": 1.05,
-      "maxLegExtension": 0.87
-    },
-    "sprint": {
-      "driftCm": 0.74,
-      "maxLegExtension": 0.87
-    }
+  "fit": {
+    "heightM": 1.8,
+    "scale": 1.8914,
+    "upperArm": 0.244,
+    "foreArm": 0.219,
+    "bind": "A-pose (inverse bind matrices from a posed copy of the rig)"
   },
-  "date": "2026-12-17",
-  "route": "c — designed stylised fallback built in code (no generation service, no third-party mesh)"
+  "clipsFile": "public/assets/models/humanoid-clips.glb (unchanged; built by tools/build-wraith.mjs)",
+  "date": "2026-12-18",
+  "route": "a — Meshy API v2 (batch 1 \"wraith\", variant a), fitted to the shared rig in code; harness and visor are own work"
 }

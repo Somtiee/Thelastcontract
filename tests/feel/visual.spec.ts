@@ -74,6 +74,8 @@ test.describe('greybox and the move set', () => {
   test.beforeEach(async ({ page }) => { await play(page, '/?dev=greybox'); });
 
   test('screens: greybox, corridor, run, dash, jump, vault, glide, strike, interact, pause', async ({ page }) => {
+    // Eleven 1920×1080 screenshots of a textured PBR character on a software GPU: well over the default 60 s.
+    test.setTimeout(180_000);
     await P(page, 'teleport', [-6, 0, -16], -2.2);
     await P(page, 'setLook', -2.4, 0.32);
     await P(page, 'tick', 20);

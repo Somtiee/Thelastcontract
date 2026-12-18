@@ -62,7 +62,7 @@
       "assets": [
         {
           "file": "public/assets/models/wraith.glb",
-          "credit": "Wraith — model and rig built in code for this game"
+          "credit": "Wraith — base mesh and textures generated with Meshy (meshy-t2.5, meshy-7); rig, harness and visor built in code for this game"
         },
         {
           "file": "public/assets/models/humanoid-clips.glb",

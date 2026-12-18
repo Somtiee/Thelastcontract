@@ -30,14 +30,17 @@ async function ktx2(doc) {
   if (!textures.length) return 0;
   if (!hasToktx()) throw new Error(`${textures.length} texture(s) need KTX2, but toktx (KTX-Software) is not on PATH. Install it, or ship the model without textures.`);
   const dir = mkdtempSync(join(tmpdir(), 'ktx2-'));
-  const normalTex = new Set(doc.getRoot().listMaterials().map(m => m.getNormalTexture()).filter(Boolean));
+  const mats = doc.getRoot().listMaterials();
+  const normalTex = new Set(mats.map(m => m.getNormalTexture()).filter(Boolean));
+  // Data textures (metal/rough, occlusion) are linear; only colour and emissive are sRGB.
+  const linearTex = new Set(mats.flatMap(m => [m.getMetallicRoughnessTexture(), m.getOcclusionTexture()]).filter(Boolean));
   try {
     for (const [i, tex] of textures.entries()) {
       const ext = tex.getMimeType() === 'image/png' ? 'png' : 'jpg';
       const src = join(dir, `t${i}.${ext}`), out = join(dir, `t${i}.ktx2`);
       writeFileSync(src, tex.getImage());
       const isNormal = normalTex.has(tex);
-      const args = ['--t2', '--genmipmap', '--resize', '1024x1024', '--assign_oetf', isNormal ? 'linear' : 'srgb'];
+      const args = ['--t2', '--genmipmap', '--resize', '1024x1024', '--assign_oetf', isNormal || linearTex.has(tex) ? 'linear' : 'srgb'];
       if (isNormal) args.push('--encode', 'uastc', '--uastc_quality', '2', '--zcmp', '18');
       else args.push('--encode', 'etc1s', '--clevel', '2', '--qlevel', '160');
       execFileSync('toktx', [...args, out, src]);
