@@ -1,0 +1,52 @@
+/* Tier 1 ending sequence (bible §6). DOM over a dimmed canvas; one gradient per ending for the Spire light. */
+
+.endseq { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 48px 32px; opacity: 0; transition: opacity 480ms ease; color: #f0e8d4; font-family: 'IBM Plex Sans', system-ui, sans-serif; overflow: auto; }
+.endseq.in { opacity: 1; }
+.endseq.out { opacity: 0; }
+
+.endseq-title { margin-top: 8vh; display: flex; align-items: baseline; gap: 20px; font-family: 'IBM Plex Serif', 'Times New Roman', serif; }
+.endseq-letter { font-size: 80px; font-weight: 700; letter-spacing: .04em; opacity: .9; }
+.endseq-name { font-size: 28px; font-style: italic; letter-spacing: .08em; opacity: .85; }
+.endseq-hint { margin-top: 6px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; opacity: .55; }
+
+.endseq-body { margin-top: 36px; width: min(640px, 92vw); display: flex; flex-direction: column; gap: 12px; }
+.endseq-narration { opacity: 0; transition: opacity 500ms ease; font-size: 17px; line-height: 1.55; text-align: center; margin: 0; }
+.endseq-narration.in { opacity: .92; }
+
+.endseq-lines { margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.endseq-line { opacity: 0; transition: opacity 320ms ease; padding: 8px 10px; border-left: 2px solid currentColor; }
+.endseq-line.in { opacity: .92; }
+.endseq-line .sp { display: inline-block; min-width: 92px; font-size: 11px; letter-spacing: .18em; opacity: .7; margin-right: 10px; }
+.endseq-line .ln { font-size: 15px; line-height: 1.5; }
+.endseq-line.radio .ln { font-style: italic; opacity: .85; }
+.sp-nera { color: #ffb6c6; }
+.sp-wraith { color: #bfe3ff; }
+.sp-narrator { color: #d8d2c0; opacity: .8; }
+.sp-broadcast { color: #ffd089; }
+.sp-lucien { color: #ff8b8b; }
+.sp-ledger { color: #c7bda4; }
+.sp-ivo, .sp-sera, .sp-rusk, .sp-mara, .sp-tamsin { color: #e3dcc3; }
+
+.endseq-continue { margin: 28px auto 16px; }
+
+.endseq-epilogue, .endseq-ledger, .endseq-credits { width: min(640px, 92vw); margin-top: 32px; opacity: 0; transition: opacity 320ms ease; }
+.endseq-epilogue.in, .endseq-ledger.in, .endseq-credits.in { opacity: 1; }
+.endseq-epilogue.out, .endseq-ledger.out, .endseq-credits.out { opacity: 0; }
+.endseq-sub { font-family: 'IBM Plex Serif', 'Times New Roman', serif; font-size: 20px; letter-spacing: .08em; opacity: .9; margin: 0 0 12px; }
+
+.epilogue-card { background: rgba(0,0,0,.22); border-left: 3px solid #c7bda4; padding: 10px 14px; margin: 8px 0; opacity: 0; transition: opacity 280ms ease; }
+.epilogue-card.in { opacity: 1; }
+.epilogue-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; letter-spacing: .18em; margin-bottom: 4px; }
+.epilogue-who { opacity: .72; }
+.epilogue-stamp { font-weight: 700; }
+.epilogue-deliver .epilogue-stamp { color: #ff8b8b; }
+.epilogue-surrender .epilogue-stamp { color: #ffd089; }
+.epilogue-shelter .epilogue-stamp { color: #bfe3ff; }
+.epilogue-text { margin: 0; font-size: 14px; line-height: 1.55; opacity: .92; }
+
+.ledger-list { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+.ledger-row { display: contents; }
+.ledger-row dt { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .65; margin: 0; }
+.ledger-row dd { font-size: 15px; margin: 0; }
+
+.endseq-credits p { margin: 6px 0; font-size: 14px; opacity: .85; }

@@ -1,0 +1,15 @@
+/* Crown Chamber final-choice UI (bible §6.1). */
+.crown-root { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(5,8,16,.8) 0%, rgba(0,0,0,.96) 70%); opacity: 0; transition: opacity 260ms ease; pointer-events: none; }
+.crown-root.in { opacity: 1; pointer-events: auto; }
+.crown-root.out { opacity: 0; pointer-events: none; }
+.crown-card { width: min(480px, 90vw); padding: 24px 24px 18px; background: linear-gradient(180deg, #0f1420 0%, #050810 100%); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 80px rgba(0,0,0,.6); color: #f0e8d4; font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.crown-title { margin: 0 0 4px; font-family: 'IBM Plex Serif', 'Times New Roman', serif; font-size: 26px; letter-spacing: .04em; }
+.crown-sub { margin: 0 0 14px; font-size: 13px; opacity: .7; }
+.crown-opt { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin-top: 10px; padding: 12px 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: inherit; font-size: 15px; cursor: pointer; text-align: left; }
+.crown-opt:hover { background: rgba(255,255,255,.08); }
+.crown-opt:focus { outline: 2px solid #ffd089; }
+.crown-hint { margin-top: 4px; font-size: 11px; letter-spacing: .14em; opacity: .55; text-transform: uppercase; }
+.crown-opt-a { border-left: 3px solid #bfe3ff; }
+.crown-opt-b { border-left: 3px solid #ff8b8b; }
+.crown-opt-c { border-left: 3px solid #ffd089; }
+.crown-opt-locked { filter: blur(1.2px); opacity: .45; cursor: not-allowed; font-style: italic; letter-spacing: .04em; pointer-events: none; }

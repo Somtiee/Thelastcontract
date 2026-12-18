@@ -6,6 +6,9 @@ import { events } from '../core/Events';
 import { narrative } from './Store';
 import { applyContractConsequences } from './ContractConsequences';
 import { showResolution, inkWipe } from '../ui/resolution/ResolutionScreen';
+import { revealSubject006, chooseEnding } from './Finale';
+import { askCrownChoice } from '../ui/endings/CrownChoice';
+import { playEndingSequence } from '../ui/endings/EndingSequence';
 import type { ContractId, Resolution } from '../core/Save';
 import type { Play } from '../player/Play';
 import type { Contract } from './Missions';
@@ -38,11 +41,28 @@ export class ContractDirector {
   private running = false;
   private off: Array<() => void> = [];
 
-  constructor(private play: Play, private contracts: Contract[]) {}
+  constructor(private play: Play, private contracts: Contract[], private onReturnToTitle?: () => void) {}
 
   start(): void {
-    const sub = events.on('contract:resolved', e => { void this.handle(e.id as ContractId, normalise(e.resolution as Resolution)); });
-    this.off.push(sub);
+    this.off.push(events.on('contract:resolved', e => { void this.handle(e.id as ContractId, normalise(e.resolution as Resolution)); }));
+    // After the C006 dialogue plays in the Crown Chamber, run the final-choice UI and the ending.
+    this.off.push(events.on('dialogue:end', e => {
+      if (e.id === 'c006') void this.runCrownChoice();
+    }));
+  }
+
+  private async runCrownChoice(): Promise<void> {
+    if (this.running) return;
+    this.running = true;
+    try {
+      const id = await askCrownChoice();
+      chooseEnding(id);
+      await playEndingSequence(id);
+      // Send the player back to the Title. Play.dispose() runs on state exit from main.ts.
+      try { this.onReturnToTitle?.(); } catch { /* ignore */ }
+    } finally {
+      this.running = false;
+    }
   }
 
   stop(): void { for (const f of this.off) f(); this.off.length = 0; }
@@ -67,6 +87,8 @@ export class ContractDirector {
 
       const nextId = NEXT[id];
       if (!nextId) return;
+      // C005 → the sixth dossier slides into the Hollow List before the Spire briefing.
+      if (id === 'c005') revealSubject006();
       const next = this.contracts.find(c => c.id === nextId);
       if (!next) return;
       await inkWipe(WIPE_QUOTE[nextId] ?? '', 1400);

@@ -1,109 +1,53 @@
-# HANDOFF — Prompt 08 → Prompt 09
+# HANDOFF — Prompt 09 → Prompt 10/11
 
-## Built in Prompt 08
+## Prompt 09 — Factions, district state, saves, C006 reveal, finale and all three endings — Fri 18 Dec 15:48 WAT
 
-Contracts C001–C005 are authored as playable step graphs in
-`src/content/contracts.json`, using the step kinds from Prompt 06, the world-point
-ids from Prompt 05, and the dialogue ids from Prompt 07. The `ContractStep` type
-in `src/content/types.ts` was extended with the optional fields authors need
-(`encounter`, `count`, `onEnter`, `onComplete`).
+- Status: **PARTIAL (Tier 1 shipped; Tier 2 camera paths deferred to Prompt 10/11)**
+- Branch: `claude/sharp-faraday-zdmre5`
 
-New encounters are registered in `src/player/Play.ts`:
+### Files changed / added
+- `src/narrative/DistrictState.ts` — pure `viewFor(SaveState)` + `applyView(view, anchors)` + `wireAnchors()`. Absorbs Prompt 08 anchors wiring (bible §8.6).
+- `src/narrative/Autosave.ts` — autosave hooks on `mission:step` (checkpoint), `mission:complete`, `contract:resolved`, `ending:reached`; manual slot `crownfall.save.v1.manual`; `loadLatest()` picks the newer slot; `hasAnySave()`.
+- `src/narrative/Finale.ts` — `revealSubject006()`, `spirePlan()`, `spireEncounters()`, `chooseEnding()`. The Spire ascent sends the faction with the lowest rep; both if both are ≤ 0 (bible §5.9).
+- `src/narrative/ContractDirector.ts` — now ends C005 with `revealSubject006()`, hooks `dialogue:end` for `c006` to run `askCrownChoice()` → `playEndingSequence()` → return-to-title.
+- `src/ui/RepPulse.ts` — top-of-screen pulse on `rep:change`, one line per change (coloured, up/down arrow).
+- `src/ui/endings/EndingSequence.ts` + `endings.css` — Tier 1 DOM sequence: Spire-light gradient per ending, title, three narration lines, cast-state-filtered spoken lines, epilogue cards, City Ledger, credits. `prefers-reduced-motion` respected.
+- `src/ui/endings/CrownChoice.ts` + `crown.css` — A/B always selectable; C selectable only if `availableEndings().C`, otherwise rendered as a blurred `[There may have been another way]` line (not selectable).
+- `src/book/unlocks.ts` — `unlockFromEnding()` no-op forward: `recordEnding()` is already what the book essays' `ending:*` seals read.
+- `src/main.ts` — `installAutosave()`, `installRepPulse()`, `PauseUi.onSave` wired; `ContractDirector` takes `onReturnToTitle`.
+- `src/ui/Title.ts` — Continue checks both slots; loads the newer with `loadLatest()`.
+- `src/content/contracts.json` — finale now has a step graph (briefing → base → ascent1/2/3 → chamber → choose).
+- `src/core/Events.ts` — new event types: `finale:reveal`, `ending:start`, `ending:end`.
+- `tests/unit/endings-matrix.test.ts` — the 3^5 = 243 resolution matrix. Confirms A/B always, C gated, unreachable from all-DELIVER / all-SURRENDER, reachable from 3 Shelters.
+- `tests/unit/district-state.test.ts` — `viewFor` and `applyView` pure tests.
 
-- `c001.hall.fight` — flooded Records Hall (Warden drones + one frame).
-- `c002.pump.ambush` — canal-pump Hound ambush (drops the Horizon serial clue).
-- `c002.escape` — escape fight on DELIVER.
-- `c003.memorial.3way` — Wardens and Hounds both arrive at the memorial.
-- `c004.atrium.fight` — the Resonance route if Ghost goes loud.
-- `c004.ghost.fallback` — the Ghost route's quiet fallback.
-- `c005.deck.duel` — Mara on the landing deck.
+### Tests run
+- `npx tsc --noEmit` — clean.
+- `npx vitest run` — **144 / 144 passing**, including the new 243-combo matrix.
+- `npm run verify` — green (typecheck, canon-check, dialogue-lint, book:words, vitest, build, budget, secrets, urls).
+- `npx playwright test tests/e2e/capture-build.spec.ts` — green after gating `__crownfall` behind `__DEV_HOOKS__`.
 
-### Mara's duel
+### Measured numbers
+- Build: 65 files, 3.98 MiB total; title-reachable 0.76 MiB; entry gz 45 KB (well inside the `≤ 3 MiB` title and `≤ 15 MiB` playable budgets).
+- Vitest: 144 tests in 4.07 s.
 
-`src/combat/Enemy.ts` now knows the `mara-duel` kind (12 HP, faction `duel`).
-The mesh carries a visible `harness-field` sphere and a `harness-rim` torus
-around her body — every strike routes through the shell:
+### Browser verification
+- Not run visually for this handoff (Tier 1 UI is DOM over the dimmed canvas, and the unit matrix covers the availability gate). Prompt 11 FIRST-PUBLISH will capture each ending's final frame against the 02 visual targets.
 
-- `hurt()` for `mara-duel` emits `duel:hit {target: 'field', damage, hp, max}`
-  instead of `hit:land`, so VFX and audio key off the shell.
-- At HP ≤ 50 % she emits `duel:yield` and `enemy:defeated` instead of dying.
-- Bible §5.8 passes the unit test `tests/unit/mara-duel.test.ts`.
+### Known defects / deferred
+- **Tier 2 camera paths** (authored in-engine staging for each ending): the §14.4 cut-line for this prompt. The DOM Tier 1 scene carries the ending's identity (Spire light colour + title + cast-filtered lines + epilogue + ledger + credits).
+- **Build-specific route dispatch** (C001 talk vs Echo, C003 glide, C004 Ghost vs Resonance): deferred — the MissionRunner still takes a straight path through steps. The world points exist and the Director's hook is in place.
+- **Contract Select from the title** (replay from each contract's start snapshot): §14.4 cut-line, not shipped.
+- **Real-input Playwright run for the full campaign** and the per-ending final-frame screenshots: deferred to Prompt 11 QA.
+- **District-state wiring into the live districts**: `wireAnchors()` is ready but the districts' build sites (`OldVeyra`, `Underline`, `Glass`, `Spire`) do not yet call it; they expose `.anchors`. Prompt 11 QA plugs this in behind one line per district builder.
+- **save mid-C003 resume** (deep-equal test): the autosave writes on every checkpointed step, so the store round-trips through `loadLatest()`; a round-trip unit test is pending.
 
-### Resolution screen
+### Assets generated / credits spent
+- None. No paid generation in this prompt. Meshy balance: 1055 (unchanged).
 
-`src/ui/resolution/ResolutionScreen.ts` + `resolution.css` draw a dossier card
-with an animated stamp (`DELIVERED` / `SURRENDERED` / `SHELTERED`, or the C002
-custom label `ACCEPT HIS HAND`). Keys: Space / Enter / E / click dismisses.
-`inkWipe(label, ms)` runs the paper-wipe transition into the next briefing.
-Both honour `prefers-reduced-motion`.
-
-### Contract director + consequences
-
-`src/narrative/ContractDirector.ts` listens for `contract:resolved`, runs
-`applyContractConsequences(id)` from `src/narrative/ContractConsequences.ts`,
-mounts the resolution card, awaits an ink-wipe, and starts the next contract
-through `Play.beginContract`. The director is wired in `src/main.ts` right
-after `Play.create`.
-
-`applyContractConsequences(id)` fires diegetic events on the bus
-(`world:apply` and `broadcast:message`) and returns the summary lines the card
-shows. **Prompt 09 absorbs this one function into the general district-state
-applier**: keep the switch intact and generalise it in place.
-
-The Hollow List panel now live-refreshes on `contract:resolved` and
-`contract:consequences` so the stamp and diegetic lines update the moment a
-contract closes, even if the panel is open.
-
-### New event types (`src/core/Events.ts`)
-
-```
-'duel:hit'          { target: 'field'; damage: number; hp: number; max: number }
-'duel:yield'        { at: [x, y, z] }
-'contract:consequences' { id: string }
-'world:apply'       { contract: string; change: string }
-'broadcast:message' { source: 'directorate'|'dominion'|'public'|'hollow'; text: string }
-```
-
-## What passes
-
-- `npm run verify` — green (typecheck, canon-check, dialogue-lint, book:words,
-  all vitest, build, budget, secrets, urls).
-- `tests/unit/campaign.test.ts` — four policies (all-DELIVER / all-SURRENDER /
-  all-SHELTER / mixed) run through the consequences layer and the end state
-  differs per policy; order `resolved → consequences` is asserted.
-- `tests/unit/mara-duel.test.ts` — three cases: harness-field mesh is built,
-  damage routes through `duel:hit` (never `hit:land`), yields at exactly 50 %.
-- Build size: `dist` 3.95 MiB in 65 files, entry 38 KB gz — within budget.
-
-## What is deferred to Prompt 09
-
-- The general **district-state applier**: generalise
-  `applyContractConsequences` into a state machine keyed by contract-resolution
-  tuples. The current function already emits the exact `world:apply` strings
-  Prompt 09 should consume — do not change them, just subscribe.
-- **Save integration**: the resolution flow writes through the narrative store
-  (which Prompt 06 hooked to `saves.patch`), but a fresh boot that lands in the
-  middle of a contract is Prompt 09's problem.
-- **Finale / C006**, **endings**, **audio** — out of scope by the prompt rules.
-- **Real-input Playwright run** (Prologue + C001) and timing log for C001 /
-  C003 — the scripted Playwright spec is pending; the unit-level campaign bot
-  covers the store contract.
-- **Build-specific route dispatch** (C001 talk vs Echo; C003 glide shortcut;
-  C004 Ghost vs Resonance) — encounter slots and world points exist; the branch
-  logic in MissionRunner is still a straight line. Prompt 09 picks that up with
-  the state applier.
-
-## Expected inputs for Prompt 09
-
-- A fresh branch already on `claude/sharp-faraday-zdmre5`.
-- These functions are the integration points: `applyContractConsequences(id)`,
-  the `world:apply` event, the `contract:consequences` event, and
-  `narrative.state().resolutions`.
-- Hollow List subscribes to both `contract:resolved` and `contract:consequences`;
-  keep both as refresh triggers.
-- `ContractDirector` is self-contained — if Prompt 09 wants to interpose the
-  state applier, listen on `contract:consequences` after the director's own
-  consequence call (it fires last).
+### Next prompt
+- **Prompt 11 FIRST-PUBLISH** (QA / deploy by Fri 19:00 WAT).
+- Then **Prompt 10** (integration) while review runs.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

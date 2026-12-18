@@ -161,7 +161,7 @@ export class TitleUi {
   // ---------------------------------------------------------------- menu
 
   private hasSave(): boolean {
-    try { return !!localStorage.getItem(SAVE_KEY); } catch { return false; }
+    try { return !!localStorage.getItem(SAVE_KEY) || !!localStorage.getItem(`${SAVE_KEY}.manual`); } catch { return false; }
   }
 
   private buildMenu(): void {
@@ -216,7 +216,8 @@ export class TitleUi {
     switch (it.id) {
       case 'continue':
         sound('start');
-        saves.read();
+        // Pick the newer of the auto and manual slots. Falls back to saves.read() if the module isn't loaded.
+        try { (await import('../narrative/Autosave')).loadLatest(); } catch { saves.read(); }
         sm.enter('game'); // the press that starts play starts it: no wait, no second click
         break;
       case 'newgame':

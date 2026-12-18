@@ -102,6 +102,15 @@
     "subject": "nera",
     "district": "spire",
     "briefing": "HOLLOW: Contract 006. Subject: Wraith. Charge: Crownfall. Status: unfinished.",
-    "steps": []
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 006. Subject: Wraith. Charge: Crownfall.", "checkpoint": true },
+      { "id": "base", "kind": "goto", "objective": "Reach the Spire.", "marker": "spire_base" },
+      { "id": "ascent1", "kind": "encounter", "objective": "Ascend the first landing.", "encounter": "finale.ascent.1", "marker": "spire_arena1", "checkpoint": true },
+      { "id": "ascent2", "kind": "encounter", "objective": "Ascend the second landing.", "encounter": "finale.ascent.2", "marker": "spire_arena2" },
+      { "id": "ascent3", "kind": "encounter", "objective": "The top of the Spire.", "encounter": "finale.ascent.3", "marker": "spire_arena3", "checkpoint": true },
+      { "id": "chamber", "kind": "talk", "objective": "The Crown Chamber.", "marker": "spire_chamber", "dialogueId": "c006" },
+      { "id": "choose", "kind": "choose", "objective": "Decide what to do with the Shard.", "marker": "spire_shard_socket" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
   }
 ]

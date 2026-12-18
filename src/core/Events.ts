@@ -30,6 +30,11 @@ export type EventMap = {
   // panels subscribe. The payload names are intentionally opaque strings so Prompt 09 can widen the vocabulary.
   'world:apply': { contract: string; change: string };
   'broadcast:message': { source: 'directorate' | 'dominion' | 'public' | 'hollow'; text: string };
+  // Prompt 09: C006 reveal moment — audio and the Hollow List listen for this.
+  'finale:reveal': { at: number };
+  // Prompt 09: ending sequence lifecycle. Music (Prompt 10) and the City Ledger listen for these.
+  'ending:start': { id: 'A' | 'B' | 'C' };
+  'ending:end': { id: 'A' | 'B' | 'C' };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)

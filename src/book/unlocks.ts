@@ -32,3 +32,7 @@ export function unlockHint(key: string): string {
 export function isOpen(id: string, key: string, p: ProgressView, broken: ReadonlySet<string>): boolean {
   return broken.has(id) || autoUnlocked(key, p);
 }
+
+/** Record the ending on the narrative store so autoUnlocked() opens the book essays sealed to it. The book
+ * reader re-reads on open; nothing else is needed. */
+export function unlockFromEnding(_id: EndingId): void { /* endings are already recorded by narrative.recordEnding */ }

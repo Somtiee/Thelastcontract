@@ -17,6 +17,8 @@ import { AbilitiesUi } from './ui/abilities/Panel';
 import { DefeatCard } from './ui/DefeatCard';
 import { narrative } from './narrative/Store';
 import { ContractDirector } from './narrative/ContractDirector';
+import { installAutosave, manualSave, loadLatest, hasAnySave } from './narrative/Autosave';
+import { installRepPulse } from './ui/RepPulse';
 import contractsJson from './content/contracts.json';
 
 type Shutdown = { dispose(): void };
@@ -96,7 +98,7 @@ export function startApp(root: HTMLElement = document.body): App {
         return m.openArchives({
           onClose: () => sm.enter('title'),
           // Play from any page: continue the saved game if there is one, otherwise start a new one. Never destructive.
-          onPlay: () => { if (localStorage.getItem(SAVE_KEY)) saves.read(); sm.enter('game'); }
+          onPlay: () => { if (hasAnySave()) loadLatest(); sm.enter('game'); }
         });
       }).catch(err => {
         console.error('[archives]', err);
@@ -137,8 +139,11 @@ export function startApp(root: HTMLElement = document.body): App {
     onResume: () => resumePlay(),
     onQuit: () => sm.enter('title'),
     onHollowList: () => { pause.hide(); openHollowList(); },
-    onAbilities: () => { pause.hide(); openAbilitiesUi(); }
+    onAbilities: () => { pause.hide(); openAbilitiesUi(); },
+    onSave: () => { manualSave(); events.emit('notice', { text: 'Saved.', ms: 1800 }); }
   });
+  installAutosave();
+  installRepPulse();
   function setPaused(p: boolean): void {
     if (p === paused) return;
     paused = p;
@@ -174,7 +179,7 @@ export function startApp(root: HTMLElement = document.body): App {
         const state = narrative.state();
         const prologueDone = state.flags['prologueComplete'] === true;
         const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
-        const director = new ContractDirector(p, list);
+        const director = new ContractDirector(p, list, () => sm.enter('title'));
         director.start();
         (p as unknown as { __director?: ContractDirector }).__director = director;
         if (!prologueDone && devLevel !== 'dialogue') { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
