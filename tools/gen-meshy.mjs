@@ -89,7 +89,7 @@ async function runJob(job) {
   if (fs.existsSync(glb)) { console.log(`- ${job.id}: cached, skipped`); return 0; }
   fs.mkdirSync(dir, { recursive: true });
   const body = {
-    prompt: job.prompt, ai_model: job.ai_model, target_polycount: job.target_polycount, pose_mode: job.pose_mode,
+    prompt: job.prompt, ai_model: job.ai_model, target_polycount: job.target_polycount, ...(job.pose_mode ? { pose_mode: job.pose_mode } : {}),
     texture_model: job.texture_model, texture_prompt: job.texture_prompt, enable_pbr: job.enable_pbr,
     texture_resolution: job.texture_resolution ?? '2k', target_formats: ['glb'], moderation: false
   };

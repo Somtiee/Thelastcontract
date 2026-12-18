@@ -77,6 +77,12 @@ export class AudioManager {
   }
 
   started_(): boolean { return this.started; }
+  /** The running AudioContext, for long-lived synthesis (Score). Null before the first gesture. */
+  context(): AudioContext | null { return this.started ? this.ctx : null; }
+  /** The input node of a bus (after its duck gain), for long-lived synthesis. */
+  busInput(bus: 'music' | 'ambience' | 'sfx' | 'voice'): AudioNode | null {
+    return ((this as unknown as { [k: string]: AudioNode })[`__duck_${bus}`]) ?? null;
+  }
   state(): AudioContextState | 'closed' { return this.ctx?.state ?? 'closed'; }
 
   /** Register an AudioBuffer under a cue id so later plays use the file instead of the procedural synth. */

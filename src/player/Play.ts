@@ -20,6 +20,8 @@ import { Combat } from '../combat/Combat';
 import { EncounterDirector, type Encounter } from '../combat/EncounterDirector';
 import { MissionRunner } from '../narrative/Missions';
 import { Hud } from '../ui/hud/Hud';
+import { Waypoint } from '../ui/hud/Waypoint';
+import { dressFacades } from '../world/Facades';
 import { narrative } from '../narrative/Store';
 
 export type LevelName = 'greybox' | 'stub' | 'old-veyra' | 'underline' | 'glass' | 'spire';
@@ -74,6 +76,7 @@ export class Play {
     this.scene.background = new THREE.Color(look.background);
     this.scene.fog = new THREE.FogExp2(look.fog, look.fogDensity);
     this.scene.add(level.root);
+    dressFacades(level.root);
     this.scene.add(new THREE.HemisphereLight(look.hemiSky, look.hemiGround, look.hemi));
     this.sun = new THREE.DirectionalLight(look.sunColor, look.sun);
     this.sun.castShadow = true;
@@ -118,6 +121,8 @@ export class Play {
       { id: 'ghost1', label: 'Dash', key: 'Q' }
     ]);
     this.hud.mount();
+    this.waypoint = new Waypoint();
+    this.scene.add(this.waypoint.root);
 
     this.interactions = new Interactions(document.body);
     for (const it of level.interactables) this.offs.push(this.interactions.register(it));
@@ -165,6 +170,9 @@ export class Play {
     return play;
   }
 
+  private waypoint!: Waypoint;
+  private wpTarget = new THREE.Vector3();
+
   /** Which district this session loaded (the director compares it with the next contract's district). */
   levelName: LevelName | null = null;
 
@@ -173,6 +181,48 @@ export class Play {
     const { Rain } = await import('../render/Weather');
     this.rain = new Rain('medium');
     this.scene.add(this.rain.mesh);
+  }
+
+  // Fall guard: the last safe footing, and how long Wraith has been stranded below the objective.
+  private safe = { pos: new THREE.Vector3(), yaw: 0, set: false };
+  private airFall = 0;
+  private stranded = 0;
+  private recovering = false;
+
+  /** Never lose the player to a hole: a long drop, the kill plane, or being stuck well below a raised
+   *  objective returns Wraith to the last safe footing with a short fade. */
+  private fallGuard(dt: number): void {
+    const c = this.controller;
+    if (this.cinematic) { this.airFall = 0; this.stranded = 0; return; }   // a conversation stages Wraith itself
+    const cur = this.missions.current();
+    const mark = cur?.marker ? this.level.points[cur.marker] : undefined;
+    const objAbove = !!mark && mark.pos.y - c.pos.y > 4;
+    if (c.grounded && !objAbove && !this.encounters.active) {
+      if (!this.safe.set || c.pos.distanceToSquared(this.safe.pos) > 1) {
+        this.safe.pos.copy(c.pos); this.safe.yaw = this.rig.yaw; this.safe.set = true;
+      }
+    }
+    this.airFall = !c.grounded && c.vel.y < -6 ? this.airFall + dt : 0;
+    this.stranded = c.grounded && objAbove && this.safe.set && this.safe.pos.y - c.pos.y > 3 ? this.stranded + dt : 0;
+    if (c.pos.y < this.level.killY || this.airFall > 1.6 || this.stranded > 2.5) this.recover(this.stranded > 2.5);
+  }
+
+  private recover(stranded: boolean): void {
+    if (this.recovering) return;
+    this.recovering = true;
+    const fade = document.createElement('div');
+    fade.className = 'fall-fade';
+    document.body.append(fade);
+    requestAnimationFrame(() => fade.classList.add('on'));
+    window.setTimeout(() => {
+      if (this.cinematic) { fade.remove(); this.recovering = false; return; }
+      if (this.safe.set) this.respawn({ pos: this.safe.pos.clone(), yaw: this.safe.yaw } as typeof this.level.spawn);
+      else this.respawn();
+      this.airFall = 0; this.stranded = 0;
+      fade.classList.remove('on');
+      window.setTimeout(() => { fade.remove(); this.recovering = false; }, 320);
+      events.emit('notice', { text: stranded ? 'Back on the route. Follow the amber light.' : 'Caught yourself. Follow the amber light.', ms: 2600 });
+    }, 220);
   }
 
   respawn(spot = this.level.spawn): void {
@@ -377,7 +427,7 @@ export class Play {
       this.footTrace.push([l.toArray() as [number, number, number], rr.toArray() as [number, number, number]]);
     }
 
-    if (c.pos.y < this.level.killY) this.respawn();
+    this.fallGuard(dt);
     this.level.update?.(dt, c.time);
   }
 
@@ -435,6 +485,11 @@ export class Play {
     // HUD objective distance.
     const d = this.missions.distanceToMarker();
     this.hud.setDistance(d);
+    // Waypoint: a light column on the marker and a screen arrow, for every step you walk to.
+    const cur = this.missions.current();
+    const spot = cur?.marker && cur.kind !== 'encounter' && cur.kind !== 'cutscene' ? this.level.points[cur.marker] : undefined;
+    if (spot && !this.encounters.active) { this.wpTarget.copy(spot.pos); this.waypoint.update(dt, this.wpTarget, this.r.camera, this.controller.pos); }
+    else this.waypoint.hide();
     // Ability cooldown rings (simple: ready or not).
     this.hud.setAbility('strike', 1, false);
     this.hud.setAbility('parry', 1, false);
@@ -482,6 +537,7 @@ export class Play {
     this.encounters.dispose();
     this.combat.dispose();
     this.hud.dispose();
+    this.waypoint.dispose();
     this.missions.dispose();
     this.wraith.dispose();
     this.rain?.dispose();

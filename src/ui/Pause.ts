@@ -2,7 +2,7 @@
 // mouse lock back; Esc itself cannot (the browser keeps it for releasing the lock). The card is in the DOM only while
 // the game is paused, so it never sits behind other screens or collides with their modals.
 
-import { h, button, hints } from './kit';
+import { h, button } from './kit';
 
 export interface PauseActions {
   onResume: () => void;
@@ -31,12 +31,31 @@ export class PauseUi {
     const quit = button('Quit to title', { onClick: () => this.a.onQuit() });
     quit.dataset.action = 'quit';
     row.append(quit);
+    const objective = (document.querySelector('.hud-obj-text')?.textContent ?? '').trim();
+    const keys: Array<[string[], string]> = [
+      [['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Phase Dash'],
+      [['LMB'], 'Pulse Strike'], [['RMB'], 'Aegis'], [['R'], 'Shockwave'], [['F'], 'Echo Sense'],
+      [['E'], 'Interact / Talk'], [['Tab'], 'Hollow List'], [['K'], 'Abilities'], [['Esc'], 'Pause']
+    ];
+    const grid = h('div', { class: 'pause-keys' });
+    for (const [ks, label] of keys) {
+      const row = h('div', { class: 'pause-key-row' });
+      const caps = h('span', { class: 'pause-caps' });
+      for (const k of ks) caps.append(h('kbd', { class: 'k-key', text: k }));
+      row.append(caps, h('span', { class: 'pause-key-label', text: label }));
+      grid.append(row);
+    }
     return h('div', { class: 'k-modal-scrim k-root play-pause', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused', id: 'pause' },
-      h('div', { class: 'k-modal' },
-        h('h2', { text: 'Paused' }),
-        h('p', { text: 'Click Resume to take the mouse again.' }),
-        hints([[['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Dash'], [['LMB'], 'Pulse Strike'], [['RMB'], 'Aegis'], [['R'], 'Shockwave'], [['F'], 'Echo Sense'], [['E'], 'Interact']]),
-        row));
+      h('div', { class: 'k-modal pause-card' },
+        h('div', { class: 'pause-main' },
+          h('div', { class: 'pause-kicker', text: 'Veyra \u00b7 Contract paused' }),
+          h('h2', { text: 'Paused' }),
+          objective ? h('p', { class: 'pause-obj' }, h('span', { class: 'pause-obj-k', text: 'Objective' }), h('span', { text: objective })) : h('span', {}),
+          h('p', { class: 'pause-tip', text: 'Follow the amber light to your objective. Progress saves at every checkpoint.' }),
+          row),
+        h('div', { class: 'pause-side' },
+          h('div', { class: 'pause-side-title', text: 'Controls' }),
+          grid)));
   }
 
   show(): void {

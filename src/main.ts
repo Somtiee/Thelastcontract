@@ -16,6 +16,7 @@ import { HollowListUi } from './ui/hollowlist/HollowList';
 import { AbilitiesUi } from './ui/abilities/Panel';
 import { DefeatCard } from './ui/DefeatCard';
 import { narrative } from './narrative/Store';
+import { score } from './audio/Score';
 import { ContractDirector } from './narrative/ContractDirector';
 import { installAutosave, manualSave, loadLatest, hasAnySave } from './narrative/Autosave';
 import { installRepPulse } from './ui/RepPulse';
@@ -150,6 +151,7 @@ export function startApp(root: HTMLElement = document.body): App {
   installRepPulse();
   audio.install();
   installAudioBindings();
+  score.install();
   function setPaused(p: boolean): void {
     if (p === paused) return;
     paused = p;

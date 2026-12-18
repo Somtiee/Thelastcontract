@@ -30,6 +30,124 @@
           "texture_prompt": "Matte charcoal greatcoat, dark leather, black half-mask visor, pale blue glowing harness lines on the back and forearms, muted neo-noir colours."
         }
       ]
+    },
+    "city1": {
+      "cap": 250,
+      "purpose": "Batch 2: enemies, street and rooftop props and a skyline landmark, so the districts read as a lived-in city. 16 jobs x 15 credits.",
+      "jobs": [
+        {
+          "id": "enemy-warden-drone",
+          "prompt": "A hovering security drone: a matte black armoured sphere about 0.8 m across with a glowing cyan ring light around its equator, a single red optical eye, two small side thrusters and short antenna fins Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Matte black armour plates, glowing cyan light ring, red camera eye, scuffed metal Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "enemy-hound",
+          "prompt": "A quadruped security robot hound in a crouched alert stance: lean armoured body, long legs with hydraulic joints, a narrow head with a slit visor glowing red, cables along the spine Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Gunmetal armour plates, black joints, red glowing visor slit, oil-stained metal Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 9000
+        },
+        {
+          "id": "prop-hover-sedan",
+          "prompt": "A parked futuristic four-door sedan that hovers instead of wheels, low and long, rounded noir styling, tinted windows, thin light strips Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Dark maroon glossy paint with rain droplets, chrome trim, tinted glass, amber light strips Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 8000
+        },
+        {
+          "id": "prop-patrol-cruiser",
+          "prompt": "A futuristic police patrol cruiser, angular armoured body, roof light bar, reinforced bumpers, hover pads instead of wheels Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Black and white panels, blue and red light bar, scuffed armour, wet surfaces Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 8000
+        },
+        {
+          "id": "prop-noodle-stall",
+          "prompt": "A small street food noodle stall with a fabric awning, a counter with stools, hanging paper lanterns, steaming pots and a small menu board Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Faded red awning fabric, warm glowing paper lanterns, stainless steel pots, worn wood counter Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-vending-machine",
+          "prompt": "A tall glowing drinks vending machine with a lit front panel of bottles and a coin slot Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Glossy white and teal casing, bright lit front panel, scratches and grime Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-water-tank",
+          "prompt": "A rooftop wooden water tower: a round wooden barrel tank with a conical roof standing on a steel leg frame with a ladder Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Weathered dark wood planks, rusted steel bands and legs Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-ac-cluster",
+          "prompt": "A cluster of three rooftop air-conditioning units with fans, ducts and pipes on a low steel frame Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Grey galvanised metal, rust streaks, grime Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-antenna-mast",
+          "prompt": "A rooftop antenna mast with a satellite dish, cables and a small blinking red light at the top Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Grey and white metal, rust, black cables, red light Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 5000
+        },
+        {
+          "id": "prop-dumpster",
+          "prompt": "A metal dumpster with a half-open lid and black trash bags piled beside it Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Dented dark green paint, rust, glossy black bags Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-cargo-crates",
+          "prompt": "A stack of industrial cargo crates and a wooden pallet with hazard stripe markings Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Olive and grey painted metal crates, yellow-black hazard stripes, worn wood Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-news-kiosk",
+          "prompt": "A small city newspaper kiosk with a shuttered window, stacked papers, posters and a lit sign box on top Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Dark green painted metal, paper posters, warm lit sign Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-phone-booth",
+          "prompt": "A retro-futurist public phone booth with a glass door and a neon sign on top Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Black metal frame, glass panels with rain streaks, pink neon sign Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-barricade",
+          "prompt": "A security checkpoint barricade: interlocking heavy barriers with warning lights and a raised boom arm Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Concrete grey and black metal, yellow-black stripes, amber warning lights Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "prop-rooftop-billboard",
+          "prompt": "A rooftop billboard frame on steel scaffolding with a blank glowing advertising panel and spotlights Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Rusted steel scaffold, a softly glowing blank cyan panel, spotlights Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 6000
+        },
+        {
+          "id": "landmark-spire",
+          "prompt": "A colossal gothic-futurist skyscraper spire: a tall tapering tower with ribbed buttresses, lit window bands and a glowing golden crown at the very top, seen from far away Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+          "texture_prompt": "Dark stone and black glass, amber lit window bands, glowing gold crown Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+          "pose_mode": "",
+          "target_polycount": 10000
+        }
+      ]
     }
   }
 }

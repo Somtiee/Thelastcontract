@@ -22,7 +22,7 @@ export interface Encounter {
 export class EncounterDirector {
   readonly root = new THREE.Group();
   private barrier: THREE.Mesh | null = null;
-  private active: Encounter | null = null;
+  active: Encounter | null = null;
   private centre = new THREE.Vector3();
   private waveIdx = 0;
   private waveDelay = 0;

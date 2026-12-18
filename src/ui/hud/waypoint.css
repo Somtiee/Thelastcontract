@@ -1,0 +1,14 @@
+.wp { position: fixed; left: 0; top: 0; z-index: 41; pointer-events: none; opacity: 0; transition: opacity 0.3s; will-change: transform; }
+.wp.on { opacity: 1; }
+body.dialogue-on .wp { opacity: 0; }
+.wp-arrow {
+  position: absolute; left: -9px; top: -9px; width: 18px; height: 18px;
+  background: #ffb547; clip-path: polygon(50% 100%, 0 0, 100% 0);
+  filter: drop-shadow(0 0 6px rgba(255, 181, 71, 0.8));
+}
+.wp.edge .wp-arrow { clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); width: 22px; height: 22px; left: -11px; top: -11px; }
+.wp-label {
+  position: absolute; left: 0; top: 14px; transform: translateX(-50%);
+  font-family: var(--f-mono, ui-monospace, monospace); font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 0.08em;
+  color: #ffe3b8; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); white-space: nowrap;
+}
