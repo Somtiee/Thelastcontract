@@ -31,3 +31,4 @@ tools/.cache/
 Thumbs.db
 .idea/
 .vscode/
+.opengame/

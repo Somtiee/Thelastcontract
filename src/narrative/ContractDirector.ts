@@ -41,9 +41,24 @@ export class ContractDirector {
   private running = false;
   private off: Array<() => void> = [];
 
-  constructor(private play: Play, private contracts: Contract[], private onReturnToTitle?: () => void) {}
+  constructor(
+    private play: Play,
+    private contracts: Contract[],
+    private onReturnToTitle?: () => void,
+    /** Load another district and start a contract there (main.ts restarts the play session). */
+    private onSwitchDistrict?: (contractId: string) => void
+  ) {}
 
   start(): void {
+    // Prologue done → straight into C001. A contract whose last step ran without a resolution (fail-safe only:
+    // every subject conversation carries its own resolve effect) is closed as SHELTER so the run never stalls.
+    this.off.push(events.on('mission:complete', e => {
+      const id = e.contract;
+      if (id === 'prologue') { void this.advance('prologue'); return; }
+      if (/^c00[1-5]$/.test(id) && !narrative.state().resolutions[id as ContractId]) {
+        narrative.resolveContract(id as ContractId, 'SHELTER');
+      }
+    }));
     this.off.push(events.on('contract:resolved', e => { void this.handle(e.id as ContractId, normalise(e.resolution as Resolution)); }));
     // After the C006 dialogue plays in the Crown Chamber, run the final-choice UI and the ending.
     this.off.push(events.on('dialogue:end', e => {
@@ -71,6 +86,7 @@ export class ContractDirector {
     if (this.running) return;
     this.running = true;
     try {
+      await dialogueClosed();
       const insightBefore = narrative.state().insight;
       const applied = applyContractConsequences(id);
       const insightDelta = Math.max(0, narrative.state().insight - insightBefore);
@@ -85,19 +101,37 @@ export class ContractDirector {
         insightDelta
       });
 
-      const nextId = NEXT[id];
-      if (!nextId) return;
       // C005 → the sixth dossier slides into the Hollow List before the Spire briefing.
       if (id === 'c005') revealSubject006();
-      const next = this.contracts.find(c => c.id === nextId);
-      if (!next) return;
-      await inkWipe(WIPE_QUOTE[nextId] ?? '', 1400);
-      this.play.beginContract(next);
     } finally {
       this.running = false;
     }
+    await this.advance(id);
+  }
+
+  /** Ink-wipe into the next contract, loading its district first when it differs from the current one. */
+  private async advance(fromId: string): Promise<void> {
+    const nextId = NEXT[fromId];
+    if (!nextId) return;
+    const next = this.contracts.find(c => c.id === nextId);
+    if (!next) return;
+    await inkWipe(WIPE_QUOTE[nextId] ?? '', 1400);
+    const here = this.play.levelName;
+    if (next.district && here && next.district !== here && this.onSwitchDistrict) {
+      this.onSwitchDistrict(next.id);
+      return;
+    }
+    this.play.beginContract(next);
   }
 }
+
+function dialogueClosed(): Promise<void> {
+  if (typeof document === 'undefined' || !document.body.classList.contains('dialogue-on')) return Promise.resolve();
+  return new Promise(res => {
+    const off = events.on('dialogue:end', () => { off(); setTimeout(res, 50); });
+  });
+}
+
 
 function diegeticClosure(r: Resolution): string {
   switch (r) {

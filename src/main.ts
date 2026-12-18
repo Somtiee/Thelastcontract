@@ -115,6 +115,8 @@ export function startApp(root: HTMLElement = document.body): App {
   // ── Play session ──────────────────────────────────────────────────────────
   const devLevel = __DEV_HOOKS__ ? new URLSearchParams(location.search).get('dev') : null;
   let playToken = 0;
+  let director: ContractDirector | null = null;
+  let pendingContract: string | null = null;
   let paused = false;
   let hollow: HollowListUi | null = null;
   let abilities: AbilitiesUi | null = null;
@@ -167,11 +169,14 @@ export function startApp(root: HTMLElement = document.body): App {
     const qs = new URLSearchParams(location.search);
     const districtParam = qs.get('district');
     const dialogueId = __DEV_HOOKS__ && devLevel === 'dialogue' ? qs.get('id') : null;
+    const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
+    const startAt = campaignStart(list, pendingContract);
+    pendingContract = null;
     const pick = (): Promise<import('./player/Play').LevelName> => {
       if (devLevel === 'greybox') return Promise.resolve('greybox');
       if (districtParam === 'old-veyra' || districtParam === 'underline' || districtParam === 'glass' || districtParam === 'spire') return Promise.resolve(districtParam);
       if (dialogueId) return import('./ui/dialogue/Stage').then(m => m.stageFor(dialogueId, qs.get('entry') ?? undefined).district);
-      return Promise.resolve('old-veyra');   // Old Veyra holds the Prologue (bible §5.3)
+      return Promise.resolve(startAt.district);   // Old Veyra holds the Prologue (bible §5.3)
     };
     pick()
       .then(chosen => import('./player/Play').then(m => m.Play.create(r, input, chosen)))
@@ -179,14 +184,18 @@ export function startApp(root: HTMLElement = document.body): App {
         if (token !== playToken || sm.state !== 'game') { p.dispose(); return; }
         play = p;
         perf.setExtra(() => p.overlay());
-        // Begin the Prologue mission unless the save already finished it.
-        const state = narrative.state();
-        const prologueDone = state.flags['prologueComplete'] === true;
-        const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
-        const director = new ContractDirector(p, list, () => sm.enter('title'));
+        // Begin (or resume) the campaign where the save left it: the Prologue on a fresh game.
+        director?.stop();
+        director = new ContractDirector(p, list, () => sm.enter('title'), id => switchDistrict(id));
         director.start();
         (p as unknown as { __director?: ContractDirector }).__director = director;
-        if (!prologueDone && devLevel !== 'dialogue') { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
+        if (devLevel !== 'dialogue' && startAt.contract && startAt.contract.district === p.levelName) {
+          p.beginContract(startAt.contract, startAt.step);
+          // First run only: say how progress is kept, once the HOLLOW line has had its moment.
+          if (startAt.contract.id === 'prologue') setTimeout(() => {
+            if (play === p) events.emit('notice', { text: 'Progress saves automatically at every checkpoint. Esc \u2192 Save at any time.', ms: 5200 });
+          }, 6000);
+        }
         if (__DEV_HOOKS__) import('./player/PlayHooks').then(h => { if (play === p) h.installPlayHooks(p, loop, input); }).catch(e => console.error('[play hooks]', e));
         if (__DEV_HOOKS__ && devLevel === 'dialogue') import('./ui/dialogue/Harness').then(h => { if (play === p) h.installDialogueHarness(p, { id: dialogueId, entry: qs.get('entry') }); }).catch(e => console.error('[dialogue harness]', e));
       })
@@ -196,7 +205,18 @@ export function startApp(root: HTMLElement = document.body): App {
         sm.enter('title');
       });
   }
+  /** The next contract lives in another district: rebuild the session there and start it. */
+  function switchDistrict(contractId: string): void {
+    if (sm.state !== 'game') return;
+    pendingContract = contractId;
+    director?.stop(); director = null;
+    perf.setExtra(null);
+    if (play) { play.dispose(); play = null; }
+    startPlay();
+  }
   function stopPlay(): void {
+    director?.stop(); director = null;
+    pendingContract = null;
     ++playToken;
     setPaused(false);
     closeHollowList();
@@ -276,4 +296,27 @@ if (typeof window !== 'undefined' && !('__CROWNFALL_NO_AUTOSTART__' in window)) 
   } else {
     try { startApp(); } catch (e) { console.error('[boot]', e); }
   }
+}
+
+const CAMPAIGN = ['c001', 'c002', 'c003', 'c004', 'c005', 'finale'] as const;
+
+/** Where a session starts: an explicit contract (district switch), else the save's progress. */
+function campaignStart(
+  list: import('./narrative/Missions').Contract[],
+  explicit: string | null
+): { contract: import('./narrative/Missions').Contract | null; step: string | null; district: import('./player/Play').LevelName } {
+  const find = (id: string) => list.find(c => c.id === id) ?? null;
+  const asLevel = (c: import('./narrative/Missions').Contract | null): import('./player/Play').LevelName => {
+    const d = c?.district;
+    return d === 'underline' || d === 'glass' || d === 'spire' ? d : 'old-veyra';
+  };
+  if (explicit) { const c = find(explicit); return { contract: c, step: null, district: asLevel(c) }; }
+  const s = narrative.state();
+  if (s.flags['prologueComplete'] !== true) { const c = find('prologue'); return { contract: c, step: null, district: 'old-veyra' }; }
+  const resolved = (id: string) => !!(s.resolutions as Record<string, unknown>)[id];
+  const nextId = CAMPAIGN.find(id => id === 'finale' || !resolved(id))!;
+  const c = find(nextId);
+  const last = typeof s.flags['lastContract'] === 'string' ? s.flags['lastContract'] : null;
+  const step = last === nextId && typeof s.flags['lastStep'] === 'string' ? s.flags['lastStep'] as string : null;
+  return { contract: c, step, district: asLevel(c) };
 }

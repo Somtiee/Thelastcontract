@@ -20,6 +20,7 @@ export interface ContractStep {
   checkpoint?: boolean;
   onEnter?: string;     // flag name to set when the step begins
   onComplete?: string;  // flag name to set when the step is done
+  dialogueId?: string;  // "file" or "file:entry" for talk / cutscene steps
 }
 
 export interface Contract {
@@ -35,7 +36,14 @@ export interface RunnerHost {
   points: Record<string, Spot>;
   startEncounter(id: string): Promise<boolean>;
   investigationProgress?(id: string): number;
+  /** Play a conversation ("file" or "file:entry"). Resolves when it ends (or fails). */
+  playDialogue?(dialogueId: string): Promise<void>;
 }
+
+/** Radius inside which a talk / interact / investigate step can be driven by proximity alone. */
+const TALK_RADIUS = 4.0;
+const NEAR_RADIUS = 2.5;
+const CUTSCENE_MS = 1600;
 
 /** Simple runtime over one contract, step-by-step. */
 export class MissionRunner {
@@ -43,6 +51,9 @@ export class MissionRunner {
   private stepIdx = 0;
   private lastCheckpoint: { stepIdx: number; marker: string | null } = { stepIdx: 0, marker: null };
   private offs: (() => void)[] = [];
+  /** Bumped on every step change, so a late async completion for an old step is ignored. */
+  private gen = 0;
+  private busy = false;
 
   constructor(private host: RunnerHost) {}
 
@@ -51,10 +62,49 @@ export class MissionRunner {
     this.contract = contract;
     this.stepIdx = 0;
     this.lastCheckpoint = { stepIdx: 0, marker: contract.steps[0]?.marker ?? null };
+    this.gen++;
     this.announceStep();
-    if (contract.steps[0]?.kind === 'encounter' && contract.steps[0]!.encounter) {
-      void this.runEncounter(contract.steps[0]!.encounter);
+    this.enterStep();
+  }
+
+  /** Resume a contract at a saved step: announce it and start whatever the step drives. */
+  resumeAt(contract: Contract, stepId: string | null): void {
+    this.begin(contract);
+    if (!stepId) return;
+    const i = contract.steps.findIndex(s => s.id === stepId);
+    if (i <= 0) return;
+    // A resume never lands mid-conversation: step back to the closest step that is not a choose/transition.
+    let at = i;
+    while (at > 0 && (contract.steps[at]!.kind === 'choose' || contract.steps[at]!.kind === 'transition')) at--;
+    this.stepIdx = at;
+    this.gen++;
+    this.announceStep();
+    this.enterStep();
+  }
+
+  /** Start what the current step drives by itself: encounters, cutscenes, choose and transition beats. */
+  private enterStep(): void {
+    const s = this.current();
+    if (!s) return;
+    const g = this.gen;
+    if (s.kind === 'encounter' && s.encounter) { void this.runEncounter(s.encounter); return; }
+    if (s.kind === 'cutscene') {
+      const done = () => { if (this.gen === g) this.completeStep(); };
+      if (s.dialogueId && this.host.playDialogue) { void this.talk(s.dialogueId).then(done); }
+      else setTimeout(done, CUTSCENE_MS);
+      return;
     }
+    // The choice itself is made inside the previous conversation (its resolve effect); these beats only advance.
+    if (s.kind === 'choose' || s.kind === 'transition') {
+      queueMicrotask(() => { if (this.gen === g) this.completeStep(); });
+    }
+  }
+
+  private async talk(id: string): Promise<void> {
+    if (!this.host.playDialogue) return;
+    this.busy = true;
+    try { await this.host.playDialogue(id); } catch (e) { console.warn('[missions] dialogue', id, e); }
+    finally { this.busy = false; }
   }
 
   current(): ContractStep | null {
@@ -76,9 +126,24 @@ export class MissionRunner {
   tick(): void {
     const s = this.current();
     if (!s) return;
-    if (s.kind === 'goto' && s.marker) {
+    if ((s.kind === 'goto' || s.kind === 'chase') && s.marker) {
       const d = this.distanceToMarker();
       if (d !== null && d < 3.0) this.completeStep();
+      return;
+    }
+    if (s.kind === 'talk' && !this.busy) {
+      const d = s.marker ? this.distanceToMarker() : 0;
+      if (d === null || d < TALK_RADIUS) {
+        const g = this.gen;
+        if (s.dialogueId && this.host.playDialogue) void this.talk(s.dialogueId).then(() => { if (this.gen === g) this.completeStep(); });
+        else this.completeStep();
+      }
+      return;
+    }
+    // Interact and investigate steps also finish by reaching the spot, so a missing prop can never soft-lock the run.
+    if ((s.kind === 'interact' || s.kind === 'investigate') && s.marker) {
+      const d = this.distanceToMarker();
+      if (d !== null && d < NEAR_RADIUS) this.completeStep();
     }
   }
 
@@ -116,11 +181,10 @@ export class MissionRunner {
     }
     if (s.checkpoint) this.lastCheckpoint = { stepIdx: this.stepIdx, marker: s.marker ?? null };
     this.stepIdx++;
+    this.gen++;
     this.announceStep();
     const next = this.current();
-    if (next?.kind === 'encounter' && next.encounter) {
-      void this.runEncounter(next.encounter);
-    }
+    if (next) this.enterStep();
     if (!next) {
       events.emit('mission:complete', { contract: this.contract.id });
     }
@@ -132,6 +196,7 @@ export class MissionRunner {
     const i = this.contract.steps.findIndex(s => s.id === stepId);
     if (i < 0) return false;
     this.stepIdx = i;
+    this.gen++;
     this.announceStep();
     return true;
   }
@@ -153,6 +218,7 @@ export class MissionRunner {
   restartCheckpoint(): string | null {
     if (!this.contract) return null;
     this.stepIdx = this.lastCheckpoint.stepIdx;
+    this.gen++;
     const s = this.current();
     if (!s) return null;
     this.announceStep();

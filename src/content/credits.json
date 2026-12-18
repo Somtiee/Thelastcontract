@@ -104,6 +104,19 @@
       ]
     },
     {
+      "heading": "Sound",
+      "lines": [
+        "Every sound and the score are synthesised live in the browser",
+        "No recorded or generated audio ships in this build"
+      ],
+      "assets": [
+        {
+          "file": "src/audio/Procedural.ts",
+          "credit": "Procedural sound and music — made for this game"
+        }
+      ]
+    },
+    {
       "heading": "Development tools",
       "lines": [
         "Claude Code (Anthropic) — programming assistance"

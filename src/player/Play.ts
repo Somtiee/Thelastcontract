@@ -101,7 +101,14 @@ export class Play {
     this.missions = new MissionRunner({
       playerPos: () => ({ x: this.controller.pos.x, y: this.controller.pos.y, z: this.controller.pos.z }),
       points: level.points,
-      startEncounter: (id) => this.startEncounter(id)
+      startEncounter: (id) => this.startEncounter(id),
+      playDialogue: async (dialogueId) => {
+        const [file, entry] = dialogueId.split(':');
+        const { playConversation, activeConversation } = await import('../ui/dialogue/Conversation');
+        // Wait out any conversation the player started by hand, then play the beat.
+        for (let i = 0; i < 600 && activeConversation(); i++) await new Promise(r => setTimeout(r, 100));
+        await playConversation(this, file!, entry ? { entry } : {});
+      }
     });
     this.hud = new Hud([
       { id: 'strike', label: 'Strike', key: 'LMB' },
@@ -153,9 +160,13 @@ export class Play {
     })();
     const [level, wraith] = await Promise.all([levelP, Wraith.load(r.renderer)]);
     const play = new Play(r, input, level, wraith);
+    play.levelName = levelName;
     await play.setupWeather();
     return play;
   }
+
+  /** Which district this session loaded (the director compares it with the next contract's district). */
+  levelName: LevelName | null = null;
 
   private rain: import('../render/Weather').Rain | null = null;
   private async setupWeather(): Promise<void> {
@@ -174,7 +185,8 @@ export class Play {
   }
 
   /** Begin a contract. The runner emits mission:step so the HUD updates. */
-  beginContract(contract: import('../narrative/Missions').Contract): void {
+  beginContract(contract: import('../narrative/Missions').Contract, resumeStep: string | null = null): void {
+    if (resumeStep && contract.id !== 'prologue') { this.missions.resumeAt(contract, resumeStep); return; }
     this.missions.begin(contract);
     if (contract.id === 'prologue') {
       events.emit('notice', { text: 'HOLLOW: Six names. Five you\u2019ll recognise. Finish what you signed.', ms: 5200 });
@@ -185,7 +197,12 @@ export class Play {
 
   /** Start a scripted encounter by id. Currently only the Prologue patrol is defined. */
   async startEncounter(id: string): Promise<boolean> {
-    const enc = this.scripts[id];
+    let enc = this.scripts[id];
+    if (!enc && id.startsWith('finale.ascent.')) {
+      const { spireEncounters } = await import('../narrative/Finale');
+      const found = spireEncounters(narrative.state()).find(e => e.id === id);
+      if (found) enc = { ...found, arena: found.arena.replace('spire.', 'spire_') };
+    }
     if (!enc) { events.emit('notice', { text: `No encounter '${id}'`, ms: 2000 }); return true; }
     return this.encounters.start(enc);
   }

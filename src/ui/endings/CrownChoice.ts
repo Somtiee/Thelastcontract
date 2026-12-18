@@ -20,7 +20,21 @@ export function askCrownChoice(): Promise<EndingId> {
   requestAnimationFrame(() => root.classList.add('in'));
 
   return new Promise<EndingId>(resolve => {
-    const pick = (id: EndingId) => { root.classList.add('out'); setTimeout(() => root.remove(), 220); resolve(id); };
+    let done = false;
+    const pick = (id: EndingId) => {
+      if (done) return; done = true;
+      window.removeEventListener('keydown', onKey, true);
+      root.classList.add('out'); setTimeout(() => root.remove(), 220); resolve(id);
+    };
+    // Keyboard: 1 / 2 / 3 pick directly; Tab + Enter work on the focused button (focus starts on A).
+    const onKey = (e: KeyboardEvent) => {
+      const n = /^(?:Digit|Numpad)([1-3])$/.exec(e.code)?.[1];
+      if (!n) return;
+      const id = (['A', 'B', 'C'] as const)[Number(n) - 1]!;
+      if (id === 'C' && !av.C) return;
+      e.preventDefault(); e.stopPropagation(); pick(id);
+    };
+    window.addEventListener('keydown', onKey, true);
 
     const a = button('A — Give it to the Directorate', { variant: 'primary', onClick: () => pick('A') });
     a.classList.add('crown-opt', 'crown-opt-a');
@@ -41,5 +55,6 @@ export function askCrownChoice(): Promise<EndingId> {
     }
 
     card.append(a, b, c);
+    requestAnimationFrame(() => a.focus());
   });
 }

@@ -153,8 +153,10 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
     startEncounter(id: string) { return play.startEncounter(id); },
     mission() {
       const m = play.missions.current();
-      return m ? { id: m.id, kind: m.kind, objective: m.objective, marker: m.marker, distance: play.missions.distanceToMarker() } : null;
+      return m ? { id: m.id, kind: m.kind, objective: m.objective, marker: m.marker, distance: play.missions.distanceToMarker(), level: play.levelName } : null;
     },
+    /** Campaign bot: land a heavy hit on every live enemy (a test stand-in for fighting). */
+    hitAll(dmg = 999) { for (const e of play.combat.enemies) if (e.alive) play.combat.damageEnemyById(e.id, dmg, 'player'); },
     jumpToStep(id: string) { return play.missions.jumpTo(id); },
     completeStep() { const m = play.missions.current(); return m ? play.missions.jumpTo(m.id) : false; },
     restartAtCheckpoint() { play.restartAtCheckpoint(); },

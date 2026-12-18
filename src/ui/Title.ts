@@ -227,6 +227,7 @@ export class TitleUi {
           this.phase = 'menu';
           if (!ok) return;
           saves.reset();
+          try { localStorage.removeItem('crownfall.save.v1.manual'); } catch { /* ignore */ }
         }
         sound('start');
         sm.enter('game');

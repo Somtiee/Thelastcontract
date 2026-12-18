@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "The Last Contract: Crownfall",
+  "tagline": "Five contracts. One city. No innocent decisions.",
+  "description": "A neo-noir action RPG in a rain-soaked megacity. A dead operative receives five names to bring in. Deliver them, surrender them or shelter them: every choice changes the city, and the sixth name on the list is waiting at the top of the Spire.",
+  "genre": "auto",
+  "kind": "game",
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  },
+  "controls": "auto",
+  "players": "single"
+}
