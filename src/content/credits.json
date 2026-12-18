@@ -12,7 +12,10 @@
       "lines": [
         "Three.js — MIT licence",
         "Vite and TypeScript — MIT and Apache-2.0 licences",
-        "OpenGame SDK — OpenGame"
+        "OpenGame SDK — OpenGame",
+        "three-mesh-bvh — MIT licence",
+        "meshoptimizer decoder (via three.js) — MIT licence",
+        "Basis Universal transcoder — Apache-2.0 licence, Binomial LLC"
       ]
     },
     {
@@ -50,6 +53,28 @@
         {
           "file": "public/fonts/jetbrains-mono-latin-400-normal.woff2",
           "credit": "JetBrains Mono 400 — The JetBrains Mono Project Authors"
+        }
+      ]
+    },
+    {
+      "heading": "Character and engine files",
+      "note": "Wraith and his animation set are built in code for this game; the texture transcoder is third-party.",
+      "assets": [
+        {
+          "file": "public/assets/models/wraith.glb",
+          "credit": "Wraith — model and rig built in code for this game"
+        },
+        {
+          "file": "public/assets/models/humanoid-clips.glb",
+          "credit": "Shared humanoid animation set — built in code for this game"
+        },
+        {
+          "file": "public/assets/decoders/basis/basis_transcoder.js",
+          "credit": "Basis Universal transcoder — Binomial LLC, Apache-2.0"
+        },
+        {
+          "file": "public/assets/decoders/basis/basis_transcoder.wasm",
+          "credit": "Basis Universal transcoder (WebAssembly) — Binomial LLC, Apache-2.0"
         }
       ]
     },

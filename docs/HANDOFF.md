@@ -271,3 +271,191 @@ Expected inputs from this prompt:
 - `characters.json` (rig names and looks for the NPC silhouettes).
 - `narrative.contractComplete(id)`.
 - The state machine now allows archives → game.
+
+## Prompt 04 — Wraith: third-person character, movement, camera, animation, input, interaction and game feel — Fri 18 Dec 2026, 00:50 WAT
+
+### Status
+**DONE.** `npm run verify` passes and `npm run smoke` passes 51/51 (production e2e plus the new feel project). One stated gap: KTX2 compression is wired, but there is no texture for it to work on yet (see Known defects).
+
+### Files changed
+- **Character and pipeline (tools, never imported by `src/`):**
+  - `tools/lib/humanoid.mjs`: the shared 27-bone humanoid rig and 21 procedural clips. Gaits are IK-planted.
+  - `tools/build-wraith.mjs`: Wraith built in code, with a self-check for triangle count and gait drift.
+  - `tools/optimize-glb.mjs`: glTF Transform dedup → prune → resample → KTX2 (ETC1S colour / UASTC normals, resized to 1024, via `toktx`) → meshopt.
+  - `tools/copy-decoders.mjs`: copies the Basis transcoder into `public/assets/decoders/basis/`.
+- **Shipped assets:** `public/assets/models/wraith.glb` (257 KB), `humanoid-clips.glb` (164 KB, for NPCs in 07), the `wraith.json` sidecar, and the Basis transcoder.
+- **Runtime:**
+  - `src/render/Assets.ts`: GLTFLoader with the meshopt decoder bundled and KTX2 pointed at the local transcoder.
+  - `src/world/Collision.ts`: three-mesh-bvh world with capsule resolve, sphere cast, raycast and surfaces.
+  - `src/world/Blocks.ts`: block-out helper.
+  - `src/world/Level.ts`: the level interface that Prompt 05's districts return.
+  - `src/world/greybox.ts` (dev and capture only).
+  - `src/world/StubRoof.ts`: the production stand-in level.
+  - `src/world/Interactable.ts`.
+- **Player modules:**
+  - `src/player/Abilities.ts`: the one ability registry.
+  - `src/player/Controller.ts`, `CameraRig.ts`, `AnimationGraph.ts`, `Wraith.ts`, `DashTrail.ts`.
+  - `src/player/Play.ts`: the session.
+  - `src/player/PlayHooks.ts`: capture only.
+  - `src/player/play.css`.
+- **UI and core:**
+  - `src/ui/Pause.ts`.
+  - `src/core/Events.ts`: player and interact events, plus the `Surface` type.
+  - `src/core/Input.ts`: lock-request fixes.
+  - `src/core/CaptureHooks.ts`: `registerHook`.
+  - `src/ui/PerfOverlay.ts`: `setExtra`.
+  - `src/main.ts`: the session lifecycle, pause, and `?dev=greybox`.
+- **Config:**
+  - `vite.config.ts`: the `three` chunk only; bvh moves into the lazy Play chunk.
+  - `playwright.config.ts`: a second server (capture build on :4174) and a `feel` project.
+  - `package.json`: `preview:capture`, plus devDeps @gltf-transform/* 4.5.1 and meshoptimizer.
+  - `.gitignore`: `dist-capture/`.
+- **Tests:** `tests/unit/controller.test.ts` (13); `tests/feel/movement.spec.ts` (16); `tests/feel/visual.spec.ts` (3); `tests/e2e/smoke.spec.ts` (+1: New Game is playable in under 5 s).
+- **Docs and content:** `docs/screens/04/` (15 screenshots), `docs/ASSET_LEDGER.md`, `src/content/credits.json`, this file, and the prompt index.
+
+### Features implemented
+- **Wraith, route (c).** Meshy is not approved in SERVICES.md, and no CC0 rig was reachable offline that matches the bible's look, so this is a designed stylised figure:
+  - matte near-black coat with four cloth panels on springs, a high collar, and a visor that slides down in combat;
+  - emissive harness: spine and shoulder fork, forearm strips, wrist rings;
+  - one glTF mesh with 3 primitives (body, coat, harness), so 3 draw calls; 12,908 triangles; 27 bones.
+  The same rig and clip file serve NPCs in Prompt 07.
+- **21 clips:** idle, walk, run, sprint, jump_start/jump_loop/land, dash, vault, glide, strike1–3, parry, shockwave, hit, yield, talk_idle1–2 and gesture1–2.
+- **AnimationGraph:**
+  - linear crossfades of 0.1–0.16 s;
+  - locomotion blends idle/walk/run/sprint by speed, with one stride phase advanced by distance, so feet stay planted;
+  - footstep events at contact;
+  - strikes chain strike1 → 2 → 3 (queued after 25 % of the clip, switched at 62 %).
+- **Controller:**
+  - kinematic capsule, r 0.35, h 1.8, against the merged BVH; fixed 60 Hz step with exact vertical integration;
+  - run 6, sprint 9.5, 0→run in 0.12 s; apex 1.6 m; coyote and buffer 120 ms;
+  - Phase Dash 6 m / 0.18 s, with 0.15 s i-frames (9 steps), 0.8 s cooldown and a streak trail;
+  - auto vault ≤1.8 m while running; steps ≤0.35 m; slopes ≤45° with no creep on slopes;
+  - glide gated on ghost2, falling at 2.5 m/s; double dash gated on ghost2;
+  - water volumes report the `water` surface and splash on landing;
+  - events: footstep{surface, foot, speed}, jump, land{surface, impact}, dash, vault, glide, splash.
+- **Camera rig:**
+  - 4.2 m arm, 1.6 m height, 0.6 m right; FOV 55 → 65 sprinting (eases in at rate 5.5, out at 9);
+  - mouse look is 1:1, applied every rendered frame;
+  - pivot lag 0.15 s (capped at 0.6 m, and kept in free space);
+  - shoulder cast, then a sphere-cast arm: pulls in at once, holds 0.3 s, then lets out;
+  - sensitivity and invert-Y from settings;
+  - `setAssist()` hook for lock-on (06) and `setShot()` for two-shots (07).
+- **Interaction.** `Interactions` picks the nearest enabled interactable that is in range (2 m) and inside the camera frustum, and shows the 02 kit's "E — Read" prompt. E uses it. Events: `interact:focus` and `interact:use`.
+- **Input and pause:**
+  - gameplay presses are latched from `input:action` events, so no press is lost on a frame without a simulation step;
+  - pointer lock is requested inside the New Game press and on a canvas click;
+  - Esc or a lost lock pauses (Resume / Quit to title); Resume is a click, which wins the lock back;
+  - when the lock is refused, the free cursor looks around and Esc toggles pause;
+  - the lock is no longer asked for without a user gesture. Before this fix, such a request marked the lock "refused" for the whole session.
+- **Greybox (`?dev=greybox`, dev and capture builds only; the chunk is not in `dist/`):**
+  - a run lane, ledges at 1.0, 1.8 and 2.4 m, stairs to 1.6 m, 3 m and 6 m gaps;
+  - 30° and 50° slopes, a 0.35 m step, a thin beam, shallow water;
+  - 1.8 m and 1.2 m corridors with 2.1 m and 2.6 m ceilings;
+  - 3 interactables (Read, Open, Examine).
+- **Stub rooftops (production).** New Game now plays at once on three code-built Old Veyra roofs (§5.3): a 3 m and a 6 m gap, a 1.8 m vault, and the tram signal box with one interactable. Falling resets you to the spawn. **Prompt 05 replaces `src/world/StubRoof.ts`** with the real district, which returns the same `Level` shape.
+- **F9 overlay** adds speed, grounded or airborne, controller mode, animation state, input latency (steps and ms) and controller+camera ms.
+- **Capture hooks** (`window.__crownfall.player`): manual clock, tick, teleport, setLook, state, lastDash, footTrace, speedScale, unlock and lock abilities, shot, silhouette, heard (event log), mesh, renderInfo and pointer.
+
+### Tests run
+- `npm run verify`: typecheck, canon check, book words, vitest (64), build, budget, secret scan and URL scan.
+- `npm run smoke`: the production project (tests/e2e) plus the `feel` project (tests/feel, against a capture build on :4174).
+- Keys in the feel tests are real Playwright keyboard and mouse events; the page clock is frozen and each `tick` is one 60 Hz step plus one view update.
+
+### Test results
+- **Unit:** 64/64 (controller 13/13).
+- **Feel:** 16/16, with these measurements:
+
+| Check | Measured | Spec |
+|---|---|---|
+| W for 2 s | 11.689 m | 11.3–12.3 |
+| Sprint for 2 s | 18.175 m | 18–19.5 |
+| Dash | 6.000 m in 0.180 s, i-frames 0.150 s (9 steps) | 6.0 ± 0.3 m / 0.18 ± 0.02 s / 0.15 s |
+| Apex | 1.599 m | 1.6 ± 0.08 |
+| Coyote at 100 ms | jumps (vy 9.30) | jumps |
+| Coyote at 200 ms | does not jump | — |
+| Buffer at 100 ms before landing | fires | fires |
+| Vault | 1.8 m ledge vaulted (vault event); 2.4 m ledge not (max y 0.00) | 1.8 yes, 2.4 no |
+| Slopes | 30° climbed to 4.0 m; 50° stopped at 0.88 m | — |
+| Glide | fall capped at 2.50 m/s with ghost2; 28.2 m/s without | 2.5 m/s cap, gated |
+| Water | splash, water footsteps, water landing | splash hook |
+| Corridor camera, 60 s (3,600 frames, pitch and yaw sweeping) | 0 frames inside geometry (sphere r 0.1 plus line of sight); shortest arm 0.09 m | never inside geometry |
+| Input latency | 1 simulation step | ≤ 1 step |
+| Foot slide, walk | 22 plants, worst 0.02 cm | < 5 cm over 20 steps |
+| Foot slide, run | 23 plants, worst 0.84 cm | < 5 cm over 20 steps |
+| Pointer lock | click locks; Esc unlocks and pauses; Resume re-locks | — |
+| Refused lock | the free cursor turned the camera 0.53 rad | — |
+
+- **Visual:** 3/3.
+  - Silhouette (pixels that change when Wraith is hidden): 3 m = 698 px tall; 15 m = 143 px; 50 m (30° lens) = 59 px tall, 443 px covered.
+- **Smoke (full):** 51/51 in 2.2 min (`--workers=2`). The new production test measured New Game → playable in 1.8 s.
+
+### Browser verification
+Screenshots in `docs/screens/04/` (1920×1080, headless Chromium with a software GPU). I looked at each one:
+- **01–04** (stub roof; Wraith at 3, 15 and 50 m): a dark coat silhouette with a lit cyan spine and arms, rim-lit against a cool wet roof and the sodium-lit skyline. Compared with `docs/visual-targets/03-gameplay-hud.jpg`, it is the same read: a black figure with a vertical light line against the street. It is darker and emptier than the target, because the rain, wet-light recipe and HUD belong to Prompts 05, 06 and 09. At 50 m the figure is still a clear upright shape with a visible spine line.
+- **05–07** (greybox ledges, stairs and gaps, corridor under the 2.1 m ceiling): the camera sits low and close in the corridor and never cuts into a wall.
+- **08–13** (sprint; dash with its cyan streak; jump; vault caught mid-move on the 1.8 m ledge; glide with arms out and the coat flared; strike with the visor down).
+- **14** (the "E — READ" prompt beside the terminal).
+- **15** (the pause card: Resume and Quit to title).
+
+### Performance
+- **Controller + camera:** 0.054 ms on average per frame over the 60 s corridor run (max 0.70 ms during one spike); budget 0.6 ms.
+- **Wraith:** 1 skinned glTF mesh, 3 primitives = 3 draw calls, one skeleton.
+- **Draw calls:** stub roof 15 (15.2k tris); greybox 11 (16.5k tris); budget 250.
+- **Frame time (step + view + draw, with gl.finish):** median 0.40 ms on the stub and 0.20 ms on the greybox, i.e. about 2,500 and 5,000 FPS uncapped. This is a software GPU: **relative only**.
+- **Bytes:**
+  - total dist 2.19 MiB; title-reachable 0.67 MiB (budget 3 MiB);
+  - first playable is the title plus the Play chunk (160 KB) and the GLB (257 KB), about 1.1 MiB (budget 15 MiB);
+  - three-mesh-bvh now loads with Play, not with the title.
+- **New Game → playable:** measured by the new smoke test (production build): under 5 s, and the view moves on W.
+- **No runtime requests outside the page origin** (smoke test).
+
+### Assets generated / credits spent
+- None generated by any service. 0 credits.
+- Wraith and the clips are own work built in code. Ledger rows were added for wraith.glb, humanoid-clips.glb and the Basis transcoder (Apache-2.0).
+- **Sponsors used:** none.
+- **OpenGame guidance:** the `@opengamehq/skills` 1.12.2 npm pack, read this session from the scratchpad (game-feel, world-physics, characters, assets). It informed:
+  - the fixed step with interpolation;
+  - mouse look with no easing;
+  - spring-arm pull-in, hold and let-out;
+  - bounded depenetration;
+  - coyote and buffer consumed in the sim step;
+  - gait phase by distance;
+  - proving timing with real input events.
+
+### Known defects
+- **Fixed during this prompt:**
+  - **Pause card on the title.** The pause card first lived in the DOM from boot. The scrim class's `display:flex` beat its `hidden` attribute, so it covered the title. It is now mounted only while paused, and the title test asserts that no modal sits behind the title.
+  - **Viewport.** The Playwright e2e project always ran at Desktop Chrome's 1280×720: the project's device preset overrode the top-level 1920×1080. That is kept, and the feel project runs at 1920×1080 for the screenshots.
+- **KTX2 is wired but unused.** `optimize-glb.mjs` encodes ETC1S (colour) and UASTC (normals) through the `toktx` binary, which is not installed in this container. Wraith has no textures, so nothing needed it. If a later prompt ships a textured GLB, install KTX-Software (`toktx`); the script fails loudly rather than shipping PNG/JPEG.
+- **Clip timing.** Strike, parry and shockwave play as animation only: no hits until Prompt 06. Hit and yield clips exist but nothing triggers them yet.
+- **Rim light.** It is a camera-relative directional light, so it also washes the floor around Wraith with cool light. That reads well on wet roofs; Prompt 05's lighting recipe may want to replace it with a shader rim.
+- **Mirrored transforms in Collision** flip winding, but no test covers them.
+- **Mouse-button strikes.** The click that takes the pointer lock also counts as a strike press (a cosmetic swing).
+- **Upstream bug worked around.** three-mesh-bvh's `ExtendedTriangle.closestPointToSegment` returns the distance to an edge (not 0) for a slanted segment passing through a triangle. `Collision.capsuleOverlaps` now tests the crossing directly. The controller's vertical capsule never hits that case.
+
+### Cut-line items dropped
+- None from Prompt 04's list.
+- The Meshy route (a) was not used because it is not approved, and CC0 route (b) was not needed.
+
+### Remaining work
+- **Prompt 05:**
+  - replace `StubRoof` with the Old Veyra district;
+  - tag meshes with `userData.surface` (concrete, metal, water, wood, glass) and `userData.noCollide`;
+  - provide water `Box3` volumes and a `killY`, and fill `Level.look`.
+- **Prompt 06:**
+  - read `controller.invulnerable()` for hits;
+  - drive `CameraRig.setAssist()` for lock-assist;
+  - use `AnimationGraph.strike()`, `STRIKE_HIT` and the parry window metadata in the clips sidecar;
+  - put the HUD on top;
+  - extend Pause with the full menu.
+- **Prompt 07:** NPCs on `humanoid-clips.glb` (same rig, talk and gesture clips); two-shots through `CameraRig.setShot()`.
+- **Prompt 10:** subscribe to `player:footstep` / `land` / `dash` / `vault` / `glide` / `splash`.
+
+### Next prompt: Prompt 05 — Veyra environments
+Expected inputs:
+- the `Level` interface (`src/world/Level.ts`);
+- `CollisionWorld` (add your meshes, then `build()`);
+- `BlockSet` for block-outs;
+- the controller limits for level design: vault ≤1.8 m, step ≤0.35 m, slope ≤45°, jump apex 1.6 m;
+  - a run jump clears about 3.5 m, a sprint jump about 6 m, and a dash 6 m;
+- the capture hooks for walk tests (`__crownfall.player.teleport/tick`).
