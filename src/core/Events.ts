@@ -1,5 +1,7 @@
 // Typed event bus. One owner; later prompts add event types here.
 
+export type Surface = 'concrete' | 'metal' | 'water' | 'wood' | 'glass';
+
 export type EventMap = {
   // Lifecycle
   'state:enter': { state: string };
@@ -27,6 +29,16 @@ export type EventMap = {
   // Gameplay (stubs for later prompts to extend)
   'player:hit': { source: string; damage: number };
   'player:death': { at: number };
+  // Movement (Prompt 04). Prompt 10's audio hooks these; nothing else should play sound for them.
+  'player:footstep': { surface: Surface; foot: 'L' | 'R'; speed: number };
+  'player:jump': { at: number };
+  'player:land': { surface: Surface; impact: number };
+  'player:dash': { at: number; from: [number, number, number]; dir: [number, number, number] };
+  'player:vault': { height: number };
+  'player:glide': { on: boolean };
+  'player:splash': { at: [number, number, number]; strength: number };
+  'interact:focus': { id: string | null };
+  'interact:use': { id: string };
 
   // Perf
   'perf:toggle': { on: boolean };
