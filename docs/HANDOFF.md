@@ -459,3 +459,31 @@ Expected inputs:
 - the controller limits for level design: vault ≤1.8 m, step ≤0.35 m, slope ≤45°, jump apex 1.6 m;
   - a run jump clears about 3.5 m, a sprint jump about 6 m, and a dash 6 m;
 - the capture hooks for walk tests (`__crownfall.player.teleport/tick`).
+
+## Interlude — Meshy set-up (between Prompts 04 and 05) — Fri 18 Dec 2026, WAT
+
+### Status
+**Ready; nothing spent.** The creator approved Meshy ("Take Meshy offer") on the jam's $1 Pro month (1,000 credits). See `docs/SERVICES.md`.
+
+### Done
+- **Network:** the cloud environment `thelastcontract` allows `api.meshy.ai`, `docs.meshy.ai` and `assets.meshy.ai`.
+- **Key:** the creator saved it as a **network secret** on that environment (host `api.meshy.ai`, header `Authorization`, prefix `Bearer`). It is not in the repo or in chat. The session that set it up could not see it (401), because a saved secret reaches **new** sessions.
+- **Generator:** `tools/gen-meshy.mjs` (Meshy API v2) with batches in `tools/meshy-batches.json`.
+  - `node tools/gen-meshy.mjs --batch wraith` is a dry run: the jobs, the credit estimate and the live balance. It is free.
+  - Add `--yes` to spend.
+  - It caches every job, writes a `task.json` sidecar, resumes after a crash without paying again, and stops above the batch cap.
+  - Outputs go to `assets-src/meshy/<job>/` (model.glb, thumb.png, task.json).
+- **Prices** (docs.meshy.ai/api/pricing, read 18 Dec): `meshy-t2.5` textured at 2K = 15 credits; rigging 5; animation 3 per action.
+
+### Next steps for the session that picks this up
+1. Run the dry run. If the balance shows (about 1,000), the key works. If it still says 401, the secret's value may be wrong (for example "Bearer" typed twice): ask the creator to re-check it, and never ask for the key in chat.
+2. **Batch 1 `wraith`** (3 A-pose variants, 45 credits) runs only after the creator's explicit yes in that session.
+3. Show the creator the three thumbnails. Fit the chosen mesh to the shared 27-bone rig:
+   - scale it to 1.8 m with the hips at 1.0 m;
+   - bind it with an A-posed copy of the skeleton (inverse bind matrices), so every existing clip and feel test keeps working;
+   - weight it by distance to the bone segments; keep the coat panel and visor bones;
+   - KTX2-compress the textures (install `toktx` from KTX-Software on GitHub releases), resized to 1024;
+   - keep it ≤3 MB and 8–15k tris;
+   - re-run the feel and visual suites.
+4. Add an asset-ledger row (tool Meshy API v2, model `meshy-t2.5` + `meshy-7`, prompt, date, task id) and list Meshy under "Models used" only once a Meshy asset ships. The Meshy track also needs the creator's own X post.
+5. Later batches (each with its own yes): Nera, Mara, Lucien, Ivo, Sera, Rusk, and the enemy types. About 15–50 credits per character.
