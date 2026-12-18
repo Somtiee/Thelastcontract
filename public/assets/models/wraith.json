@@ -1,0 +1,33 @@
+{
+  "file": "public/assets/models/wraith.glb",
+  "bytes": 263124,
+  "triangles": 12908,
+  "primitives": 3,
+  "bones": 27,
+  "clips": 21,
+  "perMaterialTriangles": {
+    "body": 5728,
+    "coat": 6644,
+    "harness": 536
+  },
+  "clipsFile": {
+    "file": "public/assets/models/humanoid-clips.glb",
+    "bytes": 167720
+  },
+  "gaits": {
+    "walk": {
+      "driftCm": 1.8,
+      "maxLegExtension": 0.87
+    },
+    "run": {
+      "driftCm": 1.05,
+      "maxLegExtension": 0.87
+    },
+    "sprint": {
+      "driftCm": 0.74,
+      "maxLegExtension": 0.87
+    }
+  },
+  "date": "2026-12-17",
+  "route": "c — designed stylised fallback built in code (no generation service, no third-party mesh)"
+}
