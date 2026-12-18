@@ -1099,9 +1099,11 @@ https://claude.ai/code/session_01LahhxfxTA56pqd2PDenURo
 ### Pending (creator)
 - Meshy sponsor track: an X post tagging @MeshyAI. Add its link plus the "What Meshy AI did" text on https://opengame.io/jam/entries before close (09:00 WAT Sat).
 - F9 median FPS on a real GPU from the preview; preview checks (pointer lock, audio after the first key, focus, resize).
-- Save test on the live URL after publish.
+
+- **Live save test PASS** inside the OpenGame player: an autosave on New Game, kept across a reload, Continue offered and resumes (RELEASE.md, "Live checks").
 
 ### Deferred to Prompt 11 FINAL
+- Playtime is not counted (`playtimeMs` stays 0); the title says "Build 0.2" while the release is 1.0.
 - Key remapping, gamepad, Firefox/Safari checks, VO and licensed music (gated on `SERVICES.md`), Tier 2 ending cinematics.
 - Any fixes from the creator's playthrough of the preview (real routes and fight balance; the bot teleports and uses a test hit).
 

@@ -137,3 +137,19 @@ Note: the bot reaches each objective by teleport and wins fights with a test hit
 - Voice acting, licensed music and mastering: deferred (only Meshy is approved in `docs/SERVICES.md`). The procedural synth ships.
 - Key remapping and gamepad: not in this build.
 - Tier 2 (in-engine) ending cinematics: Tier 1 DOM sequence ships.
+
+## Live checks after publish (Fri 18 Dec, ~18:15 WAT)
+
+Run from the public page https://opengame.io/g/w49dmq8uia: "Play now", then the game frame at `erxkrc2eiqdi.opengame.gg`. Playwright with a software GPU.
+
+| Check | Result |
+|---|---|
+| Title loads inside the OpenGame player | PASS |
+| New Game → objective "Cross the rooftops." | PASS |
+| Autosave written in the game's own origin | PASS: `crownfall.save.v1` with lastContract `prologue`, lastStep `rooftops` |
+| Reload the page → save kept → title offers CONTINUE first | PASS |
+| Continue → back in play at the saved objective | PASS |
+| Console errors | none |
+| Opening the game origin directly (outside the player) | 403 by design: it serves only inside OpenGame's player |
+
+For FINAL: `playtimeMs` stays 0, so playtime is not counted yet (the ending ledger shows it). The title's build label reads "Build 0.2" while OpenGame calls the release 1.0.
