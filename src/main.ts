@@ -11,6 +11,7 @@ import { createRenderer, RendererBundle } from './render/Renderer';
 import { createPerfOverlay } from './ui/PerfOverlay';
 import { installNotice } from './ui/Notice';
 import { TitleUi } from './ui/Title';
+import { PauseUi } from './ui/Pause';
 
 type Shutdown = { dispose(): void };
 
@@ -45,12 +46,19 @@ export function startApp(root: HTMLElement = document.body): App {
 
   const input = new Input(canvas);
 
-  // Game loop — simulation is a no-op for Prompt 01; later prompts add the world.
+  // The one game loop. Play (a lazy chunk) is loaded when the game state is entered.
+  let play: import('./player/Play').Play | null = null;
+  let lastFrame = performance.now();
   const loop = new Loop(
-    (_dtSec, _nowSec) => { /* sim later */ },
-    (_interp, _nowSec) => {
-      // The title and archives draw their own scenes; the 3D world renders only when it is on screen.
-      if (renderer && (sm.state === 'game' || sm.state === 'ending')) renderer.renderer.render(renderer.scene, renderer.camera);
+    (dtSec, _nowSec) => { if (play && sm.state === 'game') play.step(dtSec); },
+    (interp, _nowSec) => {
+      const now = performance.now();
+      const frameDt = Math.min(0.1, (now - lastFrame) / 1000);
+      lastFrame = now;
+      if (play && sm.state === 'game') {
+        if (!play.manual && !loop.isPaused()) play.view(interp, frameDt);
+        play.draw();
+      } else if (renderer && (sm.state === 'game' || sm.state === 'ending')) renderer.renderer.render(renderer.scene, renderer.camera);
       input.endFrame();
     }
   );
@@ -90,14 +98,71 @@ export function startApp(root: HTMLElement = document.body): App {
         sm.enter('title');
       });
     }
-    if (state === 'game') {
-      // Placeholder for Prompt 06: leave the canvas empty but interactive.
-      events.emit('notice', { text: 'Prologue loads in Prompt 06.', ms: 3000 });
-    }
+    if (state === 'game') startPlay();
+  });
+  events.on('state:exit', ({ state }) => { if (state === 'game') stopPlay(); });
+
+  // ── Play session ──────────────────────────────────────────────────────────
+  const devLevel = __DEV_HOOKS__ ? new URLSearchParams(location.search).get('dev') : null;
+  let playToken = 0;
+  let paused = false;
+  const pause = new PauseUi(() => resumePlay(), () => sm.enter('title'));
+  function setPaused(p: boolean): void {
+    if (p === paused) return;
+    paused = p;
+    if (p) pause.show(); else pause.hide();
+    events.emit('pause:change', { paused: p, reason: 'menu' });
+  }
+  function resumePlay(): void {
+    input.requestPointerLock();   // a click on Resume is the gesture the lock needs
+    setPaused(false);
+  }
+  function startPlay(): void {
+    // Ask for the mouse inside the press that started the game (state changes are synchronous).
+    input.requestPointerLock();
+    const token = ++playToken;
+    if (!renderer) return;
+    const r = renderer;
+    import('./player/Play')
+      .then(m => m.Play.create(r, input, devLevel === 'greybox' ? 'greybox' : 'stub'))
+      .then(p => {
+        if (token !== playToken || sm.state !== 'game') { p.dispose(); return; }
+        play = p;
+        perf.setExtra(() => p.overlay());
+        if (__DEV_HOOKS__) import('./player/PlayHooks').then(h => { if (play === p) h.installPlayHooks(p, loop, input); }).catch(e => console.error('[play hooks]', e));
+      })
+      .catch(err => {
+        console.error('[play]', err);
+        events.emit('notice', { text: 'The city could not be loaded.', ms: 3200 });
+        sm.enter('title');
+      });
+  }
+  function stopPlay(): void {
+    ++playToken;
+    setPaused(false);
+    perf.setExtra(null);
+    if (play) { play.dispose(); play = null; }
+    if (__DEV_HOOKS__) import('./core/CaptureHooks').then(h => h.registerHook('player', null)).catch(() => {});
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+  // Losing the lock (Esc, alt-tab) pauses; getting it back is a click on Resume or the canvas.
+  events.on('input:pointerlock', ({ locked, refused }) => {
+    if (sm.state !== 'game') return;
+    if (!locked && !refused) setPaused(true);
+  });
+  events.on('input:action', ({ action, pressed }) => {
+    if (!pressed || action !== 'pause' || sm.state !== 'game' || !play) return;
+    if (!paused) { setPaused(true); if (document.pointerLockElement) document.exitPointerLock(); }
+    else if (input.refused) setPaused(false);   // no lock to win back: Esc toggles
+  });
+  canvas.addEventListener('mousedown', () => {
+    if (sm.state === 'game' && !paused && !input.locked) input.requestPointerLock();
   });
 
   // Enter title from boot.
   sm.enter('title');
+  // The movement greybox (dev / capture only) skips the title.
+  if (__DEV_HOOKS__ && devLevel === 'greybox') sm.enter('game');
 
   // Fire-and-forget OpenGame SDK init; never blocks.
   openGameInit();
@@ -113,6 +178,8 @@ export function startApp(root: HTMLElement = document.body): App {
   return {
     renderer, loop, input, title,
     dispose(): void {
+      stopPlay();
+      pause.dispose();
       perf.dispose();
       input.dispose();
       title.destroy();

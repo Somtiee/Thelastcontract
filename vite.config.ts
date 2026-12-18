@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: 'dist',
     assetsInlineLimit: 4096,
-    rollupOptions: { output: { manualChunks: { three: ['three', 'three-mesh-bvh'] } } },
+    rollupOptions: { output: { manualChunks: { three: ['three'] } } },
     sourcemap: false,
     cssCodeSplit: true
   },

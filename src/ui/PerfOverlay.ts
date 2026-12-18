@@ -9,8 +9,9 @@ import { settings } from '../core/Settings';
 const PREF_KEY = 'crownfall.perf.on';
 
 export function createPerfOverlay(loop: Loop, renderer: RendererBundle | null): {
-  toggle(): void; on(): boolean; dispose(): void;
+  toggle(): void; on(): boolean; setExtra(fn: (() => string) | null): void; dispose(): void;
 } {
+  let extra: (() => string) | null = null;
   const el = document.getElementById('perf')!;
   let on = false;
   try { on = localStorage.getItem(PREF_KEY) === '1'; } catch { on = false; }
@@ -31,7 +32,8 @@ export function createPerfOverlay(loop: Loop, renderer: RendererBundle | null): 
       `<b>FPS</b> ${med.toFixed(0)} <span style="color:#7fd8ff80">/ 1%low</span> ${low.toFixed(0)}<br>` +
       `<b>Draw</b> ${dc.toLocaleString()}  <b>Tri</b> ${tri.toLocaleString()}<br>` +
       `<b>Heap</b> ${heapMb == null ? 'n/a' : heapMb + ' MB'}<br>` +
-      `<b>Tier</b> ${cur.graphicsTier}  <b>PR</b> ${dpr.toFixed(2)}×${cur.pixelRatioCap.toFixed(2)}`;
+      `<b>Tier</b> ${cur.graphicsTier}  <b>PR</b> ${dpr.toFixed(2)}×${cur.pixelRatioCap.toFixed(2)}` +
+      (extra ? '<br>' + extra() : '');
     raf = requestAnimationFrame(render);
   }
 
@@ -55,6 +57,7 @@ export function createPerfOverlay(loop: Loop, renderer: RendererBundle | null): 
 
   return {
     toggle, on(): boolean { return on; },
+    setExtra(fn): void { extra = fn; },
     dispose(): void { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); el.classList.remove('on'); el.innerHTML = ''; }
   };
 }

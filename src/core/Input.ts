@@ -181,13 +181,18 @@ export class Input {
     }
   };
 
+  private unlockedAt = 0;
   private onPointerLockChange = () => {
     const locked = document.pointerLockElement === this.canvas;
+    if (this.pointerLocked && !locked) this.unlockedAt = performance.now();
     this.pointerLocked = locked;
     events.emit('input:pointerlock', { locked, refused: this.pointerLockRefused });
   };
 
   private onPointerLockError = () => {
+    // A failure right after an unlock (Chrome's ~1 s cool-down after Esc) is not a refusal: the next click retries.
+    if (this.unlockedAt > 0 && performance.now() - this.unlockedAt < 1500) return;
+    if (this.pointerLockRefused) return;
     this.pointerLockRefused = true;
     events.emit('input:pointerlock', { locked: false, refused: true });
     events.emit('notice', { text: 'Mouse locking is disabled here — move the mouse over the canvas to look.', ms: 6000 });
@@ -202,7 +207,10 @@ export class Input {
 
   // Try to lock on the next user gesture (canvas click, typically).
   requestPointerLock(): void {
-    if (this.pointerLockRefused) return;
+    if (this.pointerLockRefused || this.pointerLocked) return;
+    // Without a user gesture the browser always says no; that is not a refusal, so don't ask (the next click will).
+    const ua = (navigator as any).userActivation as { isActive: boolean } | undefined;
+    if (ua && !ua.isActive) return;
     try {
       const p = (this.canvas as any).requestPointerLock?.();
       if (p && typeof p.then === 'function') {
