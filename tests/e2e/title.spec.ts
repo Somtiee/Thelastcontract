@@ -16,6 +16,7 @@ test('fresh storage: no Continue, New Game focused', async ({ page }) => {
   await toMenu(page);
   expect(await ids(page)).toEqual(['newgame', 'archives', 'settings', 'credits']);
   expect(await active(page)).toBe('newgame');
+  await expect(page.locator('#pause, .k-modal')).toHaveCount(0);   // nothing from play sits behind the title
 });
 
 test('with a save: Continue appears and is focused', async ({ page }) => {

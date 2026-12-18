@@ -107,6 +107,28 @@ test.describe('Bot-proof title', () => {
     const elapsed = Date.now() - t0;
     expect(elapsed).toBeLessThan(5000);
   });
+
+  test('New Game: Wraith is on screen and under control within 5 s, with no outside requests', async ({ page }) => {
+    const outside: string[] = [];
+    page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && u.protocol !== 'data:' && u.protocol !== 'blob:') outside.push(r.url()); });
+    const t0 = Date.now();
+    await page.goto('/');
+    await page.waitForSelector('#title-ui', { state: 'attached' });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    // The key hints appear when the play session (level + Wraith) is built and the loop is driving it.
+    await page.waitForSelector('.play-hints', { state: 'attached', timeout: 5000 });
+    const ready = Date.now() - t0;
+    const before = await page.screenshot({ clip: { x: 340, y: 120, width: 600, height: 480 } });
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(700);
+    await page.keyboard.up('KeyW');
+    const after = await page.screenshot({ clip: { x: 340, y: 120, width: 600, height: 480 } });
+    console.log(`[smoke] New Game → playable in ${ready} ms`);
+    expect(ready).toBeLessThan(5000);
+    expect(before.equals(after)).toBe(false);    // W moved the view
+    expect(outside).toEqual([]);
+  });
 });
 
 test.describe('Pointer-lock fallback', () => {
