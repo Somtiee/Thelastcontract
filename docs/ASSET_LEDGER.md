@@ -33,3 +33,4 @@ Every shipped file that was not written by hand in this repo gets one row here. 
 - Meshy batch 1 "wraith" (18 Dec 2026): 45 credits, 3 variants (wraith-a, -b, -c in assets-src/meshy/). Variant a ships as wraith.glb; b and c are kept as source only. Balance 1,100 → 1,055.
 - Prompt 04: none. Wraith is route (c), built in code; Meshy is not approved in docs/SERVICES.md. 0 credits.
 - Prompt 02: none. docs/SERVICES.md approves no paid service, so Route B (HTML/SVG mockups) was used. 0 credits.
+| src/audio/Procedural.ts | Audio (procedural, runtime) | Hand-written WebAudio synth in src/audio/Procedural.ts | — | CC0 (own code) | 2026-12-18 | Prompt 10; fallback for every cue (rain, pads, Contract motif, UI clicks, footsteps, strike, stamp) — shipped as code, no audio files |

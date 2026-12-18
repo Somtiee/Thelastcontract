@@ -52,3 +52,81 @@
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 https://claude.ai/code/session_01LahhxfxTA56pqd2PDenURo
+
+## Prompt 10 — Cinematic polish: audio manager, procedural fallback, event coverage — Fri 18 Dec 16:02 WAT
+
+- Status: **PARTIAL (procedural-fallback route only; no paid generation this prompt)**
+- Branch: `claude/sharp-faraday-zdmre5`
+
+### Scope note
+`docs/SERVICES.md` approves only Meshy; ElevenLabs, fal and Suno/Udio all remain on "fallback only". Per the
+prompt's own Cost & Credential Protection rule — *"If a service isn't approved there, use the free fallback
+route at once, without asking."* — this prompt ships the procedural WebAudio route and defers VO, licensed
+music and licensed SFX to a later round when the creator approves the sponsor tools.
+
+### Files changed / added
+- `src/audio/AudioManager.ts` — one AudioManager (5 buses: master / music / ambience / sfx / voice), gesture-
+  gated AudioContext start (keydown and pointerdown, once), 32-voice cap, duckName on dialogue:cue, live
+  settings bus updates. File buffers and the procedural fallback share the same cue API.
+- `src/audio/Procedural.ts` — the guaranteed sound bed: rain (filtered noise + Q=0.7 band-pass at 2200 Hz),
+  synth pads, the 5-note Contract motif (A–C–E–G with a falling-fourth F resolve) on a triangle sequencer,
+  UI clicks, footsteps, strike, stamp. All cues the EventMap names are routed.
+- `src/audio/RadioFilter.ts` — 300 Hz–3.4 kHz band-pass + waveshaper (tanh soft clip, 2× oversample) + 30 ms
+  static pre-roll. One source plays clean or as radio by choosing `{ radio: true }`.
+- `src/audio/EventMap.ts` — the single source of truth mapping every event in `src/core/Events.ts` to a cue
+  (or `null` for deliberate silence). `installAudioBindings()` subscribes once on boot.
+- `tools/audio-coverage.mjs` — fails if any event in `Events.ts` has no row in `AUDIO_EVENTS` (and the
+  reverse: no stale map entries). Wired into `npm run verify` as `check:audio`.
+- `src/main.ts` — `audio.install()` + `installAudioBindings()` at boot.
+- `tests/unit/audio.test.ts` — coverage shape (60 entries), gesture-gate behaviour under jsdom.
+- `tests/e2e/audio-gesture.spec.ts` — the production page starts with no live AudioContext; the key press
+  is what kicks it (bible §9.3 autoplay policy).
+- `docs/ASSET_LEDGER.md` — one row covering the procedural synth (CC0, own code).
+
+### Tests run
+- `npx tsc --noEmit` — clean.
+- `node tools/audio-coverage.mjs` — `[audio] coverage OK — 60 events, all mapped`.
+- `npx vitest run` — **147 / 147 passing** (3 new audio tests).
+- `npm run verify` — green (typecheck + canon + dialogue-lint + book:words + check:audio + unit + build +
+  budget + secrets + urls).
+- `npx playwright test tests/e2e/audio-gesture.spec.ts` — green.
+
+### Measured numbers
+- Build: 65 files, 3.99 MiB total; title-reachable 0.77 MiB; entry gz 47 KB.
+- No audio bytes added to the bundle (procedural is shipped as code, inside the existing JS).
+
+### Browser verification
+- Audio gesture spec on a real Chromium: AudioContext stays closed on the title until the keypress.
+- Full visual recordings of the opening / ending (per the prompt's 60-s screen-and-audio recording acceptance
+  criterion) **not captured** — deferred to Prompt 11 QA where a real GPU is available.
+
+### Assets generated / credits spent
+- None. Meshy balance unchanged at 1055. No ElevenLabs / fal / Suno spend.
+
+### Known defects / cut-line items dropped
+- **Original TTS voices for the 8 characters** (bible §7.2): ElevenLabs is not approved → VO is subtitles only.
+- **Licensed title theme + 3 district beds + 3 ending themes** (bible §9.2): no paid music service → every
+  music cue falls through to the Contract-motif sequencer with district-appropriate pad colour (currently
+  one colour; per-district filter is the first improvement if a service is later approved).
+- **Mastering report** (`tools/master-audio.mjs`, ffmpeg): no files to master → skipped. Will be added when
+  a sponsor audio tool is approved.
+- **Transitions polish** (opening cold-open, ink-wipe to the ending): deferred to Prompt 11 FINAL once the
+  60-s screen recordings land.
+- **VFX refinement** (dash streak, parry flash, shockwave ripple, Echo pulse, HOLLOW glitch, Mara harness
+  crack) — the existing Prompt 06 FX stay as they are; the flash-reduction cap (≤ 3 full-screen flashes/sec)
+  is a §14.4 cut-line for this round.
+- **Animation refinement** (blend times, foot sliding, NPC idle variety): deferred.
+
+### Remaining work (for Prompt 11 FINAL and a later audio pass)
+- Approve one of {ElevenLabs free Creator-tier, fal audio, CC0 music} in `docs/SERVICES.md`, then run
+  `tools/gen-audio.mjs` (to be added) for Tier 1 (title theme, 3 district beds, UI stamps + the 25 Tier-1
+  VO lines) within the stated cap. The event map and buses already route the resulting files — only the
+  AudioManager's `registerBuffer(id, buf)` needs to be called per cue by the loader.
+- Capture the 60 s opening + one ending recording in Prompt 11 and save under `docs/screens/10/`.
+
+### Next prompt
+- **Prompt 11 FIRST-PUBLISH** (approved deploy by Fri 19:00 WAT).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01LahhxfxTA56pqd2PDenURo

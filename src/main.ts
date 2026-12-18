@@ -19,6 +19,8 @@ import { narrative } from './narrative/Store';
 import { ContractDirector } from './narrative/ContractDirector';
 import { installAutosave, manualSave, loadLatest, hasAnySave } from './narrative/Autosave';
 import { installRepPulse } from './ui/RepPulse';
+import { audio } from './audio/AudioManager';
+import { installAudioBindings } from './audio/EventMap';
 import contractsJson from './content/contracts.json';
 
 type Shutdown = { dispose(): void };
@@ -144,6 +146,8 @@ export function startApp(root: HTMLElement = document.body): App {
   });
   installAutosave();
   installRepPulse();
+  audio.install();
+  installAudioBindings();
   function setPaused(p: boolean): void {
     if (p === paused) return;
     paused = p;

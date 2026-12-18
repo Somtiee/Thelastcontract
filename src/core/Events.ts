@@ -35,6 +35,8 @@ export type EventMap = {
   // Prompt 09: ending sequence lifecycle. Music (Prompt 10) and the City Ledger listen for these.
   'ending:start': { id: 'A' | 'B' | 'C' };
   'ending:end': { id: 'A' | 'B' | 'C' };
+  // Prompt 10: audio lifecycle. The first user gesture starts the AudioContext and emits this.
+  'audio:started': { at: number };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)

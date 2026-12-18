@@ -15,9 +15,10 @@
     "check:budget": "node tools/check-budget.mjs",
     "check:secrets": "node tools/scan-secrets.mjs",
     "check:urls": "node tools/scan-urls.mjs",
+    "check:audio": "node tools/audio-coverage.mjs",
     "canon-check": "node tools/canon-check.mjs",
     "book:words": "node tools/book-words.mjs",
-    "verify": "npm run typecheck && npm run canon-check && npm run dialogue-lint && npm run book:words && npm run test && npm run build && npm run check:budget && npm run check:secrets && npm run check:urls",
+    "verify": "npm run typecheck && npm run canon-check && npm run dialogue-lint && npm run book:words && npm run check:audio && npm run test && npm run build && npm run check:budget && npm run check:secrets && npm run check:urls",
     "opengame:check": "opengame check . --build --json",
     "dialogue-lint": "node tools/dialogue-lint.mjs",
     "vo:script": "node tools/vo-script.mjs"
