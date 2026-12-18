@@ -1,15 +1,15 @@
 # External services ledger
 
-Pre-flight answer (Prompt 01): **"None / fallbacks only"**.
+Pre-flight answer (Prompt 01): **"None / fallbacks only"**. Changed on 18 Dec 2026: Meshy approved (row below).
 
-No paid APIs are approved for this project. Every production asset is either hand-made, procedural, or CC0.
+Only Meshy is approved (below); everything else stays on its fallback. Every production asset is either hand-made, procedural, or CC0.
 
 | Service | Purpose | Approved? | Notes |
 |---|---|---|---|
 | OpenAI (sk-...) | Text / embeddings | **No** | Fallback: hand-written dialogue in `src/content/dialogue/*.json`. |
 | ElevenLabs | Voice lines | **No** | Fallback: subtitles + procedural radio-filter hum. |
 | fal.ai (fal.ai image / video) | Portraits, marketing stills, intro video | **No** | Fallback: inline SVG + Three.js render. |
-| Meshy | Character / set 3D | **No** | Fallback: low-poly Three.js primitives + custom shaders. |
+| Meshy | Character / set 3D | **Yes** (creator, 18 Dec 2026: "Take Meshy offer") | Plan: the jam's Meshy Pro month for $1 (1,000 credits). Cap: **1,000 credits** in total, and each batch in `tools/meshy-batches.json` runs only after an explicit yes for that batch. Key: `MESHY_API_KEY` in `.env.local`, or the cloud environment's network secret for api.meshy.ai. Runs from `tools/gen-meshy.mjs` (build time only). Fallback if anything fails: the code-built Wraith already shipped. |
 | Suno / Udio | Soundtrack | **No** | Fallback: WebAudio procedural score. |
 | Anthropic (sk-ant-...) | Any model | **No** | Not used at runtime; Claude Code is the development agent only. |
 

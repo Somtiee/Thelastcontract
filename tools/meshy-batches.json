@@ -1,0 +1,35 @@
+{
+  "note": "Meshy generation batches. Each batch runs only after the creator types an explicit yes for it (AGENTS.md). Costs from docs.meshy.ai/api/pricing: meshy-t2.5 textured = 15 credits.",
+  "defaults": {
+    "kind": "text-to-3d",
+    "ai_model": "meshy-t2.5",
+    "texture_model": "meshy-7",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "pose_mode": "a-pose",
+    "target_polycount": 12000
+  },
+  "batches": {
+    "wraith": {
+      "cap": 45,
+      "purpose": "Wraith, three variants of one brief; the best is fitted to the shared 27-bone rig.",
+      "jobs": [
+        {
+          "id": "wraith-a",
+          "prompt": "Full-body game character in A-pose: a tall, lean man in a long charcoal-black trench coat that reaches the shins, a high stiff collar, dark fitted trousers, black boots and gloves, short dark hair, a dark half-mask visor over the eyes, thin glowing white-blue lines running down the spine and along both forearms. Neo-noir, stylised realism, clean readable shapes, matte materials. No weapon, no hood, no cape.",
+          "texture_prompt": "Matte charcoal wool coat, dark leather gloves and boots, dark grey trousers, a dark smoked visor, thin white-blue glowing lines on the spine and forearms, very low colour saturation, neo-noir."
+        },
+        {
+          "id": "wraith-b",
+          "prompt": "Full-body game character in A-pose: a lean, tall operative in a long dark charcoal coat with a tall upturned collar, split at the back, fitted dark trousers, heavy black boots, black gloves, close-cropped dark hair, a sleek black visor across the eyes like a half mask, a faint white-blue light strip along the spine and the forearms. Cinematic neo-noir, stylised, clean silhouette, matte fabric.",
+          "texture_prompt": "Charcoal coat fabric with subtle wear, black leather, smoked black visor, faint white-blue light strips on spine and forearms, desaturated neo-noir palette."
+        },
+        {
+          "id": "wraith-c",
+          "prompt": "Full-body game character in A-pose: a tall slim man wearing a long, heavy charcoal greatcoat to mid-calf with a high collar framing the jaw, dark trousers, black boots and gloves, short black hair, a half-mask visor over the eyes, glowing pale-blue harness lines along the back and forearms. Stylised realism for a neo-noir action game, strong silhouette, matte materials, no weapons.",
+          "texture_prompt": "Matte charcoal greatcoat, dark leather, black half-mask visor, pale blue glowing harness lines on the back and forearms, muted neo-noir colours."
+        }
+      ]
+    }
+  }
+}
