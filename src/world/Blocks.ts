@@ -78,11 +78,13 @@ export function worldUv(g: THREE.BufferGeometry): void {
 export function gridTexture(base: string, line: string, major: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const x = c.getContext('2d')!;
-  x.fillStyle = base; x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = line; x.lineWidth = 2;
-  for (let i = 0; i <= 4; i++) { const t = i * 64; x.beginPath(); x.moveTo(t, 0); x.lineTo(t, 256); x.stroke(); x.beginPath(); x.moveTo(0, t); x.lineTo(256, t); x.stroke(); }
-  x.strokeStyle = major; x.lineWidth = 4; x.strokeRect(0, 0, 256, 256);
+  const x = c.getContext('2d');
+  if (x) {   // jsdom in unit tests has no 2d context; the texture still works at runtime
+    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = line; x.lineWidth = 2;
+    for (let i = 0; i <= 4; i++) { const t = i * 64; x.beginPath(); x.moveTo(t, 0); x.lineTo(t, 256); x.stroke(); x.beginPath(); x.moveTo(0, t); x.lineTo(256, t); x.stroke(); }
+    x.strokeStyle = major; x.lineWidth = 4; x.strokeRect(0, 0, 256, 256);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 1);

@@ -1,0 +1,90 @@
+{
+  "comment": "Named spawn/trigger/arena ids per contract step. Prompt 06 reads these to place enemies and events; Prompt 08 reads them for scripting. Positions live in each district builder's `points`; this file is the catalogue of which id belongs to which step.",
+  "prologue": {
+    "district": "old-veyra",
+    "ids": ["prologue"]
+  },
+  "c001": {
+    "district": "old-veyra",
+    "ids": [
+      "c001_entry",
+      "c001_hall_floor",
+      "c001_valve_n",
+      "c001_valve_e",
+      "c001_valve_s",
+      "c001_service"
+    ],
+    "arenas": [
+      { "id": "c001.hall.fight", "centre": "c001_hall_floor", "radius": 10 }
+    ]
+  },
+  "c002": {
+    "district": "underline",
+    "ids": [
+      "c002_market",
+      "c002_pump",
+      "c002_pump_ambush",
+      "c002_velvet"
+    ],
+    "arenas": [
+      { "id": "c002.pump.ambush", "centre": "c002_pump_ambush", "radius": 10 }
+    ]
+  },
+  "c003": {
+    "district_a": "old-veyra",
+    "district_b": "underline",
+    "ids_a": [
+      "c003_printworks",
+      "c003_chase_start",
+      "c003_memorial"
+    ],
+    "ids_b": [
+      "c003_underline_edge"
+    ],
+    "arenas": [
+      { "id": "c003.memorial.3way", "centre": "c003_memorial", "radius": 12 }
+    ]
+  },
+  "c004": {
+    "district": "glass",
+    "ids": [
+      "c004_atrium_entry",
+      "c004_atrium_centre",
+      "c004_atrium_gallery_w",
+      "c004_skybridge_entry",
+      "c004_skybridge_mid",
+      "c004_rusk_office"
+    ],
+    "arenas": [
+      { "id": "c004.atrium.fight", "centre": "c004_atrium_centre", "radius": 10 }
+    ]
+  },
+  "c005": {
+    "district": "glass",
+    "ids": [
+      "c005_hangar_base",
+      "c005_hangar_climb_mid",
+      "c005_hangar_deck",
+      "c005_duel_mark"
+    ],
+    "arenas": [
+      { "id": "c005.deck.duel", "centre": "c005_duel_mark", "radius": 8 }
+    ]
+  },
+  "c006": {
+    "district": "spire",
+    "ids": [
+      "spire_base",
+      "spire_arena1",
+      "spire_arena2",
+      "spire_arena3",
+      "spire_chamber",
+      "spire_shard_socket"
+    ],
+    "arenas": [
+      { "id": "spire.arena1", "centre": "spire_arena1", "radius": 7 },
+      { "id": "spire.arena2", "centre": "spire_arena2", "radius": 7 },
+      { "id": "spire.arena3", "centre": "spire_arena3", "radius": 7 }
+    ]
+  }
+}

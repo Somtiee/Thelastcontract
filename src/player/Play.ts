@@ -17,7 +17,7 @@ import { Interactions } from '../world/Interactable';
 import { can, GATES } from './Abilities';
 import { hints } from '../ui/kit';
 
-export type LevelName = 'greybox' | 'stub';
+export type LevelName = 'greybox' | 'stub' | 'old-veyra' | 'underline' | 'glass' | 'spire';
 
 type Latched = 'jump' | 'dash' | 'strike' | 'parry' | 'shockwave' | 'interact';
 const LATCHED: ReadonlySet<string> = new Set<Latched>(['jump', 'dash', 'strike', 'parry', 'shockwave', 'interact']);
@@ -103,11 +103,25 @@ export class Play {
 
   static async create(r: RendererBundle, input: Input, levelName: LevelName): Promise<Play> {
     // The greybox exists only in dev / capture builds (the constant folds and the chunk is never emitted).
-    const levelP = __DEV_HOOKS__ && levelName === 'greybox'
-      ? import('../world/greybox').then(m => m.buildGreybox())
-      : import('../world/StubRoof').then(m => m.buildStubRoof());
+    const levelP: Promise<Level> = (async () => {
+      if (__DEV_HOOKS__ && levelName === 'greybox') return (await import('../world/greybox')).buildGreybox();
+      if (levelName === 'old-veyra') return (await import('../world/districts/OldVeyra')).buildOldVeyra();
+      if (levelName === 'underline') return (await import('../world/districts/Underline')).buildUnderline();
+      if (levelName === 'glass') return (await import('../world/districts/GlassDistrict')).buildGlassDistrict();
+      if (levelName === 'spire') return (await import('../world/districts/Spire')).buildSpire();
+      return (await import('../world/StubRoof')).buildStubRoof();
+    })();
     const [level, wraith] = await Promise.all([levelP, Wraith.load(r.renderer)]);
-    return new Play(r, input, level, wraith);
+    const play = new Play(r, input, level, wraith);
+    await play.setupWeather();
+    return play;
+  }
+
+  private rain: import('../render/Weather').Rain | null = null;
+  private async setupWeather(): Promise<void> {
+    const { Rain } = await import('../render/Weather');
+    this.rain = new Rain('medium');
+    this.scene.add(this.rain.mesh);
   }
 
   respawn(spot = this.level.spawn): void {
@@ -207,6 +221,7 @@ export class Play {
     const cam = this.r.camera.position;
     this.rim.position.set(2 * this.visualPos.x - cam.x, this.visualPos.y + 3.5, 2 * this.visualPos.z - cam.z);
     this.rim.target.position.set(this.visualPos.x, this.visualPos.y + 1.1, this.visualPos.z);
+    this.rain?.update(dt, this.r.camera);
   }
 
   draw(): void { this.r.renderer.render(this.scene, this.r.camera); }
@@ -243,6 +258,7 @@ export class Play {
     this.interactions.dispose();
     this.trail.dispose();
     this.wraith.dispose();
+    this.rain?.dispose();
     this.level.dispose();
     this.scene.clear();
     this.r.renderer.shadowMap.enabled = false;

@@ -1,14 +1,86 @@
 [
-  { "id": "clue-01-glyph", "district": "old-veyra", "title": "An empty circle carved into a locker", "text": "Someone cut a careful circle into the metal. No initials. It is the same mark the Hollow signal leaves on its briefings." },
-  { "id": "clue-02-plaque", "district": "old-veyra", "title": "The Sel footbridge memorial", "text": "Thirty-seven names, chased into black granite. A loose bouquet of tram tickets sits under the lowest row." },
-  { "id": "clue-03-diary", "district": "old-veyra", "title": "A tenant's diary", "text": "An old woman wrote: 'The lights went before the shouting. I remember because the kettle stopped first.'" },
-  { "id": "clue-04-sketch", "district": "old-veyra", "title": "A Crownfall design sketch", "text": "A single page in Sera's hand: a crown with no head. In the margin: 'if anyone wears it, we failed.'" },
-  { "id": "clue-05-serial", "district": "underline", "title": "A Horizon serial number", "text": "Under the red paint on a defeated Hound, the Directorate's own Horizon mark. Someone hijacked this unit." },
-  { "id": "clue-06-payslip", "district": "underline", "title": "A Steward's payslip", "text": "A Dominion payslip, cosigned by a Directorate bank. The amount was large enough to feel like an apology." },
-  { "id": "clue-07-pendant", "district": "old-veyra", "title": "A lamp-pendant receipt", "text": "A silver receipt from a jeweller in Old Veyra: one brass lamp pendant, paid in cash, no name." },
-  { "id": "clue-08-timestamp", "district": "old-veyra", "title": "A photograph timestamp", "text": "The camera stamp reads 03:12. Sera's logs say the Key fired at 03:12. The unrest began at 03:40." },
-  { "id": "clue-09-memo", "district": "glass", "title": "A Ministry memo", "text": "'Ratification pending field countersignature.' Dated the day after the Night of Glass. Unsigned." },
-  { "id": "clue-10-roster", "district": "glass", "title": "A Night Division roster", "text": "Two names stamped in Mara's ink: WRAITH, DECEASED. QUILL, RESIGNED. The ink is the same colour." },
-  { "id": "clue-11-photo", "district": "glass", "title": "A photograph in Mara's locker", "text": "Three people, young. Wraith is laughing. Nera has her arm around Mara's shoulders. On the back: 'clear and quiet'." },
-  { "id": "clue-12-mural", "district": "old-veyra", "title": "A three-lamp mural", "text": "Three lamps in fresh paint, each a different colour. Children have left chalk arrows pointing to all three." }
+  {
+    "id": "clue.01",
+    "district": "old-veyra",
+    "title": "The empty-circle glyph",
+    "text": "An empty circle is carved into the locker door, worn smooth by a thumb. Nera used to draw this on everything.",
+    "insightUnlocks": "nera.pending"
+  },
+  {
+    "id": "clue.02",
+    "district": "old-veyra",
+    "title": "Sel footbridge plaque (37 names)",
+    "text": "Thirty-seven names are cut into verdigris. The river gives up its own in time, the plaque says. One name has been polished clean by a stranger's hand.",
+    "insightUnlocks": null
+  },
+  {
+    "id": "clue.03",
+    "district": "old-veyra",
+    "title": "A tenant's diary",
+    "text": "The lights went before the shouting, the diary says. The pages are soft with rain. The dates run from the week before the Night of Glass.",
+    "insightUnlocks": "timing"
+  },
+  {
+    "id": "clue.04",
+    "district": "old-veyra",
+    "title": "A Crownfall design sketch",
+    "text": "A pencil sketch of the Crownfall frame, with a note in a neat hand: no single head. The margin shows a signature that is not Dr. Venn's.",
+    "insightUnlocks": "crownfall.design"
+  },
+  {
+    "id": "clue.05",
+    "district": "underline",
+    "title": "A Horizon serial, red over black",
+    "text": "The serial under the red paint of a dead Hound reads HORIZON — a Directorate production run. A Dominion unit, hijacked.",
+    "insightUnlocks": "hounds.hijacked"
+  },
+  {
+    "id": "clue.06",
+    "district": "underline",
+    "title": "A Steward's payslip",
+    "text": "A Dominion Steward's payslip. The bank stamp underneath is the Directorate's clearing house. Follow the money, the city says.",
+    "insightUnlocks": "dominion.directorate.money"
+  },
+  {
+    "id": "clue.07",
+    "district": "old-veyra",
+    "title": "A lamp-pendant receipt",
+    "text": "A smudged receipt from Ivo's printworks. It is for a brass lamp pendant. A revival symbol: the Lamp-Wardens, who were disbanded three years ago.",
+    "insightUnlocks": "nera.pendant"
+  },
+  {
+    "id": "clue.08",
+    "district": "old-veyra",
+    "title": "A photo timestamp, 03:12",
+    "text": "The photo is grey with rain. The timestamp reads 03:12 — twenty-eight minutes before the official unrest began. This binds Ivo's evidence to Sera's logs.",
+    "insightUnlocks": "timing"
+  },
+  {
+    "id": "clue.09",
+    "district": "glass",
+    "title": "A Ministry memo",
+    "text": "Ratification pending field countersignature, the memo says. The signature line is blank. Someone kept it blank.",
+    "insightUnlocks": "ratification.pending"
+  },
+  {
+    "id": "clue.10",
+    "district": "glass",
+    "title": "A Night Division roster",
+    "text": "Wraith: DECEASED, stamped three years ago in Mara's ink. Nera Quill: RESIGNED, the same date, the same hand.",
+    "insightUnlocks": "mara.stamps"
+  },
+  {
+    "id": "clue.11",
+    "district": "glass",
+    "title": "Mara's locker photograph",
+    "text": "Three Night Division cadets on a rooftop, laughing. Mara in the middle, arms around the other two. One of them is Wraith. The third is Nera.",
+    "insightUnlocks": "three.cadets"
+  },
+  {
+    "id": "clue.12",
+    "district": "old-veyra",
+    "title": "The three-lamp mural",
+    "text": "Three lamps in fresh paint, a line beneath them: a city with no king, no cage and no lie. The paint is still wet.",
+    "insightUnlocks": "free.city"
+  }
 ]

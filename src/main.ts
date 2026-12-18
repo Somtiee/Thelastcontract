@@ -123,8 +123,12 @@ export function startApp(root: HTMLElement = document.body): App {
     const token = ++playToken;
     if (!renderer) return;
     const r = renderer;
+    const districtParam = new URLSearchParams(location.search).get('district');
+    const chosen: import('./player/Play').LevelName = devLevel === 'greybox' ? 'greybox'
+      : (districtParam === 'old-veyra' || districtParam === 'underline' || districtParam === 'glass' || districtParam === 'spire') ? districtParam
+      : 'old-veyra';   // Old Veyra holds the Prologue (bible §5.3)
     import('./player/Play')
-      .then(m => m.Play.create(r, input, devLevel === 'greybox' ? 'greybox' : 'stub'))
+      .then(m => m.Play.create(r, input, chosen))
       .then(p => {
         if (token !== playToken || sm.state !== 'game') { p.dispose(); return; }
         play = p;

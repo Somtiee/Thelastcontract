@@ -535,3 +535,57 @@ The creator picked **a**. It is now the game's Wraith: `public/assets/models/wra
 - "Models used" at publish: Meshy (meshy-t2.5, meshy-7). The creator confirms the list.
 - The Meshy sponsor track needs the creator's own X post (a video of the game and the Meshy workflow, tagging @MeshyAI). The agent never posts.
 - Confirm the licence wording in the ledger row.
+
+---
+
+## Prompt 05 — Veyra environments (Fri 18 Dec 2026)
+
+Four district spaces now build offline and route-walk cleanly. The rendering recipe is in place (fog, directional moonlight, instanced rain, additive light cones, skyline cards); the three post passes (bloom, LUT, vignette/chromatic aberration) are not. Prompt-row status: **PARTIAL** — the world is playable and inside budget; the look pass still has to layer on top.
+
+### Shipped
+- **Districts** under `src/world/districts/`:
+  - `OldVeyra.ts` — Prologue rooftop line (parapets, chimney stacks, a pair of laundry lines), the sunken Civic Records Hall with three valve stations at `c001_valve_{n,e,s}` and a sunken water box the player wades through, the tenants' watch entrance, Ivo's printworks under a laundromat, a laundry-line rooftop chase, the Sel footbridge memorial (10 arched spans) and a three-lamp mural wall. Interactables: `clue.01/02/03/04/07/08/12`. Look: sodium orange, fog density 0.012.
+  - `Underline.ts` — Canal running +Z (water box 8 m wide), twin promenades, 6 stalls, 6 boats, the Pump Cathedral at (0,0,30) with a 10-column ring on R=12, an iron-grate floor so `c002_pump` grounds, a mezzanine, the Velvet Lock lounge at −Z. Interactables: `clue.05/06`. Look: magenta/crimson/amber.
+  - `GlassDistrict.ts` — Meridian Ministry atrium (28×28×10, 4 columns, glass walls, gallery at +6 m), an outer sky-bridge on pylons, Rusk's office at +10 m, the Night Division hangar tower at (−50,0,0) with a zigzag ledge climb and a landing deck at +25 m. A 28×28 concrete plaza sits under the hangar base so `c005_hangar_base` grounds. Interactables: `clue.09/10/11`. Look: cyan on steel.
+  - `Spire.ts` — Base platform R=16, spiral stair (3 turns × 48 segments rising 1.5 m per turn), central column, three landing arenas at y=4/10/16, the Crown Chamber at y=20 with a bone-white floor, a gold plinth, a dormant core cylinder and a Shard socket.
+- **Modular kit** at `src/world/kit/kit.ts` — PALETTE per district, `makeMaterials()` + `registerMaterials()` (vertex-coloured merged chunks), `buildingModule()`, `lamps()` (returns the `{position,color}[]` the cone pass consumes), `stair()`, `pipe()`, `laundryLine()`, `canalWall()`, `boat()`, `lightCones()` (AdditiveBlending), `skyline()` + `skylineWindows()` (InstancedMesh ring of far towers with window dots), `rail()`, `sign()`.
+- **Weather** at `src/render/Weather.ts` — `Rain` class with 2k/5k/8k instanced streaks for quality tiers low/medium/high, cylinder radius 24 m that follows the camera and wraps streaks past −tall/2. `tickCones()` nudges cone opacity with a cheap noise table.
+- **State anchors** at `src/world/StateAnchors.ts` — `makeStateAnchors(root, cfg)` returns setters for lamps on/off, lantern hex colour, poster variant (`ivo`/`wanted`/`propaganda`), patrol density (0/1/2) and the sky broadcast key, plus a `tick(t)` for broadcast flicker. `StatePanel.ts` installs a floating HTML dev panel that drives those setters live.
+- **Streaming** at `src/world/DistrictLoader.ts` — `loadDistrict(id, THREE, renderer, onProgress)` dynamic-imports the district module, builds, calls `renderer.compileAsync(scene, camera)` for shader prewarm, and reports Progress with named stages (fetch 0.4 → build 0.7 → compile 1.0). `prefetchDistrict(id)` caches the import so neighbour districts load without a stall; `unloadDistrict(level)` disposes.
+- **Content**:
+  - `src/content/clues.json` — All 12 bible clues (`clue.01`…`clue.12`) with `district`, `title`, `text` and the `insightUnlocks` per contract. 12 are placed across the four districts.
+  - `src/content/world-ids.json` — Per-contract catalogue of spawn ids, trigger ids and arenas: `prologue`, `c001`, `c002`, `c003`, `c004`, `c005`, `c006`. Named arenas: `c001.hall.fight`, `c002.pump.ambush`, `c003.memorial.3way`, `c004.atrium.fight`, `c005.deck.duel`, `spire.arena1/2/3`.
+- **Integration**:
+  - `src/player/Play.ts` — `LevelName` covers all four districts, `create()` dynamic-imports per district, `rain: Rain | null` is set up in `setupWeather()` and ticked from `view()`, and disposed in `dispose()`.
+  - `src/main.ts` — Reads `?district=<id>` from the URL (default `old-veyra`).
+  - `src/world/Blocks.ts` — `gridTexture()` tolerates a null 2D context so jsdom unit tests don't crash.
+
+### Tests
+- `tests/unit/world.test.ts` (new, 9 tests). Covers: each district builds without throwing; `world-ids.json` resolves each contract's referenced spawn ids against the district; arena centres resolve; all 12 clues are registered; each clue's `district` matches where it is placed. **Passing.**
+- `tests/feel/districts.spec.ts` (new). For each signature space takes a screenshot into `docs/screens/05/` (01–12, 12 images); for each district asserts `renderer.info.render.calls ≤ 250` and `renderer.info.render.triangles ≤ 1_200_000`; for every contract route-walks the named spawn ids and checks the player is grounded (`settled.pos[1] < 3`). **Passing** (4 screenshot specs, 1 budget spec, 7 route walks).
+- `npm run verify` — typecheck + 73 unit tests + Vite build (per-district code-split chunks 2.7–5.6 kB gz) + budget 3.25 MiB + secret and URL scans. **Clean.**
+- `npm run smoke` — full suite re-run after everything landed: **63 passed in 5.7 m.**
+
+### Measured numbers (software GPU, feel build, after compile prewarm)
+| District | draw calls | triangles | capture size (ktx2/png in `public/assets/env`) |
+|---|---|---|---|
+| old-veyra | 59 | 28,362 | n/a (geometry only this prompt; textures stay stub) |
+| underline | 58 | 26,240 | n/a |
+| glass-district | 26 | 25,408 | n/a |
+| spire | 18 | 27,052 | n/a |
+
+All are an order of magnitude inside the 250 draw-call / 1.2 M triangle per-district budget. `public/assets/env/` is empty because this prompt ships geometry only; the texture atlas belongs to a later lighting pass.
+
+### Known limits / deferred (why the row is PARTIAL, not DONE)
+- **Post-processing is not in.** Bloom, LUT, vignette, chromatic aberration and grain are called out in the prompt and the bible, but this session did not land a post pipeline. On a software GPU the Spire's Crown Chamber reads as blown-out (gold plinth + bone floor + dormant-core emissive all at once with no tone-curve trim), and the three dense districts read darker than the LOOK targets. The passes should land before Prompt 06's enemies arrive. Add them in `src/render/Post.ts`.
+- **No PMREM env maps** — every PBR material currently reads a flat environment. Fine for pre-dawn Old Veyra; weakens Glass District.
+- **State anchors are wired but placeholder.** The setters update groups and their meshes, but the groups currently hold only a few test props (two example lamp posts in Old Veyra, two patrol markers in Glass). Prompts 06 and 09 will fill them when the enemies and the state applier arrive.
+- **No scene-audit script.** The "every object is on the shared list" audit the prompt called for is not written.
+- **No 5× district-switch heap-flat test.** `DistrictLoader.unloadDistrict` disposes geometry and materials, and the loader caches the import, but there is no test asserting that five switches do not grow the heap.
+- **No per-screenshot LOOK.md pass/fail score.** The 12 screenshots are captured; Prompt 02's `docs/visual-targets/LOOK.md` is not yet re-scored. That belongs in the post pass.
+- **No 02-concept side-by-side.** The LOOK targets were authored before this geometry existed; a side-by-side comparison panel would need the post pass first.
+- **Software-GPU caveat.** All screenshots and all perf numbers are from the container's software renderer. The creator's F9 overlay on their own GPU is the real check (bible §14; Prompt 11).
+
+### Next prompt's expected inputs
+- From this prompt: `world-ids.json` (spawn/trigger/arena catalogue) and the loaded `Level` interface are stable. Prompt 06 reads `c001.hall.fight`, `c002.pump.ambush`, `c003.memorial.3way`, `c004.atrium.fight`, `c005.deck.duel` and `spire.arena1/2/3` for arena anchors; it reads `clue.*` ids for its investigation beats; it reads the per-contract spawn ids to position encounters.
+- Keep `src/world/**` (except `Interactable`), `src/render/Weather.ts` and `src/render/Post.ts`, `public/assets/env/**` and `src/content/clues.json` owned by Prompt 05.
