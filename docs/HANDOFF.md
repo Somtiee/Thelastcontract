@@ -1094,8 +1094,9 @@ https://claude.ai/code/session_01LahhxfxTA56pqd2PDenURo
 - `opengame check . --build --json` exit 0. The `missing-ref` finding is a false positive: credits text (see RELEASE.md).
 - **Deployed with the creator's yes**, release `3e58546f-4482-44ca-9808-9bdb27d14b5c`. The OpenGame playtest SUB-21088 **passed review**, and the state is `awaiting_details`.
 
+- **Published with the creator's yes** (~18:05 WAT): version 1.0 live at https://opengame.io/g/w49dmq8uia, jam entry `b30cbe16-…` in Game Jam #1, track `rpg`, models `claude, claude-code, meshy`. This uses 1 of the 2 entries.
+
 ### Pending (creator)
-- Publish yes: `opengame publish --release 3e58546f-… --track rpg --models claude,claude-code,meshy --json` (models to be confirmed).
 - Meshy sponsor track: an X post tagging @MeshyAI. Add its link plus the "What Meshy AI did" text on https://opengame.io/jam/entries before close (09:00 WAT Sat).
 - F9 median FPS on a real GPU from the preview; preview checks (pointer lock, audio after the first key, focus, resize).
 - Save test on the live URL after publish.

@@ -10,7 +10,7 @@ FIRST-PUBLISH, Prompt 11. Fri 18 Dec 2026. All times WAT (UTC+1).
 | Deployment page | https://opengame.io/settings/deployments/d7ee8aa3-f2de-4014-8414-a60c6ee5465d |
 | Live origin once published | https://erxkrc2eiqdi.opengame.gg |
 | Deployed | Fri 18 Dec, ~17:40 WAT, with the creator's typed yes ("Yes deploy preview") |
-| Published / entered | Not yet. Needs a second yes at `awaiting_details` |
+| Published / entered | **Published Fri 18 Dec ~18:05 WAT** with the creator's yes ("Yes publish and enter"). Version 1.0, SUB-21088, jam entry `b30cbe16-ce3e-43da-8764-d79c9e6154ff`, track `rpg`, models `claude, claude-code, meshy`, listed. Public page: https://opengame.io/g/w49dmq8uia |
 
 ## Release metadata (`opengame.json`)
 
