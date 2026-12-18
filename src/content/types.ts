@@ -57,8 +57,12 @@ export interface ContractStep {
   id: string;
   kind: 'goto' | 'interact' | 'investigate' | 'encounter' | 'chase' | 'talk' | 'choose' | 'cutscene' | 'transition';
   objective?: string;
-  marker?: string;    // world-ids.json ref
-  dialogueId?: string;
+  marker?: string;         // world-ids.json ref
+  dialogueId?: string;     // e.g. "c002" or "hollow:c004"
+  encounter?: string;      // encounter catalogue id
+  count?: number;          // for investigate / interact (valves) steps
+  onEnter?: string;        // flag to set when the step begins
+  onComplete?: string;     // flag to set when the step is done
   checkpoint?: boolean;
 }
 

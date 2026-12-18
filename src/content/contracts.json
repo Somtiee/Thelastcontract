@@ -1,5 +1,9 @@
 [
-  { "id": "prologue", "title": "Dead Men Don't Get Mail", "district": "old-veyra",
+  {
+    "id": "prologue",
+    "title": "Dead Men Don't Get Mail",
+    "district": "old-veyra",
+    "briefing": "HOLLOW: Six names. Five you'll recognise. Finish what you signed.",
     "steps": [
       { "id": "open", "kind": "cutscene", "objective": "HOLLOW: Six names. Five you'll recognise. Finish what you signed." },
       { "id": "rooftops", "kind": "goto", "objective": "Cross the rooftops.", "marker": "prologue_signal_box", "checkpoint": true },
@@ -7,10 +11,97 @@
       { "id": "hollowlist", "kind": "cutscene", "objective": "Open the Hollow List.", "onComplete": "prologueComplete" }
     ]
   },
-  { "id": "c001", "title": "The Architect", "subject": "sera", "district": "old-veyra", "steps": [] },
-  { "id": "c002", "title": "The Kingmaker", "subject": "lucien", "district": "underline", "steps": [] },
-  { "id": "c003", "title": "The Witness", "subject": "ivo", "district": "old-veyra", "steps": [] },
-  { "id": "c004", "title": "The Minister", "subject": "rusk", "district": "glass", "steps": [] },
-  { "id": "c005", "title": "The Handler", "subject": "mara", "district": "glass", "steps": [] },
-  { "id": "finale", "title": "Subject 006", "district": "spire", "steps": [] }
+  {
+    "id": "c001",
+    "title": "The Architect",
+    "subject": "sera",
+    "district": "old-veyra",
+    "briefing": "HOLLOW: Contract 001. Dr. Sera Venn. She built a crown with no head. Ask her who gave it one.",
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 001. Dr. Sera Venn. She built a crown with no head.", "dialogueId": "hollow:c001", "checkpoint": true },
+      { "id": "approach", "kind": "goto", "objective": "Reach the Civic Records Hall.", "marker": "c001_entry" },
+      { "id": "watch", "kind": "talk", "objective": "Get past the tenants' watch.", "marker": "c001_entry", "dialogueId": "c001:watch", "checkpoint": true },
+      { "id": "pumps", "kind": "interact", "objective": "Restore the pump power (3 valves).", "marker": "c001_valve_n", "count": 3 },
+      { "id": "hall", "kind": "encounter", "objective": "Clear the flooded hall.", "encounter": "c001.hall.fight", "marker": "c001_hall_floor", "checkpoint": true },
+      { "id": "sera", "kind": "talk", "objective": "Find Sera.", "marker": "c001_hall_floor", "dialogueId": "c001:sera" },
+      { "id": "choose", "kind": "choose", "objective": "Decide what to do with Sera.", "marker": "c001_hall_floor" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
+  },
+  {
+    "id": "c002",
+    "title": "The Kingmaker",
+    "subject": "lucien",
+    "district": "underline",
+    "briefing": "HOLLOW: Contract 002. Lucien Vale. He will offer you the city. Ask him what it cost.",
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 002. Lucien Vale. He will offer you the city.", "dialogueId": "hollow:c002", "checkpoint": true },
+      { "id": "market", "kind": "goto", "objective": "Cross the canal market.", "marker": "c002_market" },
+      { "id": "ambush", "kind": "encounter", "objective": "Repel the Hound ambush.", "encounter": "c002.pump.ambush", "marker": "c002_pump_ambush", "checkpoint": true },
+      { "id": "evidence", "kind": "interact", "objective": "Check the Hound: a Horizon serial under red paint.", "marker": "c002_pump_ambush" },
+      { "id": "velvet", "kind": "goto", "objective": "The audience at the Velvet Lock.", "marker": "c002_velvet" },
+      { "id": "lucien", "kind": "talk", "objective": "Hear Lucien out.", "marker": "c002_velvet", "dialogueId": "c002", "checkpoint": true },
+      { "id": "choose", "kind": "choose", "objective": "Accept, deliver, or shelter the ledger.", "marker": "c002_velvet" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
+  },
+  {
+    "id": "c003",
+    "title": "The Witness",
+    "subject": "ivo",
+    "district": "old-veyra",
+    "briefing": "HOLLOW: Contract 003. Ivo Sen. He has kept the night on paper.",
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 003. Ivo Sen. He has kept the night on paper.", "dialogueId": "hollow:c003", "checkpoint": true },
+      { "id": "printworks", "kind": "goto", "objective": "The printworks has been raided.", "marker": "c003_printworks" },
+      { "id": "trail", "kind": "investigate", "objective": "Follow Ivo's trail (Echo Sense).", "marker": "c003_printworks", "count": 3, "checkpoint": true },
+      { "id": "chase", "kind": "chase", "objective": "Corner Ivo at the Sel footbridge.", "marker": "c003_memorial" },
+      { "id": "memorial", "kind": "encounter", "objective": "Wardens and Hounds have arrived too.", "encounter": "c003.memorial.3way", "marker": "c003_memorial", "checkpoint": true },
+      { "id": "ivo", "kind": "talk", "objective": "Speak with Ivo.", "marker": "c003_memorial", "dialogueId": "c003" },
+      { "id": "choose", "kind": "choose", "objective": "Decide what to do with Ivo.", "marker": "c003_memorial" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
+  },
+  {
+    "id": "c004",
+    "title": "The Minister",
+    "subject": "rusk",
+    "district": "glass",
+    "briefing": "HOLLOW: Contract 004. Anika Rusk. She signed the law. Ask her who signed the rest.",
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 004. Anika Rusk.", "dialogueId": "hollow:c004", "checkpoint": true },
+      { "id": "approach", "kind": "goto", "objective": "Reach the Meridian Ministry.", "marker": "c004_atrium_entry" },
+      { "id": "infiltrate", "kind": "goto", "objective": "Infiltrate the Ministry.", "marker": "c004_skybridge_mid", "checkpoint": true },
+      { "id": "office", "kind": "goto", "objective": "Rusk's office.", "marker": "c004_rusk_office", "checkpoint": true },
+      { "id": "rusk", "kind": "talk", "objective": "Confront Rusk.", "marker": "c004_rusk_office", "dialogueId": "c004" },
+      { "id": "choose", "kind": "choose", "objective": "Decide what to do with Rusk.", "marker": "c004_rusk_office" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
+  },
+  {
+    "id": "c005",
+    "title": "The Handler",
+    "subject": "mara",
+    "district": "glass",
+    "briefing": "HOLLOW: Contract 005. Mara Voss. She put you in the ground. Ask her why you're still breathing.",
+    "steps": [
+      { "id": "briefing", "kind": "cutscene", "objective": "HOLLOW: Contract 005. Mara Voss.", "dialogueId": "hollow:c005", "checkpoint": true },
+      { "id": "base", "kind": "goto", "objective": "Climb the hangar tower.", "marker": "c005_hangar_base" },
+      { "id": "climb", "kind": "goto", "objective": "Keep climbing.", "marker": "c005_hangar_climb_mid", "checkpoint": true },
+      { "id": "deck", "kind": "goto", "objective": "Reach the landing deck.", "marker": "c005_hangar_deck" },
+      { "id": "duel", "kind": "encounter", "objective": "A duel of harnesses.", "encounter": "c005.deck.duel", "marker": "c005_duel_mark", "checkpoint": true },
+      { "id": "mara", "kind": "talk", "objective": "Hear Mara out.", "marker": "c005_duel_mark", "dialogueId": "c005" },
+      { "id": "choose", "kind": "choose", "objective": "Decide what to do with Mara.", "marker": "c005_duel_mark" },
+      { "id": "sixth", "kind": "cutscene", "objective": "A sixth dossier arrives.", "onComplete": "subject006Revealed" },
+      { "id": "resolve", "kind": "transition", "objective": "" }
+    ]
+  },
+  {
+    "id": "finale",
+    "title": "Subject 006",
+    "subject": "nera",
+    "district": "spire",
+    "briefing": "HOLLOW: Contract 006. Subject: Wraith. Charge: Crownfall. Status: unfinished.",
+    "steps": []
+  }
 ]

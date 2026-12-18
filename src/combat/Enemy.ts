@@ -10,8 +10,8 @@
 import * as THREE from 'three';
 import { events } from '../core/Events';
 
-export type EnemyKind = 'warden-drone' | 'warden-frame' | 'hound' | 'warden-sentinel';
-export type Faction = 'warden' | 'hound' | 'player';
+export type EnemyKind = 'warden-drone' | 'warden-frame' | 'hound' | 'warden-sentinel' | 'mara-duel';
+export type Faction = 'warden' | 'hound' | 'player' | 'duel';
 
 /** Aggression matrix: who will enemy A attack? Set `hostile(a,b)=true` for C003's three-way skirmish. */
 export class AggressionMatrix {
@@ -50,6 +50,20 @@ export interface EnemyParams {
 export function buildEnemyMesh(kind: EnemyKind): { root: THREE.Group; height: number; ring: THREE.Mesh | null } {
   const root = new THREE.Group();
   root.name = kind;
+  if (kind === 'mara-duel') {
+    // Mara looks like a humanoid with a visible Resonance harness-field shell around her. Hits must land on the
+    // shell, never on her body — Duel.ts tags projectiles and the strike probe to hit the shell collider only.
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.2, 4, 10), new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6, metalness: 0.1 }));
+    body.position.y = 1.0; body.castShadow = true; body.name = 'body';
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshStandardMaterial({ color: 0x9a785e, roughness: 0.6 }));
+    head.position.y = 1.9; head.name = 'body-head';
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.95, 20, 16), new THREE.MeshStandardMaterial({ color: 0xffb547, emissive: 0xffb547, emissiveIntensity: 1.4, transparent: true, opacity: 0.32, depthWrite: false }));
+    shell.position.y = 1.1; shell.name = 'harness-field';
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.02, 6, 32), new THREE.MeshStandardMaterial({ color: 0xffb547, emissive: 0xffb547, emissiveIntensity: 2.6 }));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 1.1; rim.name = 'harness-rim';
+    root.add(body, head, shell, rim);
+    return { root, height: 2.0, ring: shell };
+  }
   if (kind === 'warden-drone') {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 12), new THREE.MeshStandardMaterial({ color: 0x1a2030, roughness: 0.6, metalness: 0.4 }));
     body.castShadow = true;
@@ -120,7 +134,7 @@ export class Enemy {
     this.home = (p.home ?? p.position).clone();
     this.arena = p.arena ?? null;
     this.root.position.copy(this.position);
-    const hpByKind: Record<EnemyKind, number> = { 'warden-drone': 3, 'warden-frame': 6, 'hound': 5, 'warden-sentinel': 10 };
+    const hpByKind: Record<EnemyKind, number> = { 'warden-drone': 3, 'warden-frame': 6, 'hound': 5, 'warden-sentinel': 10, 'mara-duel': 12 };
     this.hp = this.maxHp = hpByKind[p.kind];
     this.getTarget = p.getTarget;
     this.getFoes = p.getFoes;
@@ -157,6 +171,21 @@ export class Enemy {
     if (!this.alive) return;
     this.hp = Math.max(0, this.hp - dmg);
     this.onDamageCb(this, dmg);
+    // Mara's duel: every hit lands on her visible Resonance harness-field shell, never on her body (bible §5.8).
+    // She yields at 50 % integrity rather than dying.
+    if (this.kind === 'mara-duel') {
+      events.emit('duel:hit', { target: 'field', damage: dmg, hp: this.hp, max: this.maxHp });
+      if (this.hp <= this.maxHp * 0.5) {
+        this.hp = 0;
+        this.phase = 'die'; this.dieT = 0;
+        events.emit('duel:yield', { at: [this.position.x, this.position.y + this.height * 0.5, this.position.z] });
+        events.emit('enemy:defeated', { kind: this.kind, at: [this.position.x, this.position.y + this.height * 0.5, this.position.z] });
+        return;
+      }
+      this.phase = 'hurt'; this.phaseT = 0; this.cool = 0.15;
+      void source;
+      return;
+    }
     events.emit('hit:land', { who: this.id, kind: 'enemy', damage: dmg, at: [this.position.x, this.position.y + this.height * 0.5, this.position.z] });
     if (this.hp <= 0) {
       this.phase = 'die'; this.dieT = 0;

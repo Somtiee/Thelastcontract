@@ -207,6 +207,77 @@ export class Play {
       waves: [
         { spawns: [{ kind: 'warden-frame', at: 'c003_memorial', faction: 'warden' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }] }
       ]
+    },
+    // C001: Warden patrol arrives at the flooded hall halfway through.
+    'c001.hall.fight': {
+      id: 'c001.hall.fight',
+      arena: 'c001_hall_floor',
+      radius: 10,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'warden-drone', at: 'c001_hall_floor' }, { kind: 'warden-drone', at: 'c001_valve_n' }, { kind: 'warden-frame', at: 'c001_valve_e' }] }
+      ]
+    },
+    // C002: hijacked Hounds ambush at the pump cathedral.
+    'c002.pump.ambush': {
+      id: 'c002.pump.ambush',
+      arena: 'c002_pump_ambush',
+      radius: 10,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'hound', at: 'c002_pump_ambush', faction: 'hound' }, { kind: 'hound', at: 'c002_pump', faction: 'hound' }] }
+      ]
+    },
+    // C002: a short escape fight if the player chose DELIVER.
+    'c002.escape': {
+      id: 'c002.escape',
+      arena: 'c002_velvet',
+      radius: 10,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'hound', at: 'c002_velvet', faction: 'hound' }, { kind: 'hound', at: 'c002_velvet', faction: 'hound' }] }
+      ]
+    },
+    // C003: three-way skirmish — Wardens vs Hounds vs the player. Aggression is set by Play.set3Way.
+    'c003.memorial.3way': {
+      id: 'c003.memorial.3way',
+      arena: 'c003_memorial',
+      radius: 12,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'warden-frame', at: 'c003_memorial', faction: 'warden' }, { kind: 'warden-drone', at: 'c003_memorial', faction: 'warden' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }, { kind: 'hound', at: 'c003_memorial', faction: 'hound' }] }
+      ]
+    },
+    // C004 Resonance route: an atrium set-piece. The Sentinel is a bible §14.4 cut: shielded Frame here.
+    'c004.atrium.fight': {
+      id: 'c004.atrium.fight',
+      arena: 'c004_atrium_centre',
+      radius: 10,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'warden-drone', at: 'c004_atrium_centre' }, { kind: 'warden-drone', at: 'c004_atrium_centre' }, { kind: 'warden-frame', at: 'c004_atrium_centre' }] }
+      ]
+    },
+    // C004 Ghost route: if detected, a fallback Warden patrol spawns on the sky-bridge.
+    'c004.ghost.fallback': {
+      id: 'c004.ghost.fallback',
+      arena: 'c004_skybridge_mid',
+      radius: 6,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'warden-drone', at: 'c004_skybridge_mid' }, { kind: 'warden-drone', at: 'c004_skybridge_mid' }] }
+      ]
+    },
+    // C005: Mara is one enemy — the harness duel. Her FSM lives in src/combat/Duel.ts; the arena is one Enemy slot
+    // configured as faction 'duel' with the Resonance-field shell drawn by the Duel controller.
+    'c005.deck.duel': {
+      id: 'c005.deck.duel',
+      arena: 'c005_duel_mark',
+      radius: 8,
+      winCondition: 'clearAll',
+      waves: [
+        { spawns: [{ kind: 'mara-duel', at: 'c005_duel_mark', faction: 'duel' }] }
+      ]
     }
   };
 

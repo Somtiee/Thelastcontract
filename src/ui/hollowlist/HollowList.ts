@@ -3,6 +3,7 @@
 // via a hook `revealSubject006()` which toggles a flag that this UI re-reads.
 
 import { h, button } from '../kit';
+import { events } from '../../core/Events';
 import { narrative } from '../../narrative/Store';
 import charactersJson from '../../content/characters.json';
 import cluesJson from '../../content/clues.json';
@@ -19,6 +20,7 @@ export class HollowListUi {
   private body: HTMLElement;
   private tabButtons = new Map<Tab, HTMLButtonElement>();
   private active: Tab = 'contracts';
+  private off: Array<() => void> = [];
 
   constructor(private onClose: () => void) {
     this.body = h('div', { class: 'hl-body' });
@@ -45,11 +47,15 @@ export class HollowListUi {
         tabs,
         this.body));
     this.show('contracts');
+    // Live refresh (Prompt 08): if a contract resolves or a consequence fires while the panel is open, the
+    // current tab re-renders from the store immediately.
+    this.off.push(events.on('contract:resolved', () => this.show(this.active)));
+    this.off.push(events.on('contract:consequences', () => this.show(this.active)));
   }
 
   mount(parent: HTMLElement = document.body): void { parent.append(this.root); (this.tabButtons.get('contracts') as HTMLButtonElement | undefined)?.focus({ preventScroll: true }); }
   unmount(): void { this.root.remove(); }
-  dispose(): void { this.unmount(); }
+  dispose(): void { for (const f of this.off) f(); this.off.length = 0; this.unmount(); }
 
   show(t: Tab): void {
     this.active = t;

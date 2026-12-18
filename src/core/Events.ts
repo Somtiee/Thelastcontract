@@ -23,7 +23,13 @@ export type EventMap = {
 
   // Narrative (stubs for later prompts to extend)
   'rep:change': { faction: 'directorate' | 'dominion' | 'public'; delta: number; total: number };
-  'contract:resolved': { id: string; resolution: 'DELIVER' | 'SURRENDER' | 'SHELTER' };
+  'contract:resolved': { id: string; resolution: 'DELIVER' | 'SURRENDER' | 'SHELTER'; label?: string };
+  // Prompt 08: emitted after the stamp animation and before the next contract loads.
+  'contract:consequences': { id: string };
+  // Prompt 08: diegetic dressing hooks applied by applyContractConsequences. World dressing and Hollow List
+  // panels subscribe. The payload names are intentionally opaque strings so Prompt 09 can widen the vocabulary.
+  'world:apply': { contract: string; change: string };
+  'broadcast:message': { source: 'directorate' | 'dominion' | 'public' | 'hollow'; text: string };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)
@@ -60,6 +66,9 @@ export type EventMap = {
   'player:respawn': { at: number };
   'echo:ping': { at: number; radius: number };
   'rep:pulse': { faction: 'directorate' | 'dominion' | 'public'; dir: 'up' | 'down' };
+  // Mara's duel (Prompt 08): hits land on her harness-field shell, never her body; she yields at 50 % integrity.
+  'duel:hit': { target: 'field' | 'body'; damage: number; hp: number; max: number };
+  'duel:yield': { at: [number, number, number] };
 
   // Missions / encounters.
   'mission:step': { contract: string; step: string; objective: string; marker: string | null };

@@ -16,6 +16,7 @@ import { HollowListUi } from './ui/hollowlist/HollowList';
 import { AbilitiesUi } from './ui/abilities/Panel';
 import { DefeatCard } from './ui/DefeatCard';
 import { narrative } from './narrative/Store';
+import { ContractDirector } from './narrative/ContractDirector';
 import contractsJson from './content/contracts.json';
 
 type Shutdown = { dispose(): void };
@@ -173,6 +174,9 @@ export function startApp(root: HTMLElement = document.body): App {
         const state = narrative.state();
         const prologueDone = state.flags['prologueComplete'] === true;
         const list = contractsJson as unknown as import('./narrative/Missions').Contract[];
+        const director = new ContractDirector(p, list);
+        director.start();
+        (p as unknown as { __director?: ContractDirector }).__director = director;
         if (!prologueDone && devLevel !== 'dialogue') { const pro = list.find(c => c.id === 'prologue'); if (pro) p.beginContract(pro); }
         if (__DEV_HOOKS__) import('./player/PlayHooks').then(h => { if (play === p) h.installPlayHooks(p, loop, input); }).catch(e => console.error('[play hooks]', e));
         if (__DEV_HOOKS__ && devLevel === 'dialogue') import('./ui/dialogue/Harness').then(h => { if (play === p) h.installDialogueHarness(p, { id: dialogueId, entry: qs.get('entry') }); }).catch(e => console.error('[dialogue harness]', e));
