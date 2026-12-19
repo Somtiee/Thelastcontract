@@ -1198,7 +1198,8 @@ Three weakest shots fixed (S05 glide, S06 parry, S10 Spire), plus the grade, sta
   - post the Meshy cut on X, tagging @MeshyAI with #opengamejam;
   - add the Meshy track at https://opengame.io/jam/entries (post link, Meshy email, "What Meshy AI did").
 - **Gallery (creator's yes, Sat 19 Dec ~04:05 WAT):** the master is live on https://opengame.io/g/w49dmq8uia as the main trailer (media f82c8172). Hover preview 38.5–43.5 s, also used on the game's cards; poster frame at 3.4 s.
-- **Meshy post:** https://x.com/0xVincentee/status/2134122625680970082. The Meshy sponsor track is still to add (`opengame jam sponsors`); it waits on the creator typing the email on their Meshy account.
+- **Meshy post:** https://x.com/0xVincentee/status/2134122625680970082.
+- **Meshy sponsor track added** (creator's yes and the Meshy account email typed in session, Sat 19 Dec ~04:10 WAT): `opengame jam sponsors --sponsor meshy … --yes` returned ok. `opengame status` now lists the entry's tracks as RPG and "Best use of Meshy AI". The email is deliberately not recorded here (public repo).
 - X's own video limits were not verified: help.x.com answers automated fetches with a challenge. The cuts sit well inside the commonly cited limits (≤ 140 s, ≤ 512 MB, 1080p, 60 fps); the creator should confirm when posting.
 
 ### Next prompt's inputs
