@@ -8,6 +8,9 @@ import type { Input } from '../core/Input';
 import { registerHook } from '../core/CaptureHooks';
 import { events, type EventMap } from '../core/Events';
 import { narrative } from '../narrative/Store';
+import { AUDIO_EVENTS } from '../audio/EventMap';
+import { showResolution } from '../ui/resolution/ResolutionScreen';
+import { TITLES, SUBJECTS, labelFor, diegeticClosure } from '../narrative/ContractDirector';
 import { saves, type AbilityId } from '../core/Save';
 import type { Play } from './Play';
 
@@ -22,6 +25,9 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
   const log: { name: string; at: number; data: unknown }[] = [];
   const names: (keyof EventMap)[] = ['player:footstep', 'player:jump', 'player:land', 'player:dash', 'player:vault', 'player:glide', 'player:splash', 'interact:focus', 'interact:use', 'notice'];
   for (const n of names) play.onDispose(events.on(n, (d: unknown) => { log.push({ name: n, at: c.time, data: d }); if (log.length > 4000) log.shift(); }));
+  // Every event the sound map answers (combat included), for the trailer's offline mix to place its SFX on the frame.
+  const sfxLog: { name: string; at: number }[] = [];
+  for (const n of Object.keys(AUDIO_EVENTS) as (keyof EventMap)[]) play.onDispose(events.on(n, () => { sfxLog.push({ name: n, at: c.time }); if (sfxLog.length > 4000) sfxLog.shift(); }));
   const r = play.r;
   const hook = {
     ready: true,
@@ -69,6 +75,12 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
       narrative.unlockAbility(id);
       return play.gates();
     },
+    /** Set campaign progress for a shot (resolutions, flags): the real save, patched in place. */
+    story(resolutions: Record<string, string>, flags: Record<string, boolean | string> = {}) {
+      const st = narrative.state();
+      saves.patch({ resolutions: { ...st.resolutions, ...resolutions } as typeof st.resolutions, flags: { ...st.flags, ...flags } });
+      return narrative.state().resolutions;
+    },
     lock(id: AbilityId) {
       saves.patch({ unlockedAbilities: narrative.state().unlockedAbilities.filter(a => a !== id) });
       return play.gates();
@@ -84,6 +96,8 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
     renderInfo() { return { ...r.info }; },
     /** Events heard since the last call. */
     heard() { return log.splice(0); },
+    /** Sound-map events since the last call. */
+    heardSfx() { return sfxLog.splice(0); },
     /** Frame the camera from a fixed spot (the two-shot hook, reused): `dist` metres from Wraith at `yawDeg` round him. */
     shot(dist: number | null, yawDeg = 200, heightM = 1.4, fov = 55) {
       if (dist === null) { play.rig.setShot(null); return; }
@@ -91,6 +105,16 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
       const at = c.pos.clone().add(new THREE.Vector3(0, 1.0, 0));
       play.rig.setShot({ position: at.clone().add(new THREE.Vector3(Math.sin(a) * dist, heightM - 1.0 + dist * 0.06, Math.cos(a) * dist)), lookAt: at, fov });
       for (let i = 0; i < 40; i++) play.view(1, DT);
+    },
+    /** Trailer capture (Prompt 12): the real resolution card for a contract, with the director's own labels. */
+    resolution(id: string, res: 'DELIVER' | 'SURRENDER' | 'SHELTER', effects: string[] = []) {
+      void showResolution({ contract: id, subject: SUBJECTS[id] ?? id, title: TITLES[id] ?? '', resolution: res, label: labelFor(id, res), summary: effects.concat([diegeticClosure(res)]), insightDelta: 1 });
+    },
+    /** Director camera for trailer capture (Prompt 12): place the camera exactly, no blend. null hands it back. */
+    cam(position: V3 | null, lookAt?: V3, fov?: number) {
+      if (!position) { play.rig.setShot(null); return; }
+      play.rig.setShot({ position: new THREE.Vector3(...position), lookAt: new THREE.Vector3(...(lookAt ?? [0, 0, 0])), fov });
+      (play.rig as unknown as { shotBlend: number }).shotBlend = 1;
     },
     /** How many pixels Wraith covers on screen right now, against the same frame without him. */
     silhouette() {

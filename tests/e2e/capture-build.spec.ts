@@ -20,3 +20,15 @@ test('production bundle has no capture hooks', async ({ page }) => {
   // This file asserts the production behaviour.
   expect(hooks.defined).toBe('undefined');
 });
+
+test('production bundle carries none of the capture or trailer hooks', async () => {
+  // Every chunk the production build ships, lazy ones included (read from dist/, which the smoke suite serves).
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const files = readdirSync('dist/assets').filter(f => f.endsWith('.js'));
+  expect(files.length).toBeGreaterThan(0);
+  for (const f of files) {
+    const js = readFileSync(`dist/assets/${f}`, 'utf8');
+    // Hook names only the capture build defines (each is present in dist-capture and absent here).
+    for (const needle of ['heardSfx', 'cameraClear', 'screenshotReady', 'renderInfo']) expect(js.includes(needle), `${needle} in ${f}`).toBe(false);
+  }
+});

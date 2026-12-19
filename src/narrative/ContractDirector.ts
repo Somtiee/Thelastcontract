@@ -13,10 +13,10 @@ import type { ContractId, Resolution } from '../core/Save';
 import type { Play } from '../player/Play';
 import type { Contract } from './Missions';
 
-const TITLES: Record<string, string> = {
+export const TITLES: Record<string, string> = {
   c001: 'The Architect', c002: 'The Prince', c003: 'The Scribe', c004: 'The Director', c005: 'The Blade'
 };
-const SUBJECTS: Record<string, string> = {
+export const SUBJECTS: Record<string, string> = {
   c001: 'sera', c002: 'lucien', c003: 'ivo', c004: 'rusk', c005: 'mara'
 };
 const NEXT: Record<string, string | null> = {
@@ -32,7 +32,7 @@ const WIPE_QUOTE: Record<string, string> = {
 
 function normalise(r: Resolution): Resolution { return r; }
 
-function labelFor(id: string, r: Resolution): string {
+export function labelFor(id: string, r: Resolution): string {
   if (id === 'c002' && r === 'SURRENDER') return 'ACCEPT HIS HAND';
   return r + 'ED';
 }
@@ -133,7 +133,7 @@ function dialogueClosed(): Promise<void> {
 }
 
 
-function diegeticClosure(r: Resolution): string {
+export function diegeticClosure(r: Resolution): string {
   switch (r) {
     case 'DELIVER': return 'The Directorate will remember this.';
     case 'SURRENDER': return 'The Dominion counts another favour.';

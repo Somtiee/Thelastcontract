@@ -1143,3 +1143,69 @@ The creator played v1.0 and asked for direction, sound, no more falling into hol
   - an X post with a video, tagging @MeshyAI;
   - add the Meshy sponsor track on https://opengame.io/jam/entries (post link, Meshy account email, "What Meshy AI did").
 - Explicit yes for the next deploy (this build).
+
+## Prompt 12 — Cinematic trailer from real footage — Sat 19 Dec 02:20 to 03:50 WAT
+
+The creator asked for a short trailer for the X post (the Meshy sponsor track), alongside the video, then the full Prompt 12 master.
+
+### Built
+- **Three cuts in `marketing/trailer/`** (video files are git-ignored and stay local):
+
+  | File | Length | Size |
+  |---|---|---|
+  | `crownfall_trailer_master_1080p60.mp4` | 58.57 s | 57.9 MB |
+  | `crownfall_trailer_social.mp4` | 32.15 s | 35.6 MB |
+  | `crownfall_trailer_meshy.mp4` (social + 10.0 s Meshy segment) | 42.15 s | 51.0 MB |
+
+  All three are 1920×1080, 60 fps, H.264 High yuv420p, AAC 48 kHz.
+- `still_1..6.png` (frames of the master).
+- `PLAN.md`: requirements checked, story, shot list, hover preview, capture method.
+- `SHOT_TRUTH.md` plus a per-cut `SHOT_TRUTH_<cut>.md`: every segment's capture, commit, location and input; the gates; the loudnorm reports; and the review log.
+- `CREDITS.md`: the game's own score and SFX, the Meshy models, Cormorant and Inter under OFL, and no VO.
+- **Tools in `tools/trailer/`, one command each, reproducible:**
+  - `capture.mjs`: steps the real game one 60 Hz tick per frame and reads back the canvas; DOM shots are page screenshots.
+  - `audio.mjs` + `audio-entry.ts`: renders the game's own Score and Procedural SFX offline, with SFX placed on the frames where the matching game events fired during capture.
+  - `cut.mjs`: the edit decision lists on the score's 84 BPM grid.
+  - `timeline.mjs`.
+  - `edit.mjs`: overlays in the game's fonts, the grade, punch-ins, REDACTED bars, the Meshy job grid, a two-pass loudnorm to −14 LUFS / −2 dBTP, and the mux.
+  - `check.mjs`: gates, stills, shot truth.
+- **Capture-only hooks (`src/player/PlayHooks.ts`, behind `__DEV_HOOKS__`):**
+  - `cam` (director camera);
+  - `resolution` (the real resolution card);
+  - `story` (patches the real save's resolutions and flags);
+  - `heardSfx` (every sound-map event per frame).
+- `ContractDirector` exports `TITLES`, `SUBJECTS`, `labelFor` and `diegeticClosure` for the `resolution` hook. No change in behaviour.
+- New test (`tests/e2e/capture-build.spec.ts`): no production chunk contains a capture-only hook name.
+- Footage is from commit cace452, the live build (release 8b66a95e), so no shot shows anything a player cannot see.
+
+### What passes
+- Gates on all three cuts:
+  - format;
+  - duration;
+  - size;
+  - card share (master 9.3 s, 15.9 %);
+  - loudness: −14.24 / −14.21 / −14.30 LUFS, true peak −1.60 / −1.57 / −1.46 dBTP;
+  - captions: ≥ 1.5 s, title-safe, contrast measured on the delivered frame.
+- `npm run verify`: 147/147, scans clean.
+- Smoke + feel: see the commit message.
+
+### Review
+Three weakest shots fixed (S05 glide, S06 parry, S10 Spire), plus the grade, stamps, Hollow List and dialogue fixes. Details are in SHOT_TRUTH.md. Known and left alone: the Spire column's flat white emissive, and the Warden-frame crouch poses.
+
+### Deferred / pending
+- **Creator review** of the social and Meshy cuts, then the master. Notes go back into `cut.mjs` / `capture.mjs`.
+- **Creator (before 08:59 WAT):**
+  - post the Meshy cut on X, tagging @MeshyAI with #opengamejam;
+  - add the Meshy track at https://opengame.io/jam/entries (post link, Meshy email, "What Meshy AI did").
+- The upload to the OpenGame gallery (`opengame media add`) needs an explicit yes.
+- X's own video limits were not verified: help.x.com answers automated fetches with a challenge. The cuts sit well inside the commonly cited limits (≤ 140 s, ≤ 512 MB, 1080p, 60 fps); the creator should confirm when posting.
+
+### Next prompt's inputs
+None required. If the creator sends notes: the cut and shot they refer to. Re-run with:
+
+```bash
+node tools/trailer/capture.mjs <shots>
+node tools/trailer/audio.mjs <cut>
+node tools/trailer/edit.mjs <cut>
+node tools/trailer/check.mjs <cut>
+```
