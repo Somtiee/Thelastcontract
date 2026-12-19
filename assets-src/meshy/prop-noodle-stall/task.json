@@ -1,0 +1,25 @@
+{
+  "job": "prop-noodle-stall",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8e-4a18-7037-ba9c-145550254001",
+  "request": {
+    "prompt": "A small street food noodle stall with a fabric awning, a counter with stools, hanging paper lanterns, steaming pots and a small menu board Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Faded red awning fabric, warm glowing paper lanterns, stainless steel pots, worn wood counter Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:48:12.120Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:49:03.447Z",
+  "face_count": 5488,
+  "glb_bytes": 8584540
+}

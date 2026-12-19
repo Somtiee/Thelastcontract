@@ -1,0 +1,25 @@
+{
+  "job": "prop-barricade",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b90-1764-72d2-a694-653403303229",
+  "request": {
+    "prompt": "A security checkpoint barricade: interlocking heavy barriers with warning lights and a raised boom arm Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Concrete grey and black metal, yellow-black stripes, amber warning lights Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:50:10.248Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:51:03.599Z",
+  "face_count": 5856,
+  "glb_bytes": 9040620
+}

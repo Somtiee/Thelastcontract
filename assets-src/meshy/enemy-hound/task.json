@@ -1,0 +1,25 @@
+{
+  "job": "enemy-hound",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8d-af10-7540-9220-f942fa66fd14",
+  "request": {
+    "prompt": "A quadruped security robot hound in a crouched alert stance: lean armoured body, long legs with hydraulic joints, a narrow head with a slit visor glowing red, cables along the spine Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 9000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Gunmetal armour plates, black joints, red glowing visor slit, oil-stained metal Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:47:33.845Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:48:14.840Z",
+  "face_count": 8884,
+  "glb_bytes": 10032700
+}

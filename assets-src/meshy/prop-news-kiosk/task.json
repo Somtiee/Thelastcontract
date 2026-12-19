@@ -1,0 +1,25 @@
+{
+  "job": "prop-news-kiosk",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8f-4417-7166-b428-3c53a3a70eae",
+  "request": {
+    "prompt": "A small city newspaper kiosk with a shuttered window, stacked papers, posters and a lit sign box on top Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Dark green painted metal, paper posters, warm lit sign Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:49:16.677Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:50:29.260Z",
+  "face_count": 4317,
+  "glb_bytes": 5409524
+}

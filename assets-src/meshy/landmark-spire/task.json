@@ -1,0 +1,25 @@
+{
+  "job": "landmark-spire",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b90-7af2-759a-a37e-476720499ce3",
+  "request": {
+    "prompt": "A colossal gothic-futurist skyscraper spire: a tall tapering tower with ribbed buttresses, lit window bands and a glowing golden crown at the very top, seen from far away Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 10000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Dark stone and black glass, amber lit window bands, glowing gold crown Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:50:35.539Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:51:35.034Z",
+  "face_count": 9008,
+  "glb_bytes": 8413496
+}

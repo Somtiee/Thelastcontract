@@ -45,6 +45,25 @@ export interface EnemyParams {
   onMeleeOnEnemy?: (targetId: string, damage: number, source: Faction) => void;
 }
 
+/** Meshy models (batch city1) for the drone and the walking frame, set once they load (Play does this after
+ *  control is handed over). Until then, and if a load fails, the procedural shapes below are used. */
+const MODELS: { drone?: THREE.Object3D; walker?: THREE.Object3D } = {};
+export function setEnemyModels(m: { drone?: THREE.Object3D; walker?: THREE.Object3D }): void { Object.assign(MODELS, m); }
+
+function fitModel(src: THREE.Object3D, size: number, mode: 'centre' | 'base'): THREE.Object3D {
+  const obj = src.clone(true);
+  const box = new THREE.Box3().setFromObject(obj);
+  const sz = box.getSize(new THREE.Vector3());
+  const k = (mode === 'centre' ? Math.max(sz.x, sz.z) : sz.y) || 1;
+  obj.scale.multiplyScalar(size / k);
+  box.setFromObject(obj);
+  const c = box.getCenter(new THREE.Vector3());
+  obj.position.set(-c.x, mode === 'centre' ? -c.y : -box.min.y, -c.z);
+  obj.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.userData.noCollide = true; } });
+  const wrap = new THREE.Group(); wrap.name = 'meshy-body'; wrap.add(obj);
+  return wrap;
+}
+
 /** Procedural enemy model: a sphere for drones, a stack of boxes for frames/hounds. Zero textures; we lean on
  *  vertex colours and emissive rings so the look stays inside LOOK.md. */
 export function buildEnemyMesh(kind: EnemyKind): { root: THREE.Group; height: number; ring: THREE.Mesh | null } {
@@ -70,6 +89,7 @@ export function buildEnemyMesh(kind: EnemyKind): { root: THREE.Group; height: nu
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 6, 24), new THREE.MeshStandardMaterial({ color: 0x4fa8ff, emissive: 0x4fa8ff, emissiveIntensity: 2.2 }));
     ring.rotation.x = Math.PI / 2;
     root.add(body, ring);
+    if (MODELS.drone) { body.visible = false; ring.scale.setScalar(1.15); root.add(fitModel(MODELS.drone, 1.15, 'centre')); }
     return { root, height: 0.9, ring };
   }
   const matBody = new THREE.MeshStandardMaterial({ color: kind === 'hound' ? 0x3a0f0f : 0x242a36, roughness: 0.75, metalness: 0.3 });
@@ -91,6 +111,11 @@ export function buildEnemyMesh(kind: EnemyKind): { root: THREE.Group; height: nu
   windup.position.copy(armR.position);
   windup.name = 'windup';
   root.add(torso, head, face, armL, armR, legL, legR, windup);
+  if (MODELS.walker) {
+    for (const part of [torso, head, face, armL, armR, legL, legR]) part.visible = false;
+    root.add(fitModel(MODELS.walker, kind === 'warden-sentinel' ? 3.0 : 2.4, 'base'));
+    windup.scale.set(0.5, 0.6, 0.5);
+  }
   return { root, height: 2.2, ring: windup };
 }
 

@@ -65,6 +65,70 @@
           "credit": "Wraith — base mesh and textures generated with Meshy (meshy-t2.5, meshy-7); rig, harness and visor built in code for this game"
         },
         {
+          "file": "public/assets/models/city/enemy-warden-drone.glb",
+          "credit": "Warden drone body (enemy) — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/enemy-hound.glb",
+          "credit": "Walking frame body (enemy) — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/landmark-spire.glb",
+          "credit": "Distant landmark: the Spire — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-hover-sedan.glb",
+          "credit": "City prop: hover sedan — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-patrol-cruiser.glb",
+          "credit": "City prop: Warden patrol cruiser — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-noodle-stall.glb",
+          "credit": "City prop: noodle stall — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-vending-machine.glb",
+          "credit": "City prop: vending machine — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-water-tank.glb",
+          "credit": "City prop: rooftop water tower — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-ac-cluster.glb",
+          "credit": "City prop: rooftop AC units — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-antenna-mast.glb",
+          "credit": "City prop: antenna mast — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-dumpster.glb",
+          "credit": "City prop: dumpster — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-cargo-crates.glb",
+          "credit": "City prop: cargo crates — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-news-kiosk.glb",
+          "credit": "City prop: news kiosk — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-phone-booth.glb",
+          "credit": "City prop: phone booth — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-barricade.glb",
+          "credit": "City prop: Warden barricade — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
+          "file": "public/assets/models/city/prop-rooftop-billboard.glb",
+          "credit": "City prop: rooftop billboard — generated with Meshy (meshy-t2.5, meshy-7) for this game"
+        },
+        {
           "file": "public/assets/models/humanoid-clips.glb",
           "credit": "Shared humanoid animation set — built in code for this game"
         },

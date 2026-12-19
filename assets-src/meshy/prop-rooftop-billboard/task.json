@@ -1,0 +1,25 @@
+{
+  "job": "prop-rooftop-billboard",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b90-3aea-751c-9060-716605e13082",
+  "request": {
+    "prompt": "A rooftop billboard frame on steel scaffolding with a blank glowing advertising panel and spotlights Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Rusted steel scaffold, a softly glowing blank cyan panel, spotlights Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:50:19.630Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:51:15.829Z",
+  "face_count": 4740,
+  "glb_bytes": 7210268
+}

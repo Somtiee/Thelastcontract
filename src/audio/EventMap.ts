@@ -10,6 +10,7 @@ export interface Mapping { cue: string | null; bus?: Exclude<BusId, 'master'>; r
 
 export const AUDIO_EVENTS: Record<string, Mapping> = {
   'audio:started':      { cue: null },
+  'city:dressed':       { cue: null },
   'broadcast:message':  { cue: null },
   'contract:consequences': { cue: null },
   'contract:resolved':  { cue: 'contract.stamp', bus: 'sfx', volume: 0.8 },

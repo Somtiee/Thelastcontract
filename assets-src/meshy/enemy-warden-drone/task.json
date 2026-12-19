@@ -1,0 +1,25 @@
+{
+  "job": "enemy-warden-drone",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8d-ae15-743a-9145-d10834e06481",
+  "request": {
+    "prompt": "A hovering security drone: a matte black armoured sphere about 0.8 m across with a glowing cyan ring light around its equator, a single red optical eye, two small side thrusters and short antenna fins Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Matte black armour plates, glowing cyan light ring, red camera eye, scuffed metal Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:47:32.031Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:48:05.670Z",
+  "face_count": 6083,
+  "glb_bytes": 7276124
+}

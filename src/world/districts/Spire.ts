@@ -98,9 +98,9 @@ export function buildSpire(): SpireLevel {
   return {
     name: 'spire',
     root, collision,
-    spawn: { pos: V(0, 0.2, 0), yaw: 0 },
+    spawn: { pos: V(0, 0.2, 7), yaw: Math.PI },   // in front of the central bone column (x, z within ±1 m is solid)
     points: {
-      spire_base: { pos: V(0, 0.2, 0), yaw: 0 },
+      spire_base: { pos: V(0, 0.2, 4), yaw: Math.PI },
       spire_arena1: { pos: V(5, 4.2, -2), yaw: 0 },
       spire_arena2: { pos: V(-5, 10.2, 2), yaw: Math.PI },
       spire_arena3: { pos: V(2, 16.2, -5), yaw: 0 },

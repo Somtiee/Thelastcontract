@@ -1,0 +1,25 @@
+{
+  "job": "prop-antenna-mast",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8f-05eb-715a-9104-6a3e447e7379",
+  "request": {
+    "prompt": "A rooftop antenna mast with a satellite dish, cables and a small blinking red light at the top Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 5000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Grey and white metal, rust, black cables, red light Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:48:59.648Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:49:54.013Z",
+  "face_count": 4999,
+  "glb_bytes": 8432412
+}

@@ -1109,3 +1109,37 @@ https://claude.ai/code/session_01LahhxfxTA56pqd2PDenURo
 
 ### Expected inputs for FINAL
 - The creator's playthrough notes and F9 numbers. Sponsor approvals, if any. The last update deploy starts by Sat 07:00 WAT (hard latest 08:30).
+
+## Prompt 11 — post-publish polish and Meshy city1 — Fri 18 Dec 22:00 WAT to Sat 19 Dec 01:30 WAT
+
+The creator played v1.0 and asked for direction, sound, no more falling into holes, a working pause screen, and Meshy used for the city and enemies, "something very dope for the video first". The creator replied "Yes to both": deploy the polish build as an update, and run Meshy batch city1.
+
+### Built / changed
+- **Polish (commit ddc44eb, live as SUB-21770, release 1dfbd01e, published 23:50 UTC):**
+  - `src/audio/Score.ts`: rain bed, city hum, thunder, and a layered score that follows explore, combat, dialogue and pause.
+  - `src/ui/hud/Waypoint.ts`: an amber light column and an edge-pinned distance marker on the current objective.
+  - Fall guard in Play: a long fall, being stranded below the objective, or the kill plane returns Wraith to the last safe footing with a fade.
+  - A two-column pause card.
+  - `src/world/Facades.ts`: lit window grids on every facade.
+- **Meshy batch city1:** 16 models, 240 credits (balance 1,055 → 815; total 285 of the 1,000 cap). Shipped under `public/assets/models/city/` (about 18 MB, optimised by tools/optimize-glb.mjs). Each has a ledger row and a credit.
+  - `src/world/CityProps.ts` scatters 13 street and rooftop props around mission markers (only on flat, supported ground, clear of markers and the spawn), with box colliders. It also places the Spire as a 240 m landmark beyond the level in Old Veyra, the Underline and the Glass District.
+  - `src/combat/Enemy.ts`: the drone and the walking frame use the Meshy bodies once they load; the code-built shapes stay as the fallback. Telegraph ring and wind-up bar are kept.
+  - Loads start 1.5 s after a session starts, so they never compete with the first playable frame.
+- **Bugs found and fixed while placing them:**
+  - `CollisionWorld.build()` dropped its parts after building, so any later add + build kept only the new parts. It now keeps them.
+  - Glass District spawn was 2 m outside the atrium floor (the player fell forever). Moved inside.
+  - Underline spawn and `c003_underline_edge` hung over the canal. Moved to the west promenade.
+  - **The Velvet Lock was a solid brick block with the `c002_velvet` marker inside it**, so a real player could never finish C002 (the campaign bot teleports). It is now a hollow hall with a doorway off each promenade; a walk test enters it.
+  - **The Spire spawn and the `spire_base` marker were inside the 2 m central bone column.** The spawn moved to z = +7, facing the column, and the marker to z = +4.
+  - The spawn area stays clear of props: 13 m, or 16 m for props over 4 m tall. This keeps the first view and the 50 m long shot of Wraith open.
+  - The waypoint column hides while a scripted shot (dialogue two-shot or director camera) owns the view.
+
+### What passes
+- `npm run verify`: 147/147, budget 21.7 MiB of 120, scans clean.
+- Smoke and feel: see the commit message for the run on this commit.
+
+### Pending (creator)
+- Before 08:59 WAT Sat 19 Dec:
+  - an X post with a video, tagging @MeshyAI;
+  - add the Meshy sponsor track on https://opengame.io/jam/entries (post link, Meshy account email, "What Meshy AI did").
+- Explicit yes for the next deploy (this build).

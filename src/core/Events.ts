@@ -5,6 +5,7 @@ export type Surface = 'concrete' | 'metal' | 'water' | 'wood' | 'glass';
 export type EventMap = {
   // Lifecycle
   'state:enter': { state: string };
+  'city:dressed': { district: string; props: number };
   'state:exit': { state: string };
   'pause:change': { paused: boolean; reason: 'menu' | 'host' | 'focus' | 'pointerlock' };
   'ready': { at: number };

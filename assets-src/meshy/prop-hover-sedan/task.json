@@ -1,0 +1,25 @@
+{
+  "job": "prop-hover-sedan",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8d-af04-7599-8bac-e34727ea1544",
+  "request": {
+    "prompt": "A parked futuristic four-door sedan that hovers instead of wheels, low and long, rounded noir styling, tinted windows, thin light strips Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 8000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Dark maroon glossy paint with rain droplets, chrome trim, tinted glass, amber light strips Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:47:32.179Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:48:05.805Z",
+  "face_count": 7225,
+  "glb_bytes": 5928836
+}

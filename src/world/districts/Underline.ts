@@ -68,8 +68,14 @@ export function buildUnderline(): UnderlineLevel {
 
   // ------------------------------------------------------------- Velvet Lock (Lucien's court) — interior at -Z end
   // A rectangular hall with a raised dais, red and magenta sconces.
-  set.box('brick', [-16, Q, -56], [16, Q + 8, -44]);                  // shell block around -50
-  // Hollow out: thin inner walls to describe a doorway at +Z.
+  // A hollow hall 32 × 12 × 8 m: floor, roof, three walls and a front wall with a doorway off each promenade.
+  set.box('concrete', [-16, Q - 0.3, -56], [16, Q, -44]);             // floor (also caps the canal's end)
+  set.box('brick', [-16, Q + 7.6, -56], [16, Q + 8, -44]);            // roof
+  set.box('brick', [-16, Q, -56], [16, Q + 7.6, -55.6]);              // back wall
+  set.box('brick', [-16, Q, -55.6], [-15.6, Q + 7.6, -44]);           // side walls
+  set.box('brick', [15.6, Q, -55.6], [16, Q + 7.6, -44]);
+  for (const [x0, x1] of [[-15.6, -11], [-6, 6], [11, 15.6]] as const) set.box('brick', [x0, Q, -44.4], [x1, Q + 7.6, -44]);
+  for (const [x0, x1] of [[-11, -6], [6, 11]] as const) set.box('brick', [x0, Q + 3.2, -44.4], [x1, Q + 7.6, -44]);   // lintels
   // Dais (3 × 2 m, +0.6).
   set.box('concrete', [-1.5, Q + 0.4, -55], [1.5, Q + 1.0, -53]);
   // Sconces on all four walls.
@@ -122,13 +128,13 @@ export function buildUnderline(): UnderlineLevel {
   return {
     name: 'underline',
     root, collision,
-    spawn: { pos: V(0, Q + 1, -43), yaw: 0 },
+    spawn: { pos: V(-10.5, Q + 0.5, -41), yaw: 0 },   // on the west promenade; x = 0 is the canal
     points: {
       c002_market: { pos: V(-7, Q + 1, -30), yaw: 0 },
       c002_pump: { pos: V(PX, Q + 0.6, PZ - PR + 1), yaw: 0 },
       c002_pump_ambush: { pos: V(PX, Q + 0.6, PZ), yaw: 0 },
       c002_velvet: { pos: V(0, Q + 1, -54), yaw: 0 },
-      c003_underline_edge: { pos: V(0, Q + 1, -40), yaw: 0 }
+      c003_underline_edge: { pos: V(-10.5, Q + 1, -40), yaw: 0 }
     },
     interactables,
     water,

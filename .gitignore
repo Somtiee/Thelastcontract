@@ -32,3 +32,4 @@ Thumbs.db
 .idea/
 .vscode/
 .opengame/
+assets-src/meshy/*/model.glb

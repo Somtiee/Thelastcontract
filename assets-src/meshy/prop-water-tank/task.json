@@ -1,0 +1,25 @@
+{
+  "job": "prop-water-tank",
+  "batch": "city1",
+  "kind": "text-to-3d",
+  "task_id": "01a28b8e-5324-724a-8418-8dadd01eae96",
+  "request": {
+    "prompt": "A rooftop wooden water tower: a round wooden barrel tank with a conical roof standing on a steel leg frame with a ladder Neo-noir rain-soaked city at night, stylised realism, game-ready prop, clean silhouette, grounded proportions, single object centred, no ground plane, no text.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 6000,
+    "texture_model": "meshy-7",
+    "texture_prompt": "Weathered dark wood planks, rusted steel bands and legs Wet worn materials, desaturated palette with amber sodium and cyan accent lights, realistic PBR.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-18T23:48:14.190Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-18T23:48:54.282Z",
+  "face_count": 5646,
+  "glb_bytes": 9029096
+}

@@ -114,7 +114,7 @@ export function buildGlassDistrict(): GlassLevel {
   return {
     name: 'glass',
     root, collision,
-    spawn: { pos: V(0, 0.5, -16), yaw: 0 },
+    spawn: { pos: V(0, 0.5, -11), yaw: 0 },   // inside the atrium: its floor ends at z = -14
     points: {
       c004_atrium_entry: { pos: V(0, 0.5, -A + 0.5), yaw: 0 },
       c004_atrium_centre: { pos: V(0, 0.5, 0), yaw: 0 },

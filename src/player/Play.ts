@@ -166,6 +166,22 @@ export class Play {
     const [level, wraith] = await Promise.all([levelP, Wraith.load(r.renderer)]);
     const play = new Play(r, input, level, wraith);
     play.levelName = levelName;
+    // Meshy city dressing, the Spire landmark and the enemy bodies load 1.5 s after the session starts, so they never
+    // compete with the first playable frame; a session disposed before then skips them.
+    setTimeout(() => {
+      if (play.gone) return;
+      if (levelName === 'old-veyra' || levelName === 'underline' || levelName === 'glass' || levelName === 'spire') {
+        void import('../world/CityProps').then(m => Promise.all([
+          m.placeCityProps(level, r.renderer, levelName),
+          m.placeLandmark(level, r.renderer, levelName)
+        ])).then(([n]) => { events.emit('city:dressed', { district: levelName, props: n }); if (__DEV_HOOKS__) console.info('[city] placed', n); }).catch(e => console.warn('[city]', e));
+      }
+      void Promise.all([
+        import('../render/Assets').then(a => a.loadGltf(r.renderer, 'assets/models/city/enemy-warden-drone.glb')).then(g => g.scene).catch(() => undefined),
+        import('../render/Assets').then(a => a.loadGltf(r.renderer, 'assets/models/city/enemy-hound.glb')).then(g => g.scene).catch(() => undefined),
+        import('../combat/Enemy')
+      ]).then(([drone, walker, m]) => m.setEnemyModels({ drone, walker }));
+    }, 1500);
     await play.setupWeather();
     return play;
   }
@@ -488,7 +504,7 @@ export class Play {
     // Waypoint: a light column on the marker and a screen arrow, for every step you walk to.
     const cur = this.missions.current();
     const spot = cur?.marker && cur.kind !== 'encounter' && cur.kind !== 'cutscene' ? this.level.points[cur.marker] : undefined;
-    if (spot && !this.encounters.active) { this.wpTarget.copy(spot.pos); this.waypoint.update(dt, this.wpTarget, this.r.camera, this.controller.pos); }
+    if (spot && !this.encounters.active && !this.rig.hasShot()) { this.wpTarget.copy(spot.pos); this.waypoint.update(dt, this.wpTarget, this.r.camera, this.controller.pos); }
     else this.waypoint.hide();
     // Ability cooldown rings (simple: ready or not).
     this.hud.setAbility('strike', 1, false);
@@ -528,7 +544,11 @@ export class Play {
   /** Run fn when the session ends (capture hooks use it for their listeners). */
   onDispose(fn: () => void): void { this.offs.push(fn); }
 
+  /** Set by dispose(): late loaders check it before touching the level. */
+  gone = false;
+
   dispose(): void {
+    this.gone = true;
     this.offs.forEach(f => f());
     window.clearTimeout(this.hintTimer);
     this.hintEl.remove();

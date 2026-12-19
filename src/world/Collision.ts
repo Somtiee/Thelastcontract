@@ -68,7 +68,7 @@ export class CollisionWorld {
     const idx = this.geometry.index!.array;
     this.surfaceOfTri = new Uint8Array(idx.length / 3);
     for (let t = 0; t < this.surfaceOfTri.length; t++) this.surfaceOfTri[t] = vertSurf[idx[t * 3]!]!;
-    this.parts = [];
+    // Parts are kept: a later add() + build() (props placed after load) rebuilds the whole world, not just the new parts.
   }
 
   surfaceAt(triIndex: number): Surface { return SURFACES[this.surfaceOfTri?.[triIndex] ?? 0] ?? 'concrete'; }

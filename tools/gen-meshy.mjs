@@ -139,7 +139,17 @@ async function main() {
   if (!yes) { console.log('dry run: nothing was spent. Add --yes once the creator has approved this batch.'); return; }
   if (bal && bal.balance < est) throw new Error(`balance ${bal.balance} < estimate ${est}`);
   let spent = 0;
-  for (const j of todo) { if (await resume(j)) continue; spent += await runJob(j); }
+  // Four at a time: same jobs and same credits, a quarter of the wall time.
+  const queue = [...todo];
+  const failed = [];
+  const worker = async () => {
+    for (let j = queue.shift(); j; j = queue.shift()) {
+      try { if (await resume(j)) continue; spent += await runJob(j); }
+      catch (e) { failed.push(j.id); console.error(`\n[meshy] ${j.id}: ${e.message}`); }
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (failed.length) console.log(`failed: ${failed.join(', ')}`);
   console.log(`done: about ${spent} credits spent in this run`);
 }
 

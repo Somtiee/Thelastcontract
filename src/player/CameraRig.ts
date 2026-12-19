@@ -62,6 +62,8 @@ export class CameraRig {
 
   setAssist(a: { yaw: () => number | null; strength: number } | null): void { this.assist = a; }
   setShot(s: Shot | null): void { this.shot = s; if (s) this.lastShot = s; }
+  /** True while a scripted shot (dialogue two-shot or director camera) owns the view. */
+  hasShot(): boolean { return this.shot !== null && this.shot !== undefined; }
   /** 0 = gameplay camera, 1 = fully on the framed shot. */
   shotWeight(): number { return this.shotBlend; }
 
