@@ -82,6 +82,9 @@ export class BeamPool {
 
   active(): Beam[] { return this.pool.filter(b => b.life < b.max); }
 
+  /** Retire every beam in flight (a re-sync). */
+  clear(): void { for (const b of this.pool) { b.life = b.max; b.mesh.visible = false; } }
+
   dispose(): void {
     this.shared.dispose();
     this.mat.dispose();

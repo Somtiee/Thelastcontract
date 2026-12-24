@@ -7,7 +7,7 @@ export type Action =
   | 'strike' | 'parry' | 'shockwave'
   | 'echoSense' | 'interact'
   | 'shadowStep' | 'overdrive'
-  | 'hollowList' | 'abilities' | 'pause'
+  | 'hollowList' | 'abilities' | 'map' | 'pause'
   | 'choice1' | 'choice2' | 'choice3' | 'choice4'
   | 'anyKey' | 'confirm' | 'cancel' | 'up' | 'down';
 
@@ -27,6 +27,7 @@ const DEFAULT_BINDINGS: Record<string, Action[]> = {
   'KeyV': ['overdrive'],
   'Tab': ['hollowList'],
   'KeyK': ['abilities'],
+  'KeyM': ['map'],
   'Escape': ['pause', 'cancel'],
   'Enter': ['confirm', 'anyKey'],
   'NumpadEnter': ['confirm', 'anyKey'],
@@ -41,7 +42,7 @@ const ACTION_LABELS: Partial<Record<Action, string>> = {
   sprint: 'Sprint (hold)', jump: 'Jump · vault · glide', dash: 'Phase Dash',
   strike: 'Pulse Strike', parry: 'Aegis (parry)', shockwave: 'Shockwave',
   echoSense: 'Echo Sense', interact: 'Interact · talk', shadowStep: 'Shadow Step', overdrive: 'Overdrive',
-  hollowList: 'Hollow List', abilities: 'Abilities', pause: 'Pause'
+  hollowList: 'Hollow List', abilities: 'Abilities', map: 'Map', pause: 'Pause'
 };
 
 const KEY_NAMES: Record<string, string> = {

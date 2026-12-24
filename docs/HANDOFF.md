@@ -1342,3 +1342,22 @@ New test: `tests/feel/subtitles.spec.ts`. It checks HOLLOW's subtitle, then the 
   - Fix: `src/main.ts` ignores the lock loss and the pause key while the defeat card is open.
   - Test: `tests/feel/combat.spec.ts` (defeat → RE-SYNC). It fails without the fix.
 - **Deploy:** an update to the live game, on the creator's explicit "Deploy the game so far and Publish". The jam closed on 19 Dec. The rules say judges play the version that was live at the close, and later updates are not judged.
+
+## Update 1e: wayfinding and the first fight (creator: "lost as to where we are going ... always dying at that rooftop")
+
+- **Bug: every re-sync added a fresh wave on top of the survivors.** A lost fight's enemies were never removed, so the Prologue patrol grew 2 → 4 → 6 drones with each death. That was the main reason for "always dying". `Combat.clearEnemies()` now clears enemies and beams in flight before the restart.
+- **Bug: a re-sync could softlock a contract.** `restartCheckpoint()` rewound to the *completed* checkpoint step without starting it:
+  - A death after a briefing (the C002 ambush, the finale's first Spire fight) or between two fights (Spire ascent 2) left the contract on a step nothing would ever drive.
+  - A death in the C001 hall replayed Tamsin's whole conversation.
+  - Fix: the runner resumes at the step *after* the checkpoint and starts it (`enterStep`), and a late encounter result from the lost fight is ignored (generation guard).
+  - Test: `tests/unit/checkpoint.test.ts`, which fails on the old runner.
+- **Bug: drone beams skipped Story difficulty's halving** (only melee was scaled). All incoming damage now goes through one scaled path.
+- **First fight gentler:** the Prologue patrol hits at 60%, and a notice spells out Strike, Aegis reflection and Dash when it starts.
+- **Story offer:** from the second defeat in a session on Standard, SIGNAL LOST offers "RE-SYNC ON STORY · HALF DAMAGE" and saves the setting.
+- **Minimap** (`src/ui/hud/Minimap.ts`, top right):
+  - It turns with the camera, and each district is drawn from its own collision mesh at load (4–13 ms).
+  - It shows the objective as an amber diamond, pinned to the rim with an arrow when off the map, enemies as red dots, Wraith as the arrow, and N on the rim.
+  - **M** opens the whole district north-up and pauses; M or Esc closes it. It is in the pause menu's controls list.
+- **Amber light during fight steps:** it now shows whenever Wraith is outside the arena (radius + 4 m). Before, it went out for the whole fight step.
+- Test: `tests/feel/wayfinding.spec.ts`.
+- **Note:** the creator plays at thelastcontract.vercel.app. That Vercel project was not set up in these sessions, and which branch it builds is unknown. OpenGame has the current release.

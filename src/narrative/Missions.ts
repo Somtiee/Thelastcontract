@@ -49,7 +49,9 @@ const CUTSCENE_MS = 1600;
 export class MissionRunner {
   private contract: Contract | null = null;
   private stepIdx = 0;
-  private lastCheckpoint: { stepIdx: number; marker: string | null } = { stepIdx: 0, marker: null };
+  /** Where a re-sync resumes: the first step after the last checkpoint step completed, and where to stand (that
+   *  step's marker). Before any checkpoint, the contract's first step and the district spawn. */
+  private lastCheckpoint: { resumeIdx: number; marker: string | null } = { resumeIdx: 0, marker: null };
   private offs: (() => void)[] = [];
   /** Bumped on every step change, so a late async completion for an old step is ignored. */
   private gen = 0;
@@ -61,7 +63,7 @@ export class MissionRunner {
   begin(contract: Contract): void {
     this.contract = contract;
     this.stepIdx = 0;
-    this.lastCheckpoint = { stepIdx: 0, marker: contract.steps[0]?.marker ?? null };
+    this.lastCheckpoint = { resumeIdx: 0, marker: null };
     this.gen++;
     this.announceStep();
     this.enterStep();
@@ -165,8 +167,9 @@ export class MissionRunner {
   }
 
   private async runEncounter(id: string): Promise<void> {
+    const g = this.gen;
     const win = await this.host.startEncounter(id);
-    if (win) {
+    if (win && this.gen === g) {
       const s = this.current();
       if (s?.kind === 'encounter' && s.encounter === id) this.completeStep();
     }
@@ -179,7 +182,7 @@ export class MissionRunner {
       // narrative flag, exposed on the store for later prompts' queries
       events.emit('mission:flag', { key: s.onComplete, value: true });
     }
-    if (s.checkpoint) this.lastCheckpoint = { stepIdx: this.stepIdx, marker: s.marker ?? null };
+    if (s.checkpoint) this.lastCheckpoint = { resumeIdx: this.stepIdx + 1, marker: s.marker ?? null };
     this.stepIdx++;
     this.gen++;
     this.announceStep();
@@ -217,11 +220,15 @@ export class MissionRunner {
   /** On death: restart at the last checkpoint. */
   restartCheckpoint(): string | null {
     if (!this.contract) return null;
-    this.stepIdx = this.lastCheckpoint.stepIdx;
+    // Resume at the step after the checkpoint and start it again (a fight restarts, a briefing replays). It used to
+    // rewind to the completed checkpoint step without starting it: a death after a briefing or between two fights
+    // left the contract on a step nothing would ever drive, and a death after a conversation replayed it.
+    this.stepIdx = Math.min(this.lastCheckpoint.resumeIdx, this.contract.steps.length - 1);
     this.gen++;
     const s = this.current();
     if (!s) return null;
     this.announceStep();
+    this.enterStep();
     return this.lastCheckpoint.marker;
   }
 

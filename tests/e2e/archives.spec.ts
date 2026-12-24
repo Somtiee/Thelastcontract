@@ -62,6 +62,7 @@ test('fresh and offline: the Archives open and every unsealed chapter reads to t
   expect(urls.every(u => u.startsWith('http://localhost') || u.startsWith('data:'))).toBe(true);
   await expect(page.locator('#archives')).toHaveAttribute('data-view', 'contents');
 
+  await expect(page.locator('.bk-toc-item')).toHaveCount(13, { timeout: 15_000 });   // the contents render after the chunk loads
   const ids = await page.locator('.bk-toc-item').evaluateAll(els => els.map(e => (e as HTMLElement).dataset.chapter!));
   expect(ids).toHaveLength(13);
   let totalPages = 0, worstTurn = 0;

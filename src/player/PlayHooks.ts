@@ -185,7 +185,9 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
     jumpToStep(id: string) { return play.missions.jumpTo(id); },
     completeStep() { const m = play.missions.current(); return m ? play.missions.jumpTo(m.id) : false; },
     restartAtCheckpoint() { play.restartAtCheckpoint(); },
-    forceDefeat() { play.combat.takeDamage(999); }
+    forceDefeat() { play.combat.takeDamage(999); },
+    /** What the maps show, and how long the district's map took to draw. */
+    map() { return { bakeMs: play.minimap.bakeMs, marks: play.mapMarks(), shown: !play.minimap.el.classList.contains('off') }; }
   };
   registerHook('player', hook);
 }

@@ -35,7 +35,7 @@ export class PauseUi {
     const keys: Array<[string[], string]> = [
       [['W', 'A', 'S', 'D'], 'Move'], [['Shift'], 'Sprint'], [['Space'], 'Jump'], [['Q'], 'Phase Dash'],
       [['LMB'], 'Pulse Strike'], [['RMB'], 'Aegis'], [['R'], 'Shockwave'], [['F'], 'Echo Sense'],
-      [['E'], 'Interact / Talk'], [['Tab'], 'Hollow List'], [['K'], 'Abilities'], [['Esc'], 'Pause']
+      [['E'], 'Interact / Talk'], [['Tab'], 'Hollow List'], [['K'], 'Abilities'], [['M'], 'Map'], [['Esc'], 'Pause']
     ];
     const grid = h('div', { class: 'pause-keys' });
     for (const [ks, label] of keys) {
@@ -51,7 +51,7 @@ export class PauseUi {
           h('div', { class: 'pause-kicker', text: 'Veyra \u00b7 Contract paused' }),
           h('h2', { text: 'Paused' }),
           objective ? h('p', { class: 'pause-obj' }, h('span', { class: 'pause-obj-k', text: 'Objective' }), h('span', { text: objective })) : h('span', {}),
-          h('p', { class: 'pause-tip', text: 'Follow the amber light to your objective. Progress saves at every checkpoint.' }),
+          h('p', { class: 'pause-tip', text: 'Follow the amber light, or the diamond on the map (M). Progress saves at every checkpoint.' }),
           row),
         h('div', { class: 'pause-side' },
           h('div', { class: 'pause-side-title', text: 'Controls' }),

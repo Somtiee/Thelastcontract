@@ -3,3 +3,4 @@
 .defeat-title { margin: 0; font-family: var(--f-serif, Georgia, serif); font-variant: small-caps; letter-spacing: 0.22em; font-size: 28px; color: #ff5a2a; }
 .defeat-sub { margin: 0; font-family: var(--f-mono, monospace); font-size: 13px; color: rgba(230, 237, 245, 0.75); letter-spacing: 0.08em; }
 .defeat-panel .k-btn { margin-top: 8px; min-width: 180px; }
+.defeat-hint { margin: 10px 0 0; max-width: 420px; font-size: 13px; line-height: 1.5; color: rgba(230, 237, 245, 0.62); }

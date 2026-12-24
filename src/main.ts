@@ -125,11 +125,13 @@ export function startApp(root: HTMLElement = document.body): App {
   let paused = false;
   let hollow: HollowListUi | null = null;
   let abilities: AbilitiesUi | null = null;
-  const defeat = new DefeatCard(() => {
+  const resync = () => {
     defeat.hide();
     play?.restartAtCheckpoint();
     if (!paused) input.requestPointerLock();
-  });
+  };
+  const defeat = new DefeatCard(resync, () => { settings.set('difficulty', 'story'); settings.save(); resync(); });
+  let defeats = 0;
   function openHollowList(): void {
     if (hollow || !play) return;
     if (!paused) setPaused(true);
@@ -137,6 +139,28 @@ export function startApp(root: HTMLElement = document.body): App {
     hollow.mount();
   }
   function closeHollowList(): void { hollow?.dispose(); hollow = null; }
+  // M: the whole district, north up, with Wraith, the objective and any enemies. Pauses like the Hollow List.
+  let fullMap: HTMLElement | null = null;
+  function openMap(): void {
+    if (fullMap || !play) return;
+    if (!paused) setPaused(true);
+    if (document.pointerLockElement) document.exitPointerLock();
+    const cv = document.createElement('canvas');
+    const objective = document.querySelector('.hud-obj-text')?.textContent?.trim() || null;
+    fullMap = document.createElement('div');
+    fullMap.className = 'fullmap k-modal-scrim k-root';
+    fullMap.id = 'fullmap';
+    fullMap.setAttribute('role', 'dialog'); fullMap.setAttribute('aria-label', 'Map');
+    const head = document.createElement('div'); head.className = 'fullmap-head'; head.textContent = objective ?? 'Veyra';
+    const legend = document.createElement('div'); legend.className = 'fullmap-legend';
+    legend.innerHTML = '<span><i class="you"></i>Wraith</span><span><i class="obj"></i>Objective</span><span><i class="foe"></i>Enemy</span><span>M or Esc · close</span>';
+    fullMap.append(head, cv, legend);
+    document.body.append(fullMap);
+    const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    play.minimap.drawFull(cv, play.mapMarks(), null);
+  }
+  function closeMap(): void { fullMap?.remove(); fullMap = null; }
   function openAbilitiesUi(): void {
     if (abilities || !play) return;
     if (!paused) setPaused(true);
@@ -237,6 +261,7 @@ export function startApp(root: HTMLElement = document.body): App {
     setPaused(false);
     closeHollowList();
     closeAbilitiesUi();
+    closeMap();
     defeat.hide();
     perf.setExtra(null);
     if (play) { play.dispose(); play = null; }
@@ -257,15 +282,18 @@ export function startApp(root: HTMLElement = document.body): App {
     if (action === 'pause') {
       if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); return; }
       if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); return; }
+      if (fullMap) { closeMap(); setPaused(false); input.requestPointerLock(); return; }
       if (!paused) { setPaused(true); if (document.pointerLockElement) document.exitPointerLock(); }
       else if (input.refused) setPaused(false);
     } else if (action === 'hollowList') {
       if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); } else openHollowList();
+    } else if (action === 'map') {
+      if (fullMap) { closeMap(); setPaused(false); input.requestPointerLock(); } else if (!paused || hollow || abilities) { closeHollowList(); closeAbilitiesUi(); openMap(); }
     } else if (action === 'abilities') {
       if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); } else openAbilitiesUi();
     }
   });
-  events.on('player:defeat', () => { if (sm.state === 'game' && play) { setPaused(false); defeat.show(); if (document.pointerLockElement) document.exitPointerLock(); } });
+  events.on('player:defeat', () => { if (sm.state === 'game' && play) { setPaused(false); defeats++; defeat.show({ offerStory: defeats >= 2 && settings.get().difficulty !== 'story' }); if (document.pointerLockElement) document.exitPointerLock(); } });
   events.on('mission:flag', ({ key, value }) => { narrative.setFlag(key, value); if (key === 'prologueComplete' && value) { narrative.addInsight(1); events.emit('insight:gain', { total: narrative.state().insight, reason: 'Prologue' }); } });
   canvas.addEventListener('mousedown', () => {
     if (sm.state === 'game' && !paused && !input.locked && !inDialogue()) input.requestPointerLock();

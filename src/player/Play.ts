@@ -23,6 +23,7 @@ import { EncounterDirector, type Encounter } from '../combat/EncounterDirector';
 import { MissionRunner } from '../narrative/Missions';
 import { Hud } from '../ui/hud/Hud';
 import { Waypoint } from '../ui/hud/Waypoint';
+import { Minimap, type MapMarks } from '../ui/hud/Minimap';
 import { dressFacades } from '../world/Facades';
 import { narrative } from '../narrative/Store';
 
@@ -128,6 +129,7 @@ export class Play {
     this.hud.mount();
     this.waypoint = new Waypoint();
     this.scene.add(this.waypoint.root);
+    this.minimap = new Minimap(level.collision.geometry);
 
     this.interactions = new Interactions(document.body);
     for (const it of level.interactables) this.offs.push(this.interactions.register(it));
@@ -204,6 +206,8 @@ export class Play {
   }
 
   private waypoint!: Waypoint;
+  minimap!: Minimap;
+  private camFwd = new THREE.Vector3();
   private wpTarget = new THREE.Vector3();
 
   /** Which district this session loaded (the director compares it with the next contract's district). */
@@ -293,6 +297,15 @@ export class Play {
       if (found) enc = { ...found, arena: found.arena.replace('spire.', 'spire_') };
     }
     if (!enc) { events.emit('notice', { text: `No encounter '${id}'`, ms: 2000 }); return true; }
+    // The Prologue patrol is the player's first fight: blows land at 60% and the controls are spelled out.
+    const first = id === 'prologue.patrol';
+    this.combat.damageScale = first ? 0.6 : 1;
+    if (first) {
+      events.emit('notice', {
+        text: 'Fight: LMB Strike \u00b7 RMB Aegis just before a beam lands sends it back \u00b7 Q Dash out of the line of fire',
+        ms: 7000
+      });
+    }
     return this.encounters.start(enc);
   }
 
@@ -388,12 +401,28 @@ export class Play {
   };
 
   /** Respawn at the last mission checkpoint (or the level spawn). Clears defeat and resets Integrity. */
+  /** What the maps show: Wraith, the camera's heading, the current objective and the living enemies. */
+  mapMarks(): MapMarks {
+    const cur = this.missions.current();
+    const spot = cur?.marker && cur.kind !== 'cutscene' ? this.level.points[cur.marker] : undefined;
+    this.r.camera.getWorldDirection(this.camFwd);
+    const p = this.controller.pos;
+    return {
+      player: { x: p.x, z: p.z, yaw: this.controller.yaw },
+      look: { x: this.camFwd.x, z: this.camFwd.z },
+      objective: spot ? { x: spot.pos.x, z: spot.pos.z } : null,
+      enemies: this.combat.enemies.filter(e => e.alive && e.faction !== 'player').map(e => ({ x: e.position.x, z: e.position.z }))
+    };
+  }
+
   restartAtCheckpoint(): void {
-    const markerId = this.missions.restartCheckpoint();
-    const spot = (markerId && this.level.points[markerId]) ? this.level.points[markerId] : this.level.spawn;
+    // Clear the lost fight first: the mission runner restarts the step it resumes at, which may be that fight.
     this.encounters.stop();
+    this.combat.clearEnemies();
     this.combat.reset();
     this.defeated = false;
+    const markerId = this.missions.restartCheckpoint();
+    const spot = (markerId && this.level.points[markerId]) ? this.level.points[markerId] : this.level.spawn;
     this.respawn(spot);
     events.emit('player:respawn', { at: this.controller.time });
   }
@@ -540,9 +569,17 @@ export class Play {
     this.hud.setDistance(d);
     // Waypoint: a light column on the marker and a screen arrow, for every step you walk to.
     const cur = this.missions.current();
-    const spot = cur?.marker && cur.kind !== 'encounter' && cur.kind !== 'cutscene' ? this.level.points[cur.marker] : undefined;
-    if (spot && !this.encounters.active && !this.rig.hasShot()) { this.wpTarget.copy(spot.pos); this.waypoint.update(dt, this.wpTarget, this.r.camera, this.controller.pos); }
+    // A fight step shows the way too while Wraith is outside its arena (after a re-sync, or chased off): before, the
+    // light went out for the whole step and a player who wandered off had no way back.
+    const fight = cur?.kind === 'encounter';
+    const arenaR = fight ? (this.scripts[cur!.encounter ?? '']?.radius ?? 12) + 4 : 0;
+    const spot = cur?.marker && cur.kind !== 'cutscene' ? this.level.points[cur.marker] : undefined;
+    const away = !!spot && (!fight || this.controller.pos.distanceTo(spot.pos) > arenaR);
+    if (spot && away && (fight || !this.encounters.active) && !this.rig.hasShot()) { this.wpTarget.copy(spot.pos); this.waypoint.update(dt, this.wpTarget, this.r.camera, this.controller.pos); }
     else this.waypoint.hide();
+    // Minimap: hidden while a scripted shot owns the camera.
+    this.minimap.setVisible(!this.rig.hasShot() && !this.cinematic);
+    this.minimap.update(this.mapMarks());
     // Ability cooldown rings (simple: ready or not).
     this.hud.setAbility('strike', 1, false);
     this.hud.setAbility('parry', 1, false);
@@ -595,6 +632,7 @@ export class Play {
     this.combat.dispose();
     this.hud.dispose();
     this.waypoint.dispose();
+    this.minimap.dispose();
     this.missions.dispose();
     this.wraith.dispose();
     this.rain?.dispose();

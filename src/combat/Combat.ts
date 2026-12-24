@@ -103,6 +103,17 @@ export class Combat {
   }
 
   addEnemy(e: Enemy): void { this.enemies.push(e); }
+  /** Remove every enemy and beam: a lost fight is cleared before it restarts (it used to keep its survivors, so
+   *  each re-sync added a fresh wave on top of the old one: 2, 4, then 6 drones on the Prologue rooftop). */
+  clearEnemies(): void {
+    for (const e of this.enemies) { e.root.removeFromParent(); e.dispose(); }
+    this.enemies.length = 0;
+    this.beams.clear();
+  }
+
+  /** Incoming damage scale set by the session (the Prologue's first fight is gentler); Story halves it again. */
+  damageScale = 1;
+
   removeEnemy(e: Enemy): void { const i = this.enemies.indexOf(e); if (i >= 0) this.enemies.splice(i, 1); }
 
   /** Player press: Aegis — opens a parry window; any beam reaching the player in that window is reflected, and
@@ -266,7 +277,7 @@ export class Combat {
             this.resonance = Math.min(COMBAT.resonanceMax, this.resonance + COMBAT.parryResonanceGain);
             events.emit('player:resonance', { value: this.resonance, max: COMBAT.resonanceMax });
           } else {
-            this.takeDamage(b.damage);
+            this.takeDamage(this.scaled(b.damage));   // beams scale like blows (they used to skip Story's halving)
             b.life = b.max;
           }
         }
@@ -332,8 +343,12 @@ export class Combat {
       events.emit('player:resonance', { value: this.resonance, max: COMBAT.resonanceMax });
       return;
     }
-    const dmg = settings.get().difficulty === 'story' ? damage * 0.5 : damage;
-    this.takeDamage(dmg);
+    this.takeDamage(this.scaled(damage));
+  }
+
+  /** Incoming damage after difficulty (Story halves it) and the session's scale. */
+  private scaled(damage: number): number {
+    return (settings.get().difficulty === 'story' ? damage * 0.5 : damage) * this.damageScale;
   }
 
   /** Public helper for capture hooks and tests. */
