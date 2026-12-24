@@ -15,6 +15,7 @@ export const AUDIO_EVENTS: Record<string, Mapping> = {
   'bark':               { cue: null },   // the bark is the voice line (src/ui/Barks.ts)
   'narration:line':     { cue: null },   // the narrator's line is the voice (src/ui/Narration.ts)
   'narration:end':      { cue: null },
+  'subtitle':           { cue: null },   // text only (src/ui/Barks.ts shows it)
   'city:dressed':       { cue: null },
   'broadcast:message':  { cue: null },
   'contract:consequences': { cue: null },

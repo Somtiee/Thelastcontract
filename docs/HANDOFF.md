@@ -1325,3 +1325,13 @@ Rain is culled inside each room's box (`Level.interiors`), and rain density is s
 - **Light cones** everywhere are soft shafts now: they fade along their length, at their edges and near the camera. Before, the Velvet Lock's cone read as a solid lampshade in close conversation shots.
 - **Budget:** the file cap in `tools/check-budget.mjs` is the project's own. It went from 400 to 600 for the voice files, which load one at a time. OpenGame's limit is 25,000.
 - **Nobody has listened to** the narration yet, the creator included. A sample was sent.
+
+## Update 1c: subtitles everywhere
+
+Subtitles were already on for conversations, narration, barks and the endings. Three gaps were closed:
+
+- **Size setting.** Settings → Accessibility → Subtitle size now reaches barks, the narrator and the endings. Before, it only changed conversations. `Barks` mirrors the setting to `<body data-subs>`, and `barks.css` sizes all three.
+- **HOLLOW's spoken cold open** shows as an attributed subtitle ("HOLLOW …") through a new `subtitle` event. Before, it was a generic notice banner.
+- **The narrator waits for any voice line** that is loading or playing (`voice.busy()`). On a slow load it could start over HOLLOW's line and cut it off.
+
+New test: `tests/feel/subtitles.spec.ts`. It checks HOLLOW's subtitle, then the narrator's, and that both sizes change with the setting.

@@ -161,6 +161,7 @@ export function startApp(root: HTMLElement = document.body): App {
   const narration = new Narration();
   if (__DEV_HOOKS__) import('./core/CaptureHooks').then(h => h.registerHook('sound', {
     music: () => music.now(), ambience: () => ambience.now(),
+    subs: (size: 'small' | 'medium' | 'large') => settings.set('subtitleSize', size),
     mute: (bus: 'music' | 'ambience' | 'sfx' | 'voice', on: boolean) => { const g = audio.busInput(bus) as GainNode | null; if (g) g.gain.value = on ? 0 : 1; },
     emit: (n: string, p: unknown) => (events.emit as (n: string, p: unknown) => void)(n, p), bark: () => barks.last, narration: () => narration.played.slice(), ctx: () => audio.state(),
     record: async (ms: number) => { const b = await audio.record(ms); if (!b) return null; const r = new FileReader(); return new Promise<string>(ok => { r.onload = () => ok(String(r.result)); r.readAsDataURL(b); }); }

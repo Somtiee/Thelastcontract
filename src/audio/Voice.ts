@@ -27,6 +27,8 @@ class Voice {
   private bytes = new Map<string, Promise<ArrayBuffer | null>>();
   private decoded = new Map<string, Promise<AudioBuffer | null>>();
   private cur: { src: AudioBufferSourceNode; out: GainNode } | null = null;
+  /** A line asked for whose buffer is still loading. */
+  private loading = false;
   private ducked = false;
   /** For tests and the capture build: the last line started. */
   last: { speaker: string; key: string; dur: number } | null = null;
@@ -64,7 +66,9 @@ class Voice {
     if (dur === undefined) return null;
     this.last = { speaker, key, dur };
     const token = this.last;
+    this.loading = true;
     void this.buffer(speaker, key).then(buf => {
+      if (this.last === token) this.loading = false;
       const ctx = audio.context();
       const bus = audio.busInput('voice');
       if (!buf || !ctx || !bus || this.last !== token) return;
@@ -111,8 +115,12 @@ class Voice {
     return dur;
   }
 
+  /** True while a spoken line is loading or playing (barks excluded): the narrator waits for it. */
+  busy(): boolean { return this.loading || this.cur !== null; }
+
   /** Stop the current line with a short fade. */
   stop(): void {
+    this.loading = false;
     const c = this.cur; this.cur = null; this.last = null;
     const ctx = audio.context();
     if (c && ctx) {

@@ -10,11 +10,12 @@ import barksJson from '../content/barks.json';
 import { events } from '../core/Events';
 import { voice } from '../audio/Voice';
 import { holds } from '../narrative/Dialogue';
+import { settings } from '../core/Settings';
 import './barks.css';
 
 interface Bark { id: string; district: string; speaker: string; when?: string[]; line: string }
 const BARKS = (barksJson as { barks: Bark[] }).barks;
-const NAMES: Record<string, string> = { wraith: 'WRAITH', crowd: 'PASSER-BY', tenant: 'TENANT', steward: 'STEWARD', broadcast: 'BROADCAST' };
+const NAMES: Record<string, string> = { hollow: 'HOLLOW', wraith: 'WRAITH', crowd: 'PASSER-BY', tenant: 'TENANT', steward: 'STEWARD', broadcast: 'BROADCAST' };
 /** Wraith's lines: event → [bark id, chance]. */
 const WRAITH_CD = 14;
 
@@ -41,6 +42,10 @@ export class Barks {
     this.el.setAttribute('aria-live', 'polite');
     document.body.append(this.el);
     const now = (): number => performance.now() / 1000;
+    // The subtitle size setting (Settings → Accessibility) applies to every subtitle, not only conversations: barks,
+    // the narrator and the endings read it from <body data-subs>.
+    const size = (): void => { document.body.dataset.subs = settings.get().subtitleSize; };
+    size();
     const wraith = (id: string, chance: number): void => {
       if (this.talking || this.narrating || this.paused || Math.random() > chance || now() - this.wraithAt < WRAITH_CD) return;
       const b = BARKS.find(x => x.id === id);
@@ -65,6 +70,9 @@ export class Barks {
       events.on('player:respawn', () => wraith('wraith.resync', 0.6)),
       events.on('player:hit', e => { if (e.damage >= 10) wraith('wraith.hurt', 0.25); }),
       events.on('hit:land', e => { if (e.kind === 'player' && !this.houndsSaid && e.by?.includes('hound')) { this.houndsSaid = true; wraith('wraith.hounds', 0.6); } }),
+      events.on('settings:change', e => { if (e.key === 'subtitleSize' || e.key === '*') size(); }),
+      // A voiced line outside a conversation and outside the bark list (HOLLOW's cold open) still gets its subtitle.
+      events.on('subtitle', e => this.show(e.speaker, e.line, e.seconds)),
       events.on('ambience:chime', () => { if (this.district === 'glass') window.setTimeout(() => this.ambient('broadcast'), 3200); })
     );
     this.timer = window.setInterval(() => { if (now() >= this.nextAmbient) { this.ambient(); this.nextAmbient = now() + 28 + Math.random() * 30; } }, 1000);
@@ -87,14 +95,19 @@ export class Barks {
     if (dur === null) return false;
     this.last = b;
     events.emit('bark', { id: b.id, speaker: b.speaker, line: b.line });
+    this.show(b.speaker, b.line, dur);
+    return true;
+  }
+
+  /** Show one attributed subtitle for `seconds` (plus a beat to finish reading). */
+  private show(speaker: string, line: string, seconds: number): void {
     this.el.replaceChildren();
-    const who = document.createElement('span'); who.className = 'bark-who'; who.textContent = NAMES[b.speaker] ?? b.speaker.toUpperCase();
-    const txt = document.createElement('span'); txt.className = 'bark-text'; txt.textContent = b.line;
+    const who = document.createElement('span'); who.className = 'bark-who'; who.textContent = NAMES[speaker] ?? speaker.toUpperCase();
+    const txt = document.createElement('span'); txt.className = 'bark-text'; txt.textContent = line;
     this.el.append(who, txt);
     this.el.classList.add('on');
     window.clearTimeout(this.hideTimer);
-    this.hideTimer = window.setTimeout(() => this.hide(), (dur + 1.2) * 1000);
-    return true;
+    this.hideTimer = window.setTimeout(() => this.hide(), (Math.max(seconds, line.split(/\s+/).length / 3) + 1.2) * 1000);
   }
 
   private hide(): void { this.el.classList.remove('on'); }

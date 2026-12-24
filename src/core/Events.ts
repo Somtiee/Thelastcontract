@@ -43,6 +43,7 @@ export type EventMap = {
   'bark': { id: string; speaker: string; line: string };
   'narration:line': { id: string; line: string; seconds: number };
   'narration:end': { id: string };
+  'subtitle': { speaker: string; line: string; seconds: number };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)

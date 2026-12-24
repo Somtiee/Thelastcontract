@@ -72,7 +72,7 @@ export class Narration {
       events.emit('narration:end', { id: p.entry.id });
       return;
     }
-    if (this.talking) return;
+    if (this.talking || voice.busy()) return;   // never talk over a line already playing (HOLLOW's cold open)
     const i = this.queue.findIndex(q => now >= q.at);
     if (i < 0) return;
     const { entry } = this.queue.splice(i, 1)[0]!;

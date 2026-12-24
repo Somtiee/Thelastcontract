@@ -12,3 +12,11 @@
 .bark-who { font-family: var(--font-mono, monospace); font-size: 0.68em; letter-spacing: 0.22em; color: #c8a25a; white-space: nowrap; }
 .bark-text { font-style: italic; }
 body.dialogue-on .bark-line { opacity: 0; }
+
+/* The subtitle size setting (body[data-subs], set by Barks from Settings). Medium is the default above. */
+body[data-subs="small"] .bark-line { font-size: clamp(12px, 1.3vw, 15px); }
+body[data-subs="large"] .bark-line { font-size: clamp(17px, 2.1vw, 24px); }
+body[data-subs="small"] .narration-line { font-size: clamp(14px, 1.5vw, 18px); }
+body[data-subs="large"] .narration-line { font-size: clamp(19px, 2.4vw, 28px); }
+body[data-subs="small"] .endseq-narration { font-size: 15px; } body[data-subs="small"] .endseq-line { font-size: 0.88em; }
+body[data-subs="large"] .endseq-narration { font-size: 21px; } body[data-subs="large"] .endseq-line { font-size: 1.2em; }

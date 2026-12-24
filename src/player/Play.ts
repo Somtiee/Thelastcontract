@@ -274,9 +274,11 @@ export class Play {
     if (resumeStep && contract.id !== 'prologue') { this.missions.resumeAt(contract, resumeStep); return; }
     this.missions.begin(contract);
     if (contract.id === 'prologue') {
-      events.emit('notice', { text: 'HOLLOW: Six names. Five you\u2019ll recognise. Finish what you signed.', ms: 5200 });
-      // Bible §5.3 beat 1: rain and the HOLLOW voice over the first gameplay frame (the narrator waits for it).
-      voice.say('hollow', "Six names. Five you'll recognise. Finish what you signed.", { radio: true });
+      // Bible §5.3 beat 1: rain and the HOLLOW voice over the first gameplay frame (the narrator waits for it), with
+      // its subtitle like every other voiced line.
+      const cold = "Six names. Five you'll recognise. Finish what you signed.";
+      const d = voice.say('hollow', cold, { radio: true });
+      events.emit('subtitle', { speaker: 'hollow', line: cold.replace("'", '\u2019'), seconds: d ?? 4 });
       // The runner starts at step 0 "open" which is a cutscene; skip it so control is already in place.
       this.missions.jumpTo('rooftops');
     }
