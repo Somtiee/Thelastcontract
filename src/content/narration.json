@@ -1,0 +1,120 @@
+{
+  "$comment": "The narrator (Dec 2026): a third-person noir voice-over that plays during play and never takes control away. Same voice as the endings' Tier 1 narration. `on` is one of step:<contract>.<step> (when that mission step begins), end:<encounter id> (when it is won) or resolved:<cNNN>=<RES>. `when` uses the dialogue DSL. Each entry plays once per save (its id is stored in seenDialogue as narr:<id>). Voiced by tools/voice/render-vo.py. Canon: bible §2, §3, §5. Wraith's real name is never said; nothing here reveals the Shard or HOLLOW before the game does.",
+  "narration": [
+    { "id": "prologue.open", "on": "step:prologue.rooftops", "delay": 5.0, "lines": [
+      "Veyra. The first night of Thaw, in the year two-fourteen. It has rained since the Night of Glass, and nobody expects it to stop.",
+      "Three years ago the city buried a man it never found. Tonight he is back on its rooftops."
+    ] },
+    { "id": "prologue.patrol", "on": "step:prologue.first-fight", "lines": [
+      "The Wardens don't know who they are looking for. They never need to."
+    ] },
+
+    { "id": "c001.open", "on": "step:c001.approach", "lines": [
+      "Old Veyra. The quay the Drowning Year took first, and the Directorate rebuilt last.",
+      "Sera Venn designed a crown with no head. Someone gave it one, and she has been hiding among the records ever since."
+    ] },
+    { "id": "c001.hall", "on": "step:c001.pumps", "lines": [
+      "The Civic Records Hall floods every spring. The tenants keep the archive dry by hand, one valve at a time."
+    ] },
+    { "id": "c001.fight", "on": "end:c001.hall.fight", "lines": [
+      "The drones followed his harness all the way here. Whatever Sera knows, the Directorate wants it back first."
+    ] },
+    { "id": "c001.deliver", "on": "resolved:c001=DELIVER", "lines": [
+      "Sera Venn goes back to the Glass District to finish what they started. In Old Veyra, the checkpoints double."
+    ] },
+    { "id": "c001.surrender", "on": "resolved:c001=SURRENDER", "lines": [
+      "Sera Venn goes down into the Underline to wire Lucien's grid. By the next rain, red lanterns hang in Old Veyra."
+    ] },
+    { "id": "c001.shelter", "on": "resolved:c001=SHELTER", "lines": [
+      "The tenants hide Sera Venn among the shelves. Within the week, Old Veyra's streetlights come back on."
+    ] },
+
+    { "id": "c002.open", "on": "step:c002.market", "lines": [
+      "The Underline. Tunnels the Sel never gave back, turned into markets that never close.",
+      "Down here the Dominion keeps the pumps running, and everyone pays for it, one way or another."
+    ] },
+    { "id": "c002.ambush", "on": "end:c002.pump.ambush", "lines": [
+      "The Hounds came in red. The question is who painted them."
+    ] },
+    { "id": "c002.velvet", "on": "step:c002.velvet", "lines": [
+      "The Velvet Lock. Lucien Vale's court, where every debt is remembered and every guest is called a friend."
+    ] },
+    { "id": "c002.surrender", "on": "resolved:c002=SURRENDER", "lines": [
+      "Lucien Vale has a Right Hand now. The ledger he hands over is a copy, and one name is missing from it."
+    ] },
+    { "id": "c002.deliver", "on": "resolved:c002=DELIVER", "lines": [
+      "Lucien Vale goes up to the Glass District under guard. In the Underline, the pumps falter, and the crowds stop cheering."
+    ] },
+    { "id": "c002.shelter", "on": "resolved:c002=SHELTER", "lines": [
+      "The ledger goes to the public, every page of it. Lucien keeps his crews, and loses his secrets."
+    ] },
+
+    { "id": "c003.open", "on": "step:c003.printworks", "lines": [
+      "Ivo Sen spent three years printing what nobody wanted to read about the Night of Glass.",
+      "Tonight both factions came for his photographs, and neither of them knocked."
+    ] },
+    { "id": "c003.lights", "on": "step:c003.trail", "when": ["state:sera=sheltered"], "lines": [
+      "The streetlights Sera mended are still burning. The tenants have started leaving their doors unlocked."
+    ] },
+    { "id": "c003.chase", "on": "step:c003.chase", "lines": [
+      "Ivo runs the laundry roofs like a man who has done it before. He has. Nobody believed him then, either."
+    ] },
+    { "id": "c003.bridge", "on": "end:c003.memorial.3way", "lines": [
+      "The Sel footbridge. Thirty-seven people were lost the night it fell. The memorial is still unfinished."
+    ] },
+    { "id": "c003.deliver", "on": "resolved:c003=DELIVER", "lines": [
+      "Ivo Sen's photographs go into a Directorate vault. His press falls silent, and his posters come down."
+    ] },
+    { "id": "c003.surrender", "on": "resolved:c003=SURRENDER", "lines": [
+      "Ivo Sen prints for the Dominion now. His pictures say whatever the Dominion needs them to say."
+    ] },
+    { "id": "c003.shelter", "on": "resolved:c003=SHELTER", "lines": [
+      "Ivo Sen's photographs go up on every wall in Old Veyra. In one of them, a single uniform is going the wrong way."
+    ] },
+
+    { "id": "c004.open", "on": "step:c004.approach", "lines": [
+      "The Glass District. High ground. It survived the Drowning Year, and it has charged the rest of the city for it ever since.",
+      "Anika Rusk signed the Continuity Charter into law. The Meridian Ministry has kept her very safe."
+    ] },
+    { "id": "c004.climb", "on": "step:c004.infiltrate", "lines": [
+      "Clean rain on mirrored glass. Every camera in the building belongs to the Crown Key, and the Key is only half awake."
+    ] },
+    { "id": "c004.office", "on": "step:c004.office", "lines": [
+      "Rusk's office. No guard on the last door. She never thought she would need one."
+    ] },
+    { "id": "c004.deliver", "on": "resolved:c004=DELIVER", "lines": [
+      "Anika Rusk walks into her own inquiry under guard. The inquiry will take years, and she will walk out of it."
+    ] },
+    { "id": "c004.surrender", "on": "resolved:c004=SURRENDER", "lines": [
+      "The Dominion takes Anika Rusk as leverage. The Glass District learns what it is to owe somebody."
+    ] },
+    { "id": "c004.shelter", "on": "resolved:c004=SHELTER", "lines": [
+      "Anika Rusk resigns live on every screen in Veyra. The Order lies on the desk in front of her, one signature missing."
+    ] },
+
+    { "id": "c005.open", "on": "step:c005.base", "lines": [
+      "The Night Division's hangar. What is left of the unit that made him, and then buried him.",
+      "Mara Voss is waiting at the top. She always did take the high ground."
+    ] },
+    { "id": "c005.deck", "on": "step:c005.deck", "lines": [
+      "Rain on the landing deck, and on two harnesses. She taught him half of what he knows. He learned the other half without her."
+    ] },
+    { "id": "c005.deliver", "on": "resolved:c005=DELIVER", "lines": [
+      "Mara Voss goes back to command, and he agrees to report to her. Neither of them believes it will last."
+    ] },
+    { "id": "c005.surrender", "on": "resolved:c005=SURRENDER", "lines": [
+      "Mara Voss goes to the Dominion she once paid. They remember the price."
+    ] },
+    { "id": "c005.shelter", "on": "resolved:c005=SHELTER", "lines": [
+      "Mara Voss records her confession in the rain. Every word of it is meant for the public."
+    ] },
+
+    { "id": "finale.open", "on": "step:finale.base", "delay": 2.0, "lines": [
+      "The Spire. The old Lamp Tower, where the three districts meet. Crownfall sleeps inside it.",
+      "Six names on the list. The last one is his."
+    ] },
+    { "id": "finale.top", "on": "step:finale.ascent3", "lines": [
+      "The top of the stair. Whoever waits in the Crown Chamber has known him longer than the city has."
+    ] }
+  ]
+}

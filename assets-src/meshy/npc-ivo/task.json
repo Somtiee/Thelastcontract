@@ -1,0 +1,26 @@
+{
+  "job": "npc-ivo",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a993-26e1-776c-beae-1b3077c39685",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a thin, wiry man, about 41, light brown skin, messy dark hair, stubble, tired eyes, an olive reporter's vest with many pockets holding film canisters over a rumpled grey shirt, an old film camera on a strap across his chest, ink-stained fingers, dark trousers, scuffed sneakers. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Olive canvas vest, rumpled grey shirt, black film camera, dark trousers, worn sneakers, ink stains, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:42:07.273Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:43:02.949Z",
+  "face_count": 10982,
+  "glb_bytes": 9450964
+}

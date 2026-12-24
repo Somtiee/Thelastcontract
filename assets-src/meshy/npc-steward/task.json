@@ -1,0 +1,26 @@
+{
+  "job": "npc-steward",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a994-158a-725c-a76c-d51144113da1",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a broad-shouldered security man, about 35, dark brown skin, shaved head, a dark burgundy suit jacket over a crimson shirt, a small earpiece, dark trousers, black boots, standing straight like a doorman. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Dark burgundy suit, crimson shirt, dark brown skin, black boots, small earpiece, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:43:09.228Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:43:56.498Z",
+  "face_count": 12261,
+  "glb_bytes": 6668896
+}

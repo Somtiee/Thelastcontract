@@ -1300,3 +1300,28 @@ Rain is culled inside each room's box (`Level.interiors`), and rain density is s
   - `node tools/fit-meshy-npc.mjs <id>` for each NPC;
   - `node tools/shoot-portraits.mjs`.
 - Portraits still show the code-built Sera.
+
+## Update 1b (same day): Meshy cast, narration, chamber and portraits
+
+- **Meshy npc-cast** ran on the creator's explicit "Run npc-cast batch": 160 credits, 16 jobs, all succeeded. The account read 700 → 540, so the total spent is 460 of 1,000.
+  - Lucien, Ivo, Rusk, Mara, Nera, Tamsin, Ledger and the Steward are now textured Meshy bodies, fitted onto the shared rig by `tools/fit-meshy-npc.mjs`. Canon heights 1.68–1.85 m.
+  - The code-built bodies were kept off-repo as the fallback route (`tools/build-npcs.mjs` still makes them).
+  - **Fitting fix:** the head is now bound upright. The auto-rig's `HeadTop_End` was 7° off on most of the cast and 46° off on Lucien, which had tipped his head back.
+  - **Look note:** Meshy made Mara look younger than the bible's veteran handler. If the creator wants her older, a re-roll costs 20 credits (a new batch, which needs a yes).
+- **Narration** (`src/content/narration.json`, `src/ui/Narration.ts`):
+  - 33 entries, 41 lines, read by the narrator voice from the endings.
+  - Each new game's opening, each contract's first step, key arrivals, three won fights, and a line for each of the 15 contract resolutions, set by the player's choice. One line has a condition: Sera's mended lights in C003.
+  - It plays over gameplay without taking control, a conversation cuts it, and each entry plays once per save (`seenDialogue` holds `narr:<id>`).
+  - It has its own subtitle style, and barks stay quiet while it speaks.
+  - `tests/unit/narration.test.ts` checks every trigger, condition and voice file, and keeps the Shard and HOLLOW out of the narration before the finale.
+- **HOLLOW's cold open is now voiced.** Bible §5.3 beat 1 calls for "the HOLLOW voice". It had been a text notice only.
+- **Portraits re-shot.** A lost line break had put the portrait studio's key light inside a comment, so every portrait was rim-lit only. Fixed, and `tools/shoot-portraits.mjs` rewrote all 18 portraits.
+- **Crown Chamber dressed:**
+  - veined marble slabs (a procedural canvas texture in `src/world/kit/textures.ts`);
+  - the night city in the windows;
+  - plinths and capitals with brass bands;
+  - three bronze Charter lamps (bible §2, the Charter of Three Lamps);
+  - moonlight through the oculus.
+- **Light cones** everywhere are soft shafts now: they fade along their length, at their edges and near the camera. Before, the Velvet Lock's cone read as a solid lampshade in close conversation shots.
+- **Budget:** the file cap in `tools/check-budget.mjs` is the project's own. It went from 400 to 600 for the voice files, which load one at a time. OpenGame's limit is 25,000.
+- **Nobody has listened to** the narration yet, the creator included. A sample was sent.

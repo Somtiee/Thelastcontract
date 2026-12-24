@@ -1,0 +1,26 @@
+{
+  "job": "npc-lucien",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a993-25af-726b-9389-b131dc5e4727",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a handsome Black man, about 46, short neat black hair, warm brown eyes, an immaculate tailored oxblood three-piece suit with an open-collared cream shirt, gold rings, a gold pocket watch chain, polished oxblood shoes. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Rich oxblood wool suit, cream shirt, gold rings and watch chain, dark brown skin, polished shoes, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:42:07.451Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:42:52.253Z",
+  "face_count": 12540,
+  "glb_bytes": 6885052
+}

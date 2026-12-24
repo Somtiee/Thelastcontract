@@ -73,6 +73,9 @@ for (const b of rigBones) {
     const ourDir = OWN_DIR[b.name] ? new THREE.Vector3(...OWN_DIR[b.name]) : rigWorld.get(CHILD[b.name]).clone().sub(rigWorld.get(b.name)).normalize();
     const srcDir = W.get(MAP[b.name][1]).clone().sub(pos).normalize();
     q = new THREE.Quaternion().setFromUnitVectors(ourDir, srcDir);
+    // The head of an A-pose model stands upright. The auto-rigger's HeadTop_End is not reliable (7° off on most of the
+    // cast and 46° on Lucien, which tipped his head back), so the head keeps the world's up and only moves.
+    if (b.name === 'Head') q = new THREE.Quaternion();
   }
   posedQ.set(b.name, q); posedP.set(b.name, pos);
   offsets.set(b.name, b.parent ? pos.clone().sub(parentP).applyQuaternion(parentQ.clone().invert()) : pos.clone());

@@ -1,5 +1,5 @@
 {
- "route": "fallback \u2014 designed stylised figures built in code on the shared rig (no generation service, no third-party mesh); per-NPC \"route\" overrides it (Sera: Meshy)",
+ "route": "Meshy text-to-3d + auto-rig (24 Dec 2026) for every NPC, re-skinned onto the shared rig; the earlier code-built figures (tools/build-npcs.mjs) are the fallback route",
  "clips": "public/assets/models/humanoid-clips.glb (idle, talk_idle1, talk_idle2, gesture1, gesture2 used)",
  "date": "2026-12-24",
  "npcs": [
@@ -7,7 +7,7 @@
    "id": "sera",
    "name": "Dr. Sera Venn",
    "file": "public/assets/models/npc-sera.glb",
-   "bytes": 1456120,
+   "bytes": 1456080,
    "triangles": 12602,
    "primitives": 1,
    "scale": 1,
@@ -22,104 +22,112 @@
    "id": "lucien",
    "name": "Lucien Vale",
    "file": "public/assets/models/npc-lucien.glb",
-   "bytes": 46324,
-   "triangles": 4962,
-   "primitives": 2,
+   "bytes": 1145392,
+   "triangles": 12540,
+   "primitives": 1,
    "scale": 1,
    "props": [
     "cane",
     "rings",
     "waistcoat"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.8 m"
   },
   {
    "id": "ivo",
    "name": "Ivo Sen",
    "file": "public/assets/models/npc-ivo.glb",
-   "bytes": 46216,
-   "triangles": 4896,
-   "primitives": 2,
-   "scale": 0.97,
+   "bytes": 1535536,
+   "triangles": 10982,
+   "primitives": 1,
+   "scale": 1,
    "props": [
     "umbrella",
     "camera",
     "canisters"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.72 m"
   },
   {
    "id": "rusk",
    "name": "Anika Rusk",
    "file": "public/assets/models/npc-rusk.glb",
-   "bytes": 43732,
-   "triangles": 4744,
-   "primitives": 2,
-   "scale": 0.96,
+   "bytes": 1262436,
+   "triangles": 12301,
+   "primitives": 1,
+   "scale": 1,
    "props": [
     "pin"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.7 m"
   },
   {
    "id": "mara",
    "name": "Mara Voss",
    "file": "public/assets/models/npc-mara.glb",
-   "bytes": 47080,
-   "triangles": 5094,
-   "primitives": 2,
-   "scale": 1.03,
+   "bytes": 1243664,
+   "triangles": 12353,
+   "primitives": 1,
+   "scale": 1,
    "props": [
     "eyering",
     "epaulettes"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.85 m"
   },
   {
    "id": "nera",
    "name": "Nera Quill",
    "file": "public/assets/models/npc-nera.glb",
-   "bytes": 43704,
-   "triangles": 4676,
-   "primitives": 2,
-   "scale": 0.98,
+   "bytes": 1435164,
+   "triangles": 12535,
+   "primitives": 1,
+   "scale": 1,
    "props": [
     "pendant",
     "insignia"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.74 m"
   },
   {
    "id": "tamsin",
    "name": "Tamsin Oyelaran",
    "file": "public/assets/models/npc-tamsin.glb",
-   "bytes": 40644,
-   "triangles": 4558,
+   "bytes": 1414184,
+   "triangles": 11970,
    "primitives": 1,
-   "scale": 0.95,
+   "scale": 1,
    "props": [
     "clipboard"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.68 m"
   },
   {
    "id": "ledger",
    "name": "Ledger",
    "file": "public/assets/models/npc-ledger.glb",
-   "bytes": 45948,
-   "triangles": 4902,
-   "primitives": 2,
+   "bytes": 1365288,
+   "triangles": 12478,
+   "primitives": 1,
    "scale": 1,
    "props": [
     "ledger",
     "glasses"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.78 m"
   },
   {
    "id": "steward",
    "name": "Dominion Steward",
    "file": "public/assets/models/npc-steward.glb",
-   "bytes": 41952,
-   "triangles": 4708,
+   "bytes": 1117676,
+   "triangles": 12261,
    "primitives": 1,
    "scale": 1,
    "props": [
     "openUmbrella"
-   ]
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-cast, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.8 m"
   }
  ]
 }

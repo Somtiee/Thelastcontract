@@ -111,7 +111,10 @@ export function installPortraitStudio(): void {
     const scene = new THREE.Scene();
     const rim = new THREE.Color(speakers[id]?.rim ?? '#B8C6D6');
     scene.add(new THREE.HemisphereLight(0x2a3346, 0x0a0806, 0.35));
-    const key = new THREE.DirectionalLight(0xf1e6d6, id === 'wraith' ? 0.6 : 0.38);   // figures read mostly as silhouette key.position.set(-2.2, 3.2, 3.4); scene.add(key, key.target);
+    // A soft warm key on the face (the cast is textured Meshy bodies now), the speaker's colour as rim. The key's
+    // position and add had been swallowed by this comment, so earlier portraits were rim-lit only.
+    const key = new THREE.DirectionalLight(0xf1e6d6, 1.15);
+    key.position.set(-2.2, 3.2, 3.4); scene.add(key, key.target);
     const rimA = new THREE.DirectionalLight(rim, 5.5); rimA.position.set(2.6, 2.4, -2.8); scene.add(rimA, rimA.target);
     const rimB = new THREE.DirectionalLight(rim, 2.2); rimB.position.set(-2.8, 0.8, -2.2); scene.add(rimB, rimB.target);
 

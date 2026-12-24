@@ -172,13 +172,38 @@ export function boat(set: BlockSet, pos: [number, number, number], yaw = 0, key 
 // ---------------------------------------------------------------- additive light cones under lamps and signs
 /** Add additive cone meshes under lamp heads so bright emissives read as volumetric at night.
  *  Returns the cone group so the weather module can tick its noise. */
+/** A light shaft in rain: brightest at the lamp, fading toward the floor, soft at its silhouette edges and gone when
+ *  the camera is inside or right next to it (it had read as a solid lampshade in close conversation shots). */
+function coneMaterial(color: number, length: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(color) }, uLen: { value: length }, uOpacity: { value: 0.2 } },
+    vertexShader: `
+      uniform float uLen; varying float vY; varying vec3 vN; varying vec3 vV;
+      void main() {
+        vY = clamp(-position.y / uLen, 0.0, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uOpacity; varying float vY; varying vec3 vN; varying vec3 vV;
+      void main() {
+        float edge = pow(abs(dot(normalize(vN), normalize(-vV))), 1.6);
+        float fall = pow(1.0 - vY, 1.7);
+        float near = smoothstep(0.8, 4.0, length(vV));
+        gl_FragColor = vec4(uColor * uOpacity * edge * fall * near, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+}
+
 export function lightCones(parent: THREE.Group, lights: { position: THREE.Vector3; color: number }[], length = 6, baseRadius = 2.4): THREE.Group {
   const group = new THREE.Group();
   group.name = 'lightCones';
   const geo = new THREE.ConeGeometry(baseRadius, length, 20, 1, true);
   geo.translate(0, -length / 2, 0);
   for (const l of lights) {
-    const mat = new THREE.MeshBasicMaterial({ color: l.color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const mat = coneMaterial(l.color, length);
     const m = new THREE.Mesh(geo, mat);
     m.position.copy(l.position);
     m.userData.noCollide = true;

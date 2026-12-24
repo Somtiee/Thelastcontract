@@ -1,0 +1,26 @@
+{
+  "job": "npc-nera",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a993-f080-7711-be79-26d1070e1185",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a fit woman, about 35, brown skin, a close-cropped silver-dyed undercut, a battered grey flight jacket with a torn-off patch, a dark t-shirt, a small brass lamp pendant on a cord, dark cargo trousers, black boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Worn grey nylon flight jacket, silver hair, brown skin, brass pendant, dark cargo trousers, boots, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:42:59.357Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:43:41.337Z",
+  "face_count": 12535,
+  "glb_bytes": 8674976
+}

@@ -1,0 +1,18 @@
+{
+  "job": "npc-tamsin-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a995-2cbe-77f9-974c-b38063c6b2ae",
+  "request": {
+    "input_task_id": "01a2a993-facd-77e4-a03c-2936e50dca04",
+    "height_meters": 1.68,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:44:16.258Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:30.635Z",
+  "consumed_credits": 5,
+  "bytes": 25298948
+}

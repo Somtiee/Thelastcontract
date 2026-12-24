@@ -9,7 +9,7 @@ const DIST = 'dist';
 const BUDGET = {
   bytesBeforeTitleMiB: 3,
   totalMiB: 120,
-  totalFiles: 400,
+  totalFiles: 600,          // ours, not the platform's (OpenGame refuses past 25,000). Raised from 400 in Dec 2026 for the voice: 300+ lines, one small file each, fetched only when spoken.
   entryGzKb: 700
 };
 

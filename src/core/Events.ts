@@ -41,6 +41,8 @@ export type EventMap = {
   'level:enter': { name: string };
   'ambience:chime': { at: number };
   'bark': { id: string; speaker: string; line: string };
+  'narration:line': { id: string; line: string; seconds: number };
+  'narration:end': { id: string };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)

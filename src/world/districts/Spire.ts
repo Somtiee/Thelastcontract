@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { BlockSet, registerMaterials, makeMaterials, lamps, rail, skyline, skylineWindows, lightCones, stair, sign } from '../kit/kit';
+import { marbleTexture, nightCityTexture } from '../kit/textures';
 import { CollisionWorld } from '../Collision';
 import type { Level } from '../Level';
 import { events } from '../../core/Events';
@@ -33,7 +34,7 @@ export function buildSpire(): SpireLevel {
     set.box('concrete', [cx - 1.8, y0, cz - 1.8], [cx + 1.8, (y0 + y1) / 2 + 0.1, cz + 1.8]);
   }
   // Central column (bone-white marble). Registered here so it is lit like stone rather than glowing flat.
-  set.material('column', new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.32, metalness: 0.05 }), 'concrete');
+  set.material('column', new THREE.MeshStandardMaterial({ color: 0xffffff, map: marbleTexture('#e4ddcf', 2, 3, false), roughness: 0.3, metalness: 0.05 }), 'concrete');
   set.box('column', [-1.0, 0, -1.0], [1.0, 20, 1.0]);
 
   // Three landing arenas as wider circular slabs.
@@ -51,9 +52,15 @@ export function buildSpire(): SpireLevel {
   // with an oculus, and a marble floor with gold radial inlay. The marble is lit, not glowing: only the inlay, the
   // sconces and the core's seams emit.
   const T = 20;
-  set.material('marble', new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.32, metalness: 0.05 }), 'concrete');
+  // Bearings of the three Charter lamps: clear of the doorway (+Z, 90°) and of the conversation camera, which looks
+  // from the door side toward Nera at -Z; the 250° lamp stands behind her.
+  const CHARTER_LAMPS = [10, 130, 250];
+  // Dec 2026 (players called it unfinished): veined marble in 1 m slabs, the city at night in the windows.
+  set.material('marble', new THREE.MeshStandardMaterial({ color: 0xffffff, map: marbleTexture('#e4ddcf', 2, 7, true), roughness: 0.26, metalness: 0.05 }), 'concrete');
   set.material('spireDome', new THREE.MeshStandardMaterial({ color: 0x141a2c, roughness: 0.7, metalness: 0.1 }), 'concrete');
-  set.material('nightPane', new THREE.MeshStandardMaterial({ color: 0x05070e, emissive: 0x2a3c6a, emissiveIntensity: 0.6, roughness: 0.2 }), 'glass', false);
+  set.material('nightPane', new THREE.MeshStandardMaterial({ color: 0x020308, emissive: 0xffffff, emissiveMap: nightCityTexture(8, 6, T + 1.2), emissiveIntensity: 0.85, roughness: 0.12, metalness: 0.3 }), 'glass', false);
+  set.material('brass', new THREE.MeshStandardMaterial({ color: 0x9a7634, roughness: 0.34, metalness: 0.85 }), 'metal');
+  set.material('lampGlass', new THREE.MeshStandardMaterial({ color: 0x2a1d08, emissive: 0xffc46e, emissiveIntensity: 2.4, roughness: 0.3 }), 'metal', false);
   const ring = (key: string, R: number, y0: number, y1: number, depth: number, n: number, skip?: (i: number) => boolean) => {
     const w = (2 * Math.PI * R) / n + 0.08;
     for (let i = 0; i < n; i++) {
@@ -94,6 +101,10 @@ export function buildSpire(): SpireLevel {
     if (i === 3) continue;   // the doorway
     const cx = Math.cos(a) * 9.75, cz = Math.sin(a) * 9.75;
     set.box('marble', [cx - 0.3, T, cz - 0.3], [cx + 0.3, T + 9, cz + 0.3], -a);
+    set.box('marble', [cx - 0.45, T, cz - 0.45], [cx + 0.45, T + 0.5, cz + 0.45], -a);            // plinth
+    set.box('brass', [cx - 0.38, T + 0.5, cz - 0.38], [cx + 0.38, T + 0.58, cz + 0.38], -a);
+    set.box('marble', [cx - 0.42, T + 8.4, cz - 0.42], [cx + 0.42, T + 9, cz + 0.42], -a);        // capital
+    set.box('brass', [cx - 0.36, T + 8.32, cz - 0.36], [cx + 0.36, T + 8.4, cz + 0.36], -a);
     const sx = Math.cos(a) * 9.35, sz = Math.sin(a) * 9.35;
     set.box('accent.gold', [sx - 0.18, T + 3.0, sz - 0.08], [sx + 0.18, T + 3.5, sz + 0.08], -a - Math.PI / 2);
   }
@@ -101,6 +112,17 @@ export function buildSpire(): SpireLevel {
   set.material('spireCeiling', new THREE.MeshStandardMaterial({ color: 0x10162a, roughness: 0.8 }), 'concrete');
   for (let k = 0; k < 6; k++) ring('spireCeiling', 10.4 - k * 1.45, T + 9 + k * 0.75, T + 9.75 + k * 0.75, 1.9, 48);
   ring('accent.gold', 2.9, T + 13.4, T + 13.6, 0.25, 32);
+  // The Charter of Three Lamps (bible §2: VC 0–150, one Lamp-Warden per district): three tall bronze lamps stand
+  // round the core, one toward each district, still lit. The Spire was the old Lamp Tower.
+  for (const deg of CHARTER_LAMPS) {
+    const a = THREE.MathUtils.degToRad(deg), lx = Math.cos(a) * 6.2, lz = Math.sin(a) * 6.2;
+    set.box('marble', [lx - 0.4, T, lz - 0.4], [lx + 0.4, T + 0.35, lz + 0.4], -a);
+    set.box('brass', [lx - 0.07, T + 0.35, lz - 0.07], [lx + 0.07, T + 2.6, lz + 0.07], -a);
+    set.box('brass', [lx - 0.3, T + 2.6, lz - 0.3], [lx + 0.3, T + 2.7, lz + 0.3], -a);
+    set.box('lampGlass', [lx - 0.22, T + 2.7, lz - 0.22], [lx + 0.22, T + 3.25, lz + 0.22], -a);
+    set.box('brass', [lx - 0.3, T + 3.25, lz - 0.3], [lx + 0.3, T + 3.35, lz + 0.3], -a);
+    set.box('brass', [lx - 0.12, T + 3.35, lz - 0.12], [lx + 0.12, T + 3.55, lz + 0.12], -a);
+  }
   const chamberBox = new THREE.Box3(new THREE.Vector3(-10.5, T - 0.3, -10.5), new THREE.Vector3(10.5, T + 13.5, 10.5));
 
   // ------------------------------------------------------------- lamps
@@ -116,6 +138,9 @@ export function buildSpire(): SpireLevel {
   const cones = new THREE.Group(); cones.name = 'lightCones.root';
   lightCones(cones, spireLamps, 6, 2.4);
   root.add(cones);
+  // Moonlight through the oculus, falling on the core.
+  lightCones(root, [{ position: V(0, T + 13.4, 0), color: 0x8fa6e0 }], 13.2, 3.2).name = 'oculusShaft';
+  lightCones(root, CHARTER_LAMPS.map(deg => { const a = THREE.MathUtils.degToRad(deg); return { position: V(Math.cos(a) * 6.2, T + 3.0, Math.sin(a) * 6.2), color: 0xffc46e }; }), 3.0, 1.1).name = 'charterLampGlow';
   const shade = root.getObjectByName('spireCeiling') as THREE.Mesh | undefined; if (shade) shade.castShadow = false;
 
   const anchors = makeStateAnchors(root, {

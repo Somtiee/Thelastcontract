@@ -1,0 +1,18 @@
+{
+  "job": "npc-ivo-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a994-ea82-7626-997b-de2c97924cc4",
+  "request": {
+    "input_task_id": "01a2a993-26e1-776c-beae-1b3077c39685",
+    "height_meters": 1.72,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:43:59.231Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:14.832Z",
+  "consumed_credits": 5,
+  "bytes": 29389436
+}

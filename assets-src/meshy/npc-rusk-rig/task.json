@@ -1,0 +1,18 @@
+{
+  "job": "npc-rusk-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a994-ea8c-71d6-a398-c68c4251a6c7",
+  "request": {
+    "input_task_id": "01a2a993-26bc-749a-801f-95f0ef32a6b7",
+    "height_meters": 1.7,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:43:59.145Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:14.261Z",
+  "consumed_credits": 5,
+  "bytes": 22627584
+}

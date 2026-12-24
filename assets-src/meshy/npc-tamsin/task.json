@@ -1,0 +1,26 @@
+{
+  "job": "npc-tamsin",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a993-facd-77e4-a03c-2936e50dca04",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a Black woman, about 40, a bright orange and teal patterned head-wrap, a slate-blue work jacket over a dark top, dark trousers, sturdy boots, a battered clipboard tucked under one arm. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Orange and teal patterned head-wrap, slate-blue work jacket, dark skin, dark trousers, worn boots, brown clipboard, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:43:00.840Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:43:45.392Z",
+  "face_count": 11970,
+  "glb_bytes": 8087552
+}

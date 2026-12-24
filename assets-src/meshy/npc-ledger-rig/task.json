@@ -1,0 +1,18 @@
+{
+  "job": "npc-ledger-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a995-2d3e-70cd-8bbf-2faf1c67abb1",
+  "request": {
+    "input_task_id": "01a2a994-0066-74bb-adfd-977f35146832",
+    "height_meters": 1.78,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:44:16.184Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:30.268Z",
+  "consumed_credits": 5,
+  "bytes": 25552780
+}

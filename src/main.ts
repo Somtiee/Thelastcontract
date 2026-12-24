@@ -19,6 +19,7 @@ import { narrative } from './narrative/Store';
 import { music } from './audio/Music';
 import { ambience } from './audio/Ambience';
 import { Barks } from './ui/Barks';
+import { Narration } from './ui/Narration';
 import { ContractDirector } from './narrative/ContractDirector';
 import { installAutosave, manualSave, loadLatest, hasAnySave } from './narrative/Autosave';
 import { installRepPulse } from './ui/RepPulse';
@@ -157,10 +158,11 @@ export function startApp(root: HTMLElement = document.body): App {
   music.install();
   ambience.install();
   const barks = new Barks();
+  const narration = new Narration();
   if (__DEV_HOOKS__) import('./core/CaptureHooks').then(h => h.registerHook('sound', {
     music: () => music.now(), ambience: () => ambience.now(),
     mute: (bus: 'music' | 'ambience' | 'sfx' | 'voice', on: boolean) => { const g = audio.busInput(bus) as GainNode | null; if (g) g.gain.value = on ? 0 : 1; },
-    emit: (n: string, p: unknown) => (events.emit as (n: string, p: unknown) => void)(n, p), bark: () => barks.last, ctx: () => audio.state(),
+    emit: (n: string, p: unknown) => (events.emit as (n: string, p: unknown) => void)(n, p), bark: () => barks.last, narration: () => narration.played.slice(), ctx: () => audio.state(),
     record: async (ms: number) => { const b = await audio.record(ms); if (!b) return null; const r = new FileReader(); return new Promise<string>(ok => { r.onload = () => ok(String(r.result)); r.readAsDataURL(b); }); }
   })).catch(() => {});
   function setPaused(p: boolean): void {

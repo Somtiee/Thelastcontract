@@ -13,6 +13,8 @@ export const AUDIO_EVENTS: Record<string, Mapping> = {
   'level:enter':        { cue: null },   // Music and Ambience switch scene (src/audio/Music.ts, Ambience.ts)
   'ambience:chime':     { cue: null },   // the chime itself is synthesised by Ambience; Barks follows it with a broadcast
   'bark':               { cue: null },   // the bark is the voice line (src/ui/Barks.ts)
+  'narration:line':     { cue: null },   // the narrator's line is the voice (src/ui/Narration.ts)
+  'narration:end':      { cue: null },
   'city:dressed':       { cue: null },
   'broadcast:message':  { cue: null },
   'contract:consequences': { cue: null },

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import './play.css';
 import { events } from '../core/Events';
 import { ambience } from '../audio/Ambience';
+import { voice } from '../audio/Voice';
 import { settings } from '../core/Settings';
 import type { Input } from '../core/Input';
 import type { RendererBundle } from '../render/Renderer';
@@ -274,6 +275,8 @@ export class Play {
     this.missions.begin(contract);
     if (contract.id === 'prologue') {
       events.emit('notice', { text: 'HOLLOW: Six names. Five you\u2019ll recognise. Finish what you signed.', ms: 5200 });
+      // Bible §5.3 beat 1: rain and the HOLLOW voice over the first gameplay frame (the narrator waits for it).
+      voice.say('hollow', "Six names. Five you'll recognise. Finish what you signed.", { radio: true });
       // The runner starts at step 0 "open" which is a cutscene; skip it so control is already in place.
       this.missions.jumpTo('rooftops');
     }

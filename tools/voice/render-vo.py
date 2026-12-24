@@ -3,7 +3,7 @@
 
   KOKORO_DIR=/path/with/kokoro-v1.0.onnx+voices-v1.0.bin  python3 tools/voice/render-vo.py [speaker ...]
 
-Reads src/content/dialogue/*.json, barks.json and endings.json; writes public/assets/vo/<speaker>/<key>.mp3 and the
+Reads src/content/dialogue/*.json, barks.json, endings.json and narration.json; writes public/assets/vo/<speaker>/<key>.mp3 and the
 manifest src/content/vo.json ({key: seconds}). key = FNV-1a 32 of "speaker|line" (src/audio/Voice.ts computes the
 same), so a line whose text changes gets a new file and a stale one is deleted. Lines already rendered with the same
 casting are skipped (tools/voice/.rendered.json). Never imported from src/.
@@ -35,6 +35,10 @@ def lines():
     for f in sorted(glob.glob(os.path.join(ROOT, 'src', 'content', 'dialogue', '*.json'))) + [
             os.path.join(ROOT, 'src', 'content', 'barks.json'), os.path.join(ROOT, 'src', 'content', 'endings.json')]:
         walk(json.load(open(f)))
+    # The in-game narrator (src/content/narration.json).
+    for e in json.load(open(os.path.join(ROOT, 'src', 'content', 'narration.json')))['narration']:
+        for ln in e['lines']:
+            found[fnv1a(f'narrator|{ln}')] = ('narrator', ln)
     # Endings: the Tier 1 narration is read by the narrator.
     for e in json.load(open(os.path.join(ROOT, 'src', 'content', 'endings.json')))['endings']:
         for ln in e.get('tier1', {}).get('text', []):

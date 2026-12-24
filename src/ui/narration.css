@@ -1,0 +1,12 @@
+/* Narrator subtitles: the lower third, unattributed, set like the endings' narration. */
+.narration-line {
+  position: fixed; left: 50%; bottom: 20vh; transform: translate(-50%, 8px);
+  max-width: min(820px, 84vw); padding: 8px 22px; text-align: center;
+  font-family: var(--font-display, Georgia, serif); font-style: italic; font-size: clamp(16px, 1.9vw, 22px); line-height: 1.4;
+  color: #f1ead9; letter-spacing: 0.01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.75);
+  background: radial-gradient(ellipse at center, rgba(4, 5, 9, 0.58) 0%, rgba(4, 5, 9, 0.38) 60%, transparent 100%);
+  opacity: 0; pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease; z-index: 31;
+}
+.narration-line.on { opacity: 1; transform: translate(-50%, 0); }
+body.dialogue-on .narration-line { opacity: 0; }

@@ -1,0 +1,26 @@
+{
+  "job": "npc-mara",
+  "batch": "npc-cast",
+  "kind": "text-to-3d",
+  "task_id": "01a2a993-26bc-732e-ae31-f1cece29c5ff",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a tall, strong woman, about 52, olive-brown skin, grey-black hair pulled back tight, a cybernetic left eye with a thin amber ring, a long midnight-blue military greatcoat with a high collar and brass buttons reaching the shins, dark trousers, black military boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Midnight-blue wool greatcoat, brass buttons, amber cyber-eye ring, olive-brown skin, black boots, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T19:42:08.525Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:42:55.293Z",
+  "face_count": 12353,
+  "glb_bytes": 7320700
+}

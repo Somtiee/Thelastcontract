@@ -1,0 +1,18 @@
+{
+  "job": "npc-mara-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a994-ea94-7068-8eb6-065d518b808b",
+  "request": {
+    "input_task_id": "01a2a993-26bc-732e-ae31-f1cece29c5ff",
+    "height_meters": 1.85,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:43:59.156Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:11.576Z",
+  "consumed_credits": 5,
+  "bytes": 23017128
+}

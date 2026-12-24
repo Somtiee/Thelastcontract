@@ -31,6 +31,7 @@ export class Barks {
   private hideTimer = 0;
   private timer = 0;
   private houndsSaid = false;
+  private narrating = false;
   /** For tests: the last bark played. */
   last: Bark | null = null;
 
@@ -41,7 +42,7 @@ export class Barks {
     document.body.append(this.el);
     const now = (): number => performance.now() / 1000;
     const wraith = (id: string, chance: number): void => {
-      if (this.talking || this.paused || Math.random() > chance || now() - this.wraithAt < WRAITH_CD) return;
+      if (this.talking || this.narrating || this.paused || Math.random() > chance || now() - this.wraithAt < WRAITH_CD) return;
       const b = BARKS.find(x => x.id === id);
       if (b && this.play(b)) this.wraithAt = now();
     };
@@ -51,6 +52,8 @@ export class Barks {
       events.on('dialogue:start', () => { this.talking = true; this.hide(); }),
       events.on('dialogue:end', () => { this.talking = false; this.nextAmbient = Math.max(this.nextAmbient, now() + 15); }),
       events.on('pause:change', e => { this.paused = e.paused; }),
+      events.on('narration:line', () => { this.narrating = true; this.hide(); }),
+      events.on('narration:end', () => { this.narrating = false; this.nextAmbient = Math.max(this.nextAmbient, now() + 12); }),
       events.on('encounter:start', () => { this.combat = true; this.houndsSaid = false; wraith('wraith.wardens', 0.35); }),
       events.on('encounter:end', () => { this.combat = false; }),
       events.on('hit:parry', () => wraith('wraith.parry', 0.35)),
@@ -69,7 +72,7 @@ export class Barks {
 
   /** A district bark whose conditions hold (optionally only from one speaker). */
   private ambient(only?: string): void {
-    if (!this.district || this.talking || this.paused || this.combat) return;
+    if (!this.district || this.talking || this.narrating || this.paused || this.combat) return;
     const pool = BARKS.filter(b => b.district === this.district && (!only || b.speaker === only) && holds(b.when));
     if (!pool.length) return;
     if (!this.bag.length || !pool.some(b => this.bag.includes(b.id))) this.bag = pool.map(b => b.id).sort(() => Math.random() - 0.5);

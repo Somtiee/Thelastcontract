@@ -1,0 +1,18 @@
+{
+  "job": "npc-steward-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a995-33cb-76c8-8064-ad079fdfb04b",
+  "request": {
+    "input_task_id": "01a2a994-158a-725c-a76c-d51144113da1",
+    "height_meters": 1.8,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:44:17.841Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:29.648Z",
+  "consumed_credits": 5,
+  "bytes": 20997088
+}

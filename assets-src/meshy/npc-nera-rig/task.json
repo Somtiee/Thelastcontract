@@ -1,0 +1,18 @@
+{
+  "job": "npc-nera-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a995-2c92-70b7-a802-b1319d3963b6",
+  "request": {
+    "input_task_id": "01a2a993-f080-7711-be79-26d1070e1185",
+    "height_meters": 1.74,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:44:15.997Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:28.220Z",
+  "consumed_credits": 5,
+  "bytes": 27032892
+}

@@ -1,0 +1,18 @@
+{
+  "job": "npc-lucien-rig",
+  "batch": "npc-cast",
+  "kind": "rig",
+  "task_id": "01a2a994-ea9f-7533-84c3-96ded80e5fd7",
+  "request": {
+    "input_task_id": "01a2a993-25af-726b-9389-b131dc5e4727",
+    "height_meters": 1.8,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T19:43:59.206Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T19:44:10.867Z",
+  "consumed_credits": 5,
+  "bytes": 21664104
+}
