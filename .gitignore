@@ -36,3 +36,4 @@ assets-src/meshy/*/model.glb
 assets-src/meshy/*/*.glb
 tools/voice/.rendered.json
 __pycache__/
+.opengame/
