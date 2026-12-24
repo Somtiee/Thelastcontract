@@ -1335,3 +1335,10 @@ Subtitles were already on for conversations, narration, barks and the endings. T
 - **The narrator waits for any voice line** that is loading or playing (`voice.busy()`). On a slow load it could start over HOLLOW's line and cut it off.
 
 New test: `tests/feel/subtitles.spec.ts`. It checks HOLLOW's subtitle, then the narrator's, and that both sizes change with the setting.
+
+## Update 1d: defeat screen fix; deploy
+
+- **Bug (creator's screenshot): the Pause menu appeared behind SIGNAL LOST.** The defeat card releases the mouse so RE-SYNC can be clicked. That release looked like the player pressing Esc, so the game paused under the card, and the player stayed paused after re-syncing.
+  - Fix: `src/main.ts` ignores the lock loss and the pause key while the defeat card is open.
+  - Test: `tests/feel/combat.spec.ts` (defeat → RE-SYNC). It fails without the fix.
+- **Deploy:** an update to the live game, on the creator's explicit "Deploy the game so far and Publish". The jam closed on 19 Dec. The rules say judges play the version that was live at the close, and later updates are not judged.

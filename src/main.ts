@@ -247,11 +247,13 @@ export function startApp(root: HTMLElement = document.body): App {
   // A conversation owns Esc, Tab and the mouse while it runs (Prompt 07): no pause, no menus, no re-lock.
   const inDialogue = () => document.body.classList.contains('dialogue-on');
   events.on('input:pointerlock', ({ locked, refused }) => {
-    if (sm.state !== 'game' || inDialogue()) return;
+    // The defeat card frees the mouse for its RE-SYNC button: that is not the player leaving, so no pause menu under it
+    // (it had stacked Pause behind SIGNAL LOST and left the player paused after re-syncing).
+    if (sm.state !== 'game' || inDialogue() || defeat.open) return;
     if (!locked && !refused) setPaused(true);
   });
   events.on('input:action', ({ action, pressed }) => {
-    if (!pressed || sm.state !== 'game' || !play || inDialogue()) return;
+    if (!pressed || sm.state !== 'game' || !play || inDialogue() || defeat.open) return;
     if (action === 'pause') {
       if (hollow) { closeHollowList(); setPaused(false); input.requestPointerLock(); return; }
       if (abilities) { closeAbilitiesUi(); setPaused(false); input.requestPointerLock(); return; }

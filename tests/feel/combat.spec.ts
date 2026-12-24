@@ -110,6 +110,10 @@ test.describe('Combat (scripted)', () => {
     await P(page, 'forceDefeat');
     await tick(page, 2);
     expect((await combat(page)).defeated).toBe(true);
+    // The card frees the mouse for RE-SYNC; that lock loss must not stack the pause menu under SIGNAL LOST.
+    await expect(page.locator('#defeat')).toBeVisible();
+    await page.evaluate(() => (window as any).__crownfall.sound.emit('input:pointerlock', { locked: false, refused: false }));
+    await expect(page.locator('#pause')).toHaveCount(0);
     await P(page, 'restartAtCheckpoint');
     await tick(page, 4);
     const after = await combat(page);
