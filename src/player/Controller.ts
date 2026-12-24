@@ -158,6 +158,8 @@ export class Controller {
       return;
     }
 
+    if (this.grounded) this.stepLunge(dt);
+
     // Horizontal: accelerate toward the wish velocity.
     const target = (intent.sprint ? FEEL.sprint : FEEL.run) * (intent.speedScale ?? 1) * wishLen;
     const tvx = wishLen > 0 ? (wx / Math.max(wl, 1e-6)) * target : 0;
@@ -217,12 +219,37 @@ export class Controller {
     }
     this.moveAndCollide(_a, wasGrounded && !jumped);
 
-    // Facing follows the motion.
-    if (hs > 0.3) this.faceToward(this.vel.x, this.vel.z, dt);
+    // Facing follows the motion (a strike's lunge owns the facing while it lasts).
+    if (hs > 0.3 && this.lungeLeft <= 0) this.faceToward(this.vel.x, this.vel.z, dt);
     this.finish(t0);
   }
 
   private finish(t0: number): void { this.costMs = performance.now() - t0; }
+
+  private lungeLeft = 0;
+  private lungeVel = new THREE.Vector3();
+  private lungeYaw: number | null = null;
+  /** A strike's step-in: slide `dist` metres along `dir` over `time` seconds (with collision) and turn to `yaw`. */
+  lunge(dir: THREE.Vector3, dist: number, time: number, yaw: number | null): void {
+    this.lungeLeft = time;
+    this.lungeVel.copy(dir).setY(0).normalize().multiplyScalar(dist / Math.max(time, 1e-3));
+    this.lungeYaw = yaw;
+  }
+
+  /** Applied inside step() on the ground: the lunge's slide and turn. */
+  private stepLunge(dt: number): void {
+    if (this.lungeLeft <= 0) return;
+    const used = Math.min(dt, this.lungeLeft);
+    this.lungeLeft -= used;
+    _a.copy(this.lungeVel).multiplyScalar(used);
+    this.moveAndCollide(_a, true);
+    if (this.lungeYaw !== null) {
+      let d = this.lungeYaw - this.yaw;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      this.yaw += d * Math.min(1, used * 30);
+    }
+  }
 
   private faceToward(x: number, z: number, dt: number): void {
     const want = Math.atan2(x, z);

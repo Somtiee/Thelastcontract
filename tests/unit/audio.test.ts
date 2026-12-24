@@ -18,8 +18,8 @@ describe('audio coverage — the event→sound map', () => {
     }
   });
 
-  it('has 61 entries matching the current Events.ts list', () => {
-    expect(Object.keys(AUDIO_EVENTS).length).toBe(61);
+  it('has 67 entries matching the current Events.ts list', () => {
+    expect(Object.keys(AUDIO_EVENTS).length).toBe(67);
   });
 });
 

@@ -38,8 +38,8 @@ test.describe('Combat (scripted)', () => {
     const c3 = await combat(page);
     const droneAfter = c3.enemies.find((e: any) => e.kind === 'warden-drone');
     const hp = droneAfter ? droneAfter.hp : 0;
-    console.log(`[combat] drone HP after reflected beam: ${hp} / 3`);
-    expect(hp).toBeLessThan(3);
+    console.log(`[combat] drone HP after reflected beam: ${hp} / 26`);
+    expect(hp).toBeLessThan(26);
   });
 
   test('Shockwave hits 3 Warden Frames in a tight ring', async ({ page }) => {
@@ -52,7 +52,7 @@ test.describe('Combat (scripted)', () => {
     await tick(page, 1);
     const before = (await combat(page)).enemies.filter((e: any) => e.kind === 'warden-frame');
     await P(page, 'shockwave');
-    await tick(page, 2);
+    await tick(page, 30);   // the ring fires on the slam frame of the clip (≈0.32 s)
     const after = (await combat(page)).enemies.filter((e: any) => e.kind === 'warden-frame');
     const staggered = after.filter((a: any) => {
       const b = before.find((b: any) => b.id === a.id);

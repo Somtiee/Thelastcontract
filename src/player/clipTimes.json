@@ -1,0 +1,116 @@
+{
+ "strike1": {
+  "dur": 0.41,
+  "hit": 0.11,
+  "limb": "LeftHand",
+  "heavy": false
+ },
+ "strike2": {
+  "dur": 0.44,
+  "hit": 0.12,
+  "limb": "RightHand",
+  "heavy": false
+ },
+ "strike2b": {
+  "dur": 0.43,
+  "hit": 0.13,
+  "limb": "LeftHand",
+  "heavy": false
+ },
+ "strike3": {
+  "dur": 0.62,
+  "hit": 0.2,
+  "limb": "RightFoot",
+  "heavy": true
+ },
+ "strike3b": {
+  "dur": 0.55,
+  "hit": 0.17,
+  "limb": "RightHand",
+  "heavy": true
+ },
+ "strike3c": {
+  "dur": 0.56,
+  "hit": 0.16,
+  "limb": "RightForeArm",
+  "heavy": true
+ },
+ "strike_round": {
+  "dur": 0.8,
+  "hit": 0.3,
+  "limb": "RightFoot",
+  "heavy": true
+ },
+ "parry": {
+  "dur": 0.5,
+  "hit": 0.08,
+  "limb": null,
+  "heavy": false
+ },
+ "shockwave": {
+  "dur": 0.82,
+  "hit": 0.32,
+  "limb": null,
+  "heavy": true
+ },
+ "hit": {
+  "dur": 0.56,
+  "hit": 0.06,
+  "limb": null,
+  "heavy": false
+ },
+ "hit_face": {
+  "dur": 0.9,
+  "hit": 0.1,
+  "limb": null,
+  "heavy": false
+ },
+ "knockdown": {
+  "dur": 2.4,
+  "hit": 0.4,
+  "limb": null,
+  "heavy": false
+ },
+ "yield": {
+  "dur": 0.65,
+  "hit": 0.6,
+  "limb": null,
+  "heavy": false
+ },
+ "gesture1": {
+  "dur": 1.7,
+  "hit": 0.6,
+  "limb": null,
+  "heavy": false
+ },
+ "gesture2": {
+  "dur": 2.6,
+  "hit": 1,
+  "limb": null,
+  "heavy": false
+ },
+ "jump_start": {
+  "dur": 0.12,
+  "hit": null,
+  "limb": null,
+  "heavy": false
+ },
+ "land": {
+  "dur": 0.3,
+  "hit": null,
+  "limb": null,
+  "heavy": false
+ },
+ "dash": {
+  "dur": 0.3,
+  "hit": null,
+  "limb": null,
+  "heavy": false
+ },
+ "vault": {
+  "dur": 0.42,
+  "hit": null,
+  "limb": null,
+  "heavy": false
+ }
+}

@@ -45,8 +45,8 @@ describe('Mara duel — harness field', () => {
     const events_: string[] = [];
     const offYield = events.on('duel:yield', () => events_.push('yield'));
     const offDef = events.on('enemy:defeated', () => events_.push('defeated'));
-    // Mara starts at 12 HP. 6 hits of 1 dmg takes her to 6 → exactly 50 %.
-    for (let i = 0; i < 6; i++) m.hurt(1, 'player');
+    // Mara starts at 120 HP. 6 hits of 10 dmg takes her to 60 → exactly 50 %.
+    for (let i = 0; i < 6; i++) m.hurt(10, 'player');
     offYield(); offDef();
     expect(events_).toContain('yield');
     expect(events_).toContain('defeated');

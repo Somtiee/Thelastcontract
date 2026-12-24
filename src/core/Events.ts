@@ -38,6 +38,9 @@ export type EventMap = {
   'ending:end': { id: 'A' | 'B' | 'C' };
   // Prompt 10: audio lifecycle. The first user gesture starts the AudioContext and emits this.
   'audio:started': { at: number };
+  'level:enter': { name: string };
+  'ambience:chime': { at: number };
+  'bark': { id: string; speaker: string; line: string };
   'ending:reached': { id: 'A' | 'B' | 'C' };
 
   // Gameplay (stubs for later prompts to extend)
@@ -64,9 +67,12 @@ export type EventMap = {
   // Combat (Prompt 06). Pure value payloads; three.js types stay out of the bus.
   'fx:spark': { at: [number, number, number]; count: number };
   'fx:ring': { at: [number, number, number] };
-  'hit:land': { who: string; kind: 'player' | 'enemy'; damage: number; at: [number, number, number] };
+  'hit:land': { who: string; kind: 'player' | 'enemy'; damage: number; at: [number, number, number]; by?: string };
   'hit:parry': { who: string };
   'hit:shockwave': { at: [number, number, number]; count: number };
+  'combat:swing': { name: string; heavy: boolean };
+  'combat:impact': { at: [number, number, number]; step: number; heavy: boolean; kill: boolean; kind: string };
+  'combat:whiff': { step: number; heavy: boolean };
   'enemy:defeated': { kind: string; at: [number, number, number] };
   'player:integrity': { value: number; max: number };
   'player:resonance': { value: number; max: number };

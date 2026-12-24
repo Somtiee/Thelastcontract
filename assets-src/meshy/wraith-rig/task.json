@@ -1,0 +1,18 @@
+{
+  "job": "wraith-rig",
+  "batch": "anim1",
+  "kind": "rig",
+  "task_id": "01a2a8ed-e771-7734-8dbe-cfcc1699cfc2",
+  "request": {
+    "model_url": "data URI of assets-src/meshy/wraith-a/model.glb",
+    "height_meters": 1.8,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T16:41:36.396Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T16:41:48.435Z",
+  "consumed_credits": 5,
+  "bytes": 22838464
+}

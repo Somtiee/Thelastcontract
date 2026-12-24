@@ -10,9 +10,15 @@ export interface Mapping { cue: string | null; bus?: Exclude<BusId, 'master'>; r
 
 export const AUDIO_EVENTS: Record<string, Mapping> = {
   'audio:started':      { cue: null },
+  'level:enter':        { cue: null },   // Music and Ambience switch scene (src/audio/Music.ts, Ambience.ts)
+  'ambience:chime':     { cue: null },   // the chime itself is synthesised by Ambience; Barks follows it with a broadcast
+  'bark':               { cue: null },   // the bark is the voice line (src/ui/Barks.ts)
   'city:dressed':       { cue: null },
   'broadcast:message':  { cue: null },
   'contract:consequences': { cue: null },
+  'combat:swing':       { cue: null },                               // handled below (light / heavy)
+  'combat:impact':      { cue: null },                               // handled below (light / heavy / kill)
+  'combat:whiff':       { cue: null },
   'contract:resolved':  { cue: 'contract.stamp', bus: 'sfx', volume: 0.8 },
   'dialogue:choice':    { cue: 'ui.focus', bus: 'sfx', volume: 0.4 },
   'dialogue:cue':       { cue: null },
@@ -27,11 +33,11 @@ export const AUDIO_EVENTS: Record<string, Mapping> = {
   'ending:end':         { cue: null },
   'ending:reached':     { cue: null },
   'ending:start':       { cue: 'music.ending', bus: 'music', volume: 0.8 },
-  'enemy:defeated':     { cue: 'enemy.defeated', bus: 'sfx', volume: 0.7 },
+  'enemy:defeated':     { cue: 'enemy.defeated', bus: 'sfx', volume: 0.35 },
   'finale:reveal':      { cue: 'finale.reveal', bus: 'music', volume: 0.9 },
   'fx:ring':            { cue: null },
   'fx:spark':           { cue: null },
-  'hit:land':           { cue: 'hit.land', bus: 'sfx' },
+  'hit:land':           { cue: null },                               // handled below: machine-on-machine only
   'hit:parry':          { cue: 'combat.parry', bus: 'sfx' },
   'hit:shockwave':      { cue: 'combat.shockwave', bus: 'sfx' },
   'input:action':       { cue: null },
@@ -81,5 +87,13 @@ export function installAudioBindings(): () => void {
     offs.push(events.on(ev as Parameters<typeof events.on>[0], () => audio.play(cue, { bus, volume })));
   }
   offs.push(events.on('ui:sound', e => audio.play(`ui.${e.kind}`, { bus: 'sfx' })));
+  // Combat: the swing on the clip's start, the impact on its contact frame (the player's strike leads the mix).
+  offs.push(events.on('combat:swing', e => audio.play(e.heavy ? 'combat.swing.heavy' : 'combat.swing', { bus: 'sfx' })));
+  offs.push(events.on('combat:impact', e => audio.play(e.kill ? 'combat.kill' : e.heavy ? 'combat.impact.heavy' : 'combat.impact', { bus: 'sfx' })));
+  // Player strikes sound through combat:impact; hits between machines (C003) and on the player keep a plain cue.
+  offs.push(events.on('hit:land', e => {
+    if (e.kind === 'enemy' && e.by === 'player') return;
+    audio.play('hit.land', { bus: 'sfx', volume: e.kind === 'player' ? 0.9 : 0.6 });
+  }));
   return () => { for (const o of offs) o(); };
 }

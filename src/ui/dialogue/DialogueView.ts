@@ -8,6 +8,7 @@ import type { LineView, ChoiceView } from '../../narrative/Dialogue';
 import { TONE_NAME } from '../../narrative/Dialogue';
 import charactersJson from '../../content/characters.json';
 import castJson from '../../content/cast.json';
+import { voice } from '../../audio/Voice';
 
 export interface SpeakerStyle { name: string; plate: string; cps: number; texture: string | null; rim: string; model: string | null; radio?: boolean }
 export const CAST = (castJson as unknown as { speakers: Record<string, SpeakerStyle> }).speakers;
@@ -81,6 +82,7 @@ export class DialogueView {
   }
 
   unmount(): void {
+    voice.stop();
     this.el.remove();
     document.body.classList.remove('dialogue-on');
   }
@@ -113,11 +115,14 @@ export class DialogueView {
     const silent = v.text === '…';
     this.lineEl.classList.toggle('silent', silent);
     this.cps = style.cps;
+    // Voiced lines type at the voice's pace (finishing just before it does).
+    const dur = silent ? (voice.stop(), null) : voice.say(v.speaker, v.text, { radio: v.radio });
+    if (dur) this.cps = Math.max(8, v.subtitle.length / Math.max(0.4, dur * 0.9 - 0.1));
     this.typed = 0;
     this.typing = !silent;
     this.renderText(silent ? v.subtitle.length : 0);
     this.renderChoices(null);
-    if (!v.vo && style.texture && !silent) textureHook?.(style.texture, v.speaker, v.subtitle.length);
+    if (!dur && !v.vo && style.texture && !silent) textureHook?.(style.texture, v.speaker, v.subtitle.length);
     if (silent) this.finishTyping();
   }
 

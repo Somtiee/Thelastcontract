@@ -2,6 +2,7 @@
 // arena) and the Velvet Lock club interior. Palette: magenta, crimson, amber on a black-violet base. Bible §3.5, §5.5.
 
 import * as THREE from 'three';
+import { room, shadeCeiling, pillar, pendant } from '../kit/interior';
 import { BlockSet, registerMaterials, makeMaterials, buildingModule, lamps, canalWall, boat, rail, skyline, skylineWindows, lightCones, sign, stair } from '../kit/kit';
 import { CollisionWorld } from '../Collision';
 import type { Level } from '../Level';
@@ -67,22 +68,64 @@ export function buildUnderline(): UnderlineLevel {
   stair(set, [PX - PR - 2, Q, PZ - PR - 2], 2.0, 10, 0.6, 0.4, 'concrete');
 
   // ------------------------------------------------------------- Velvet Lock (Lucien's court) — interior at -Z end
-  // A rectangular hall with a raised dais, red and magenta sconces.
-  // A hollow hall 32 × 12 × 8 m: floor, roof, three walls and a front wall with a doorway off each promenade.
+  // A hollow hall 32 × 12 × 8 m with a doorway off each promenade (Dec 2026: dressed as a working club). A long bar on
+  // the west wall with bottles lit from below, curved booths on the east side, a low stage with a velvet curtain at
+  // the back, Lucien's chair on its dais, columns with brass sconces, a pressed-tin ceiling with lamps, and a carpet
+  // runner from the doors to the dais. No rain inside.
+  set.material('velvetCeiling', mats.brick);
+  set.material('velvet', new THREE.MeshStandardMaterial({ color: 0x4a0a1c, roughness: 0.95 }), 'wood');
+  set.material('carpet', new THREE.MeshStandardMaterial({ color: 0x2a0610, roughness: 1 }), 'wood', false);
+  set.material('brass', new THREE.MeshStandardMaterial({ color: 0xb08a4a, roughness: 0.35, metalness: 0.85 }), 'metal');
+  set.material('bottle', new THREE.MeshStandardMaterial({ color: 0x1a0a06, emissive: 0xffb547, emissiveIntensity: 0.9, roughness: 0.2, toneMapped: false }), 'glass', false);
   set.box('concrete', [-16, Q - 0.3, -56], [16, Q, -44]);             // floor (also caps the canal's end)
-  set.box('brick', [-16, Q + 7.6, -56], [16, Q + 8, -44]);            // roof
-  set.box('brick', [-16, Q, -56], [16, Q + 7.6, -55.6]);              // back wall
-  set.box('brick', [-16, Q, -55.6], [-15.6, Q + 7.6, -44]);           // side walls
-  set.box('brick', [15.6, Q, -55.6], [16, Q + 7.6, -44]);
-  for (const [x0, x1] of [[-15.6, -11], [-6, 6], [11, 15.6]] as const) set.box('brick', [x0, Q, -44.4], [x1, Q + 7.6, -44]);
-  for (const [x0, x1] of [[-11, -6], [6, 11]] as const) set.box('brick', [x0, Q + 3.2, -44.4], [x1, Q + 7.6, -44]);   // lintels
-  // Dais (3 × 2 m, +0.6).
+  const velvetBox = room(set, {
+    min: [-16, Q, -56], max: [16, Q + 8, -44], wall: 'brick', ceiling: 'velvetCeiling', thick: 0.4,
+    openings: [{ side: '+z', a: -11, b: -6, y0: 0, y1: 3.2 }, { side: '+z', a: 6, b: 11, y0: 0, y1: 3.2 }]
+  });
+  // Dais (3 × 2 m, +0.6) with Lucien's high-backed chair.
   set.box('concrete', [-1.5, Q + 0.4, -55], [1.5, Q + 1.0, -53]);
-  // Sconces on all four walls.
-  for (const x of [-14, -8, 0, 8, 14]) {
-    sign(set, [x, Q + 5.8, -55.95], [0.8, 0.4], 'accent.lampCrimson');
-    sign(set, [x, Q + 5.8, -44.05], [0.8, 0.4], 'accent.lampMagenta');
+  set.box('velvet', [-0.5, Q + 1.0, -54.6], [0.5, Q + 1.45, -54.0]);
+  set.box('velvet', [-0.5, Q + 1.45, -54.75], [0.5, Q + 2.9, -54.55]);
+  set.box('brass', [-0.6, Q + 1.0, -54.7], [-0.5, Q + 1.75, -54.0]);
+  set.box('brass', [0.5, Q + 1.0, -54.7], [0.6, Q + 1.75, -54.0]);
+  // Stage behind the dais: a long low platform and a velvet curtain across the back wall.
+  set.box('wood', [-9, Q, -55.6], [9, Q + 0.4, -53.4]);
+  for (let i = 0; i < 18; i++) set.box('velvet', [-9 + i, Q + 0.4, -55.6 + (i % 2) * 0.12], [-8 + i, Q + 7.2, -55.42 + (i % 2) * 0.12]);
+  set.box('brass', [-9.2, Q + 7.2, -55.6], [9.2, Q + 7.35, -55.3]);
+  // Carpet runner from the doors to the dais.
+  set.box('carpet', [-2, Q + 0.005, -53.4], [2, Q + 0.02, -44.4]);
+  // The bar along the west wall, with a lit bottle shelf behind it.
+  set.box('wood', [-15.6, Q, -54], [-13.4, Q + 1.1, -46]);
+  set.box('brass', [-13.5, Q + 1.1, -54], [-13.3, Q + 1.18, -46]);
+  set.box('wood', [-15.6, Q + 1.2, -54], [-15.2, Q + 3.4, -46]);
+  for (const y of [1.6, 2.2, 2.8]) {
+    set.box('wood', [-15.6, Q + y - 0.04, -54], [-15.0, Q + y, -46]);
+    for (let z = -53.8; z < -46.3; z += 0.22 + ((z * 7) % 0.13 + 0.13) * 0.3) set.box('bottle', [-15.45, Q + y, z], [-15.3, Q + y + 0.26 + ((z * 13) % 0.1 + 0.1) * 0.6, z + 0.12]);
   }
+  for (let z = -53; z <= -47; z += 1.5) { set.box('brass', [-12.85, Q, z - 0.05], [-12.75, Q + 0.75, z + 0.05]); set.box('velvet', [-13.1, Q + 0.75, z - 0.25], [-12.5, Q + 0.85, z + 0.25]); }
+  // Booths along the east wall: a low bench, a high back and a round table each.
+  for (const z of [-53.5, -50, -46.5]) {
+    set.box('velvet', [14.2, Q, z - 1.4], [15.6, Q + 0.5, z + 1.4]);
+    set.box('velvet', [15.2, Q + 0.5, z - 1.4], [15.6, Q + 1.6, z + 1.4]);
+    set.box('wood', [12.6, Q + 0.72, z - 0.6], [13.8, Q + 0.78, z + 0.6]);
+    set.box('brass', [13.15, Q, z - 0.05], [13.25, Q + 0.72, z + 0.05]);
+  }
+  // Columns with brass bands, and tables on the floor.
+  for (const x of [-8, 8]) for (const z of [-52, -47.5]) pillar(set, x, z, Q, Q + 7.6, 0.6, 'brick', 'brass');
+  for (const [x, z] of [[-5, -50], [5, -49], [-4.5, -46.5], [4.5, -52]] as const) {
+    set.box('wood', [x - 0.5, Q + 0.72, z - 0.5], [x + 0.5, Q + 0.78, z + 0.5]);
+    set.box('brass', [x - 0.05, Q, z - 0.05], [x + 0.05, Q + 0.72, z + 0.05]);
+  }
+  // Sconces on all four walls, and lamps from the ceiling.
+  for (const x of [-14, -8, 0, 8, 14]) {
+    if (Math.abs(x) > 9) sign(set, [x, Q + 5.8, -55.55], [0.8, 0.4], 'accent.lampCrimson');
+    sign(set, [x, Q + 5.8, -44.45], [0.8, 0.4], 'accent.lampMagenta');
+  }
+  for (const z of [-53, -49, -45.8]) { sign(set, [15.55, Q + 3.6, z], [0.06, 0.5], 'accent.lampAmber'); }
+  const velvetLamps = [[-4, -51], [4, -51], [-4, -47], [4, -47], [0, -53.5]].map(([x, z]) => pendant(set, x!, z!, Q + 7.6, 2.2, 'accent.lampAmber', 'brass'));
+  // A dim magenta strip under the bar's lip and along the stage edge.
+  set.box('accent.lampMagenta', [-13.42, Q + 0.12, -54], [-13.38, Q + 0.18, -46]);
+  set.box('accent.lampCrimson', [-9, Q + 0.12, -53.42], [9, Q + 0.18, -53.38]);
 
   // ------------------------------------------------------------- street-level lamps along the canal
   const canalLamps = [
@@ -101,6 +144,8 @@ export function buildUnderline(): UnderlineLevel {
   skylineWindows(root, [0, 0], 110, 28, 0xFF3D8B, 1.0, 11);
   const cones = new THREE.Group(); cones.name = 'lightCones.root';
   lightCones(cones, [...canalLamps], 6, 2.5);
+  lightCones(root, velvetLamps.map(l => ({ position: l.position, color: 0xffb547 })), 2.6, 0.9).name = 'velvetCones';
+  shadeCeiling(root, 'velvetCeiling');
   root.add(cones);
 
   const anchors = makeStateAnchors(root, {
@@ -138,6 +183,8 @@ export function buildUnderline(): UnderlineLevel {
     },
     interactables,
     water,
+    interiors: [velvetBox],
+    rainDensity: 0.12,   // under the Glass slab: drips through the grates, not rain
     killY: WATER_TOP - 8,
     look: { background: 0x120A14, fog: 0x1a0c18, fogDensity: 0.020, hemiSky: 0x5f2360, hemiGround: 0x180818, hemi: 0.9, sun: 0.6, sunColor: 0xff8fcc, exposure: 1.05, rim: 2.4, rimColor: 0xffb547 },
     anchors,

@@ -16,7 +16,9 @@ import { HollowListUi } from './ui/hollowlist/HollowList';
 import { AbilitiesUi } from './ui/abilities/Panel';
 import { DefeatCard } from './ui/DefeatCard';
 import { narrative } from './narrative/Store';
-import { score } from './audio/Score';
+import { music } from './audio/Music';
+import { ambience } from './audio/Ambience';
+import { Barks } from './ui/Barks';
 import { ContractDirector } from './narrative/ContractDirector';
 import { installAutosave, manualSave, loadLatest, hasAnySave } from './narrative/Autosave';
 import { installRepPulse } from './ui/RepPulse';
@@ -67,6 +69,7 @@ export function startApp(root: HTMLElement = document.body): App {
       const frameDt = Math.min(0.1, (now - lastFrame) / 1000);
       lastFrame = now;
       if (play && sm.state === 'game') {
+        loop.setSlow(play.combat.timeScale());
         if (!play.manual && !loop.isPaused()) play.view(interp, frameDt);
         play.draw();
       } else if (renderer && (sm.state === 'game' || sm.state === 'ending')) renderer.renderer.render(renderer.scene, renderer.camera);
@@ -151,7 +154,15 @@ export function startApp(root: HTMLElement = document.body): App {
   installRepPulse();
   audio.install();
   installAudioBindings();
-  score.install();
+  music.install();
+  ambience.install();
+  const barks = new Barks();
+  if (__DEV_HOOKS__) import('./core/CaptureHooks').then(h => h.registerHook('sound', {
+    music: () => music.now(), ambience: () => ambience.now(),
+    mute: (bus: 'music' | 'ambience' | 'sfx' | 'voice', on: boolean) => { const g = audio.busInput(bus) as GainNode | null; if (g) g.gain.value = on ? 0 : 1; },
+    emit: (n: string, p: unknown) => (events.emit as (n: string, p: unknown) => void)(n, p), bark: () => barks.last, ctx: () => audio.state(),
+    record: async (ms: number) => { const b = await audio.record(ms); if (!b) return null; const r = new FileReader(); return new Promise<string>(ok => { r.onload = () => ok(String(r.result)); r.readAsDataURL(b); }); }
+  })).catch(() => {});
   function setPaused(p: boolean): void {
     if (p === paused) return;
     paused = p;

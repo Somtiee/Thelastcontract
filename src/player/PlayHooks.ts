@@ -147,9 +147,10 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
         beams: combat.beams.active().map(b => ({ pos: v(b.position), dir: v(b.direction), reflected: b.reflected }))
       };
     },
-    strike() { return play.combat.strike(); },
-    parry() { return play.combat.parry(); },
-    shockwave() { return play.combat.shockwave(); },
+    /** The same path as a press: the swing starts, the damage lands on the clip's contact frame. */
+    strike() { const ok = play.combat.strike(); if (ok) play.wraith.graph.strike(); return ok; },
+    parry() { const ok = play.combat.parry(); if (ok) play.wraith.graph.play('parry'); return ok; },
+    shockwave() { const ok = play.combat.shockwave(); if (ok) play.wraith.graph.play('shockwave'); return ok; },
     async spawnEnemy(kind: 'warden-drone' | 'warden-frame' | 'hound', at: V3, faction?: 'warden' | 'hound') {
       const { Enemy } = await import('../combat/Enemy');
       const e = new Enemy({

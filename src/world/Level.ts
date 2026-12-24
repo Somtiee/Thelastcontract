@@ -15,6 +15,10 @@ export interface Level {
   points: Record<string, Spot>;
   interactables: Interactable[];
   water: THREE.Box3[];
+  /** Inside volumes (rooms with a ceiling): no rain falls in them and outside sound is muffled there. */
+  interiors?: THREE.Box3[];
+  /** Share of the rain that falls here (default 1). */
+  rainDensity?: number;
   /** Below this height the player is returned to the spawn. */
   killY: number;
   /** Background, fog and light setup for this space. */

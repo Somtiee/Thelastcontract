@@ -31,6 +31,7 @@ export class AudioManager {
   private proc: Procedural | null = null;
   private started = false;
   private _duckUntil = 0;
+  private tap: AudioNode | null = null;
 
   /** Install a gesture listener so the context starts on the first click or keydown. */
   install(root: Window = window): () => void {
@@ -57,8 +58,25 @@ export class AudioManager {
     if (!Ctx) return;
     this.ctx = new Ctx();
     // Build the bus graph: source → duck → busGain → masterGain → destination.
+    // Master chain: volume → glue compressor → make-up → limiter → speakers. The compressor holds overlapping sounds
+    // together; make-up sits before the limiter so its threshold is the real ceiling (about -1.5 dBFS).
     const masterGain = this.ctx.createGain();
-    masterGain.connect(this.ctx.destination);
+    const glue = this.ctx.createDynamicsCompressor();
+    glue.threshold.value = -16; glue.ratio.value = 3; glue.knee.value = 10; glue.attack.value = 0.006; glue.release.value = 0.2;
+    const makeup = this.ctx.createGain(); makeup.gain.value = 1.2;
+    const limiter = this.ctx.createDynamicsCompressor();
+    limiter.threshold.value = -1.5; limiter.ratio.value = 20; limiter.knee.value = 0; limiter.attack.value = 0.001; limiter.release.value = 0.06;
+    // A soft clip after the limiter catches the transient its 1 ms attack lets through: linear to 0.8, then a tanh knee
+    // that never passes 0.95 (about -0.4 dBFS).
+    const clip = this.ctx.createWaveShaper();
+    const curve = new Float32Array(2049);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / 1024) - 1, a = Math.abs(x);
+      curve[i] = Math.sign(x) * (a <= 0.8 ? a : 0.8 + 0.15 * Math.tanh((a - 0.8) / 0.15));
+    }
+    clip.curve = curve; clip.oversample = '2x';
+    masterGain.connect(glue); glue.connect(makeup); makeup.connect(limiter); limiter.connect(clip); clip.connect(this.ctx.destination);
+    this.tap = clip;
     this.buses.set('master', masterGain);
     for (const b of ['music', 'ambience', 'sfx', 'voice'] as const) {
       const duck = this.ctx.createGain(); duck.gain.value = 1;
@@ -77,6 +95,21 @@ export class AudioManager {
   }
 
   started_(): boolean { return this.started; }
+
+  /** Dev and capture builds only: record the master output (after the limiter) for `ms`, as a WebM/Opus blob. */
+  record(ms: number): Promise<Blob | null> {
+    if (!__DEV_HOOKS__ || !this.ctx || !this.tap) return Promise.resolve(null);
+    const dest = this.ctx.createMediaStreamDestination();
+    this.tap.connect(dest);
+    const rec = new MediaRecorder(dest.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 192000 });
+    const parts: Blob[] = [];
+    rec.ondataavailable = e => parts.push(e.data);
+    return new Promise(res => {
+      rec.onstop = () => { this.tap?.disconnect(dest); res(new Blob(parts, { type: 'audio/webm' })); };
+      rec.start();
+      window.setTimeout(() => rec.stop(), ms);
+    });
+  }
   /** The running AudioContext, for long-lived synthesis (Score). Null before the first gesture. */
   context(): AudioContext | null { return this.started ? this.ctx : null; }
   /** The input node of a bus (after its duck gain), for long-lived synthesis. */

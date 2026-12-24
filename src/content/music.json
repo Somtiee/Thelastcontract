@@ -1,0 +1,215 @@
+{
+ "_note": "Composed as code and rendered offline by tools/music/compose.py (numpy synthesis, no samples, no service). loop: the file is a seamless loop of exactly `samples` samples at 44.1 kHz; stems of one cue share its clock.",
+ "cues": {
+  "old-veyra": {
+   "bpm": 84,
+   "bars": 32,
+   "loop": true,
+   "seconds": 91.429,
+   "samples": 4032000,
+   "stems": {
+    "base": {
+     "file": "assets/music/old-veyra.mp3",
+     "lufs": -18.0,
+     "peak_db": -3.2,
+     "bytes": 1463737
+    },
+    "combat": {
+     "file": "assets/music/old-veyra-combat.mp3",
+     "lufs": -16.6,
+     "peak_db": -2.0,
+     "bytes": 1463737
+    }
+   }
+  },
+  "title": {
+   "bpm": 72,
+   "bars": 36,
+   "loop": true,
+   "seconds": 120.0,
+   "samples": 5292000,
+   "stems": {
+    "base": {
+     "file": "assets/music/title.mp3",
+     "lufs": -18.0,
+     "peak_db": -6.9,
+     "bytes": 1920984
+    }
+   }
+  },
+  "underscore": {
+   "bpm": 60,
+   "bars": 16,
+   "loop": true,
+   "seconds": 64.0,
+   "samples": 2822400,
+   "stems": {
+    "base": {
+     "file": "assets/music/underscore.mp3",
+     "lufs": -18.0,
+     "peak_db": -7.1,
+     "bytes": 1024879
+    }
+   }
+  },
+  "rooftops": {
+   "bpm": 96,
+   "bars": 32,
+   "loop": true,
+   "seconds": 80.0,
+   "samples": 3528000,
+   "stems": {
+    "base": {
+     "file": "assets/music/rooftops.mp3",
+     "lufs": -18.0,
+     "peak_db": -5.0,
+     "bytes": 1281088
+    },
+    "combat": {
+     "file": "assets/music/rooftops-combat.mp3",
+     "lufs": -18.1,
+     "peak_db": -2.0,
+     "bytes": 1281088
+    }
+   }
+  },
+  "underline": {
+   "bpm": 104,
+   "bars": 32,
+   "loop": true,
+   "seconds": 73.846,
+   "samples": 3256615,
+   "stems": {
+    "base": {
+     "file": "assets/music/underline.mp3",
+     "lufs": -18.0,
+     "peak_db": -4.6,
+     "bytes": 1182450
+    },
+    "combat": {
+     "file": "assets/music/underline-combat.mp3",
+     "lufs": -20.0,
+     "peak_db": -2.5,
+     "bytes": 1182450
+    }
+   }
+  },
+  "glass": {
+   "bpm": 112,
+   "bars": 32,
+   "loop": true,
+   "seconds": 68.571,
+   "samples": 3024000,
+   "stems": {
+    "base": {
+     "file": "assets/music/glass.mp3",
+     "lufs": -18.0,
+     "peak_db": -5.9,
+     "bytes": 1098022
+    },
+    "combat": {
+     "file": "assets/music/glass-combat.mp3",
+     "lufs": -17.0,
+     "peak_db": -2.9,
+     "bytes": 1098022
+    }
+   }
+  },
+  "spire": {
+   "bpm": 72,
+   "bars": 24,
+   "loop": true,
+   "seconds": 80.0,
+   "samples": 3528000,
+   "stems": {
+    "base": {
+     "file": "assets/music/spire.mp3",
+     "lufs": -18.0,
+     "peak_db": -5.9,
+     "bytes": 1281088
+    },
+    "combat": {
+     "file": "assets/music/spire-combat.mp3",
+     "lufs": -18.7,
+     "peak_db": -2.0,
+     "bytes": 1281088
+    }
+   }
+  },
+  "duel": {
+   "bpm": 144,
+   "bars": 40,
+   "loop": true,
+   "seconds": 66.667,
+   "samples": 2940000,
+   "stems": {
+    "base": {
+     "file": "assets/music/duel.mp3",
+     "lufs": -18.0,
+     "peak_db": -2.0,
+     "bytes": 1067929
+    }
+   }
+  },
+  "reveal": {
+   "bpm": 60,
+   "bars": 2,
+   "loop": false,
+   "seconds": 13.615,
+   "samples": 600404,
+   "stems": {
+    "base": {
+     "file": "assets/music/reveal.mp3",
+     "lufs": -18.1,
+     "peak_db": -2.0,
+     "bytes": 219054
+    }
+   }
+  },
+  "ending-a": {
+   "bpm": 66,
+   "bars": 24,
+   "loop": false,
+   "seconds": 94.134,
+   "samples": 4151315,
+   "stems": {
+    "base": {
+     "file": "assets/music/ending-a.mp3",
+     "lufs": -18.0,
+     "peak_db": -6.7,
+     "bytes": 1507204
+    }
+   }
+  },
+  "ending-b": {
+   "bpm": 63,
+   "bars": 22,
+   "loop": false,
+   "seconds": 87.209,
+   "samples": 3845937,
+   "stems": {
+    "base": {
+     "file": "assets/music/ending-b.mp3",
+     "lufs": -18.0,
+     "peak_db": -4.8,
+     "bytes": 1396445
+    }
+   }
+  },
+  "ending-c": {
+   "bpm": 76,
+   "bars": 28,
+   "loop": false,
+   "seconds": 92.098,
+   "samples": 4061502,
+   "stems": {
+    "base": {
+     "file": "assets/music/ending-c.mp3",
+     "lufs": -18.0,
+     "peak_db": -6.1,
+     "bytes": 1474604
+    }
+   }
+  }
+ }
+}

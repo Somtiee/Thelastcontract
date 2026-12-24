@@ -14,6 +14,7 @@ export class Loop {
   private running = false;
   private rafId: number | null = null;
   private timeScale = 1;
+  private slow = 1;
   private paused = false;
 
   // Perf samples
@@ -43,7 +44,7 @@ export class Loop {
         this.render(0, this.now / 1000);
         return;
       }
-      this.acc += dt * this.timeScale;
+      this.acc += dt * this.timeScale * this.slow;
       let steps = 0;
       while (this.acc >= STEP_MS && steps < MAX_STEPS) {
         this.now += STEP_MS;
@@ -66,6 +67,8 @@ export class Loop {
   setPaused(p: boolean): void { this.paused = p; }
   isPaused(): boolean { return this.paused; }
   setTimeScale(s: number): void { this.timeScale = Math.max(0, s); }
+  /** The game's own slow-motion beats (a kill), on top of the capture time scale. */
+  setSlow(s: number): void { this.slow = Math.max(0.05, Math.min(1, s)); }
   // Manual stepping for capture builds.
   stepOnce(ms: number = STEP_MS): void {
     if (!__DEV_HOOKS__) return;

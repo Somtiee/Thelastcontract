@@ -19,6 +19,10 @@ export class Rain {
   private _p = new THREE.Vector3();
   private _q = new THREE.Quaternion();
   private _s = new THREE.Vector3();
+  /** Rooms with a ceiling: streaks inside them are hidden (set by Play from Level.interiors). */
+  interiors: THREE.Box3[] = [];
+  /** 0..1: the share of streaks that fall (the Underline sits under the Glass slab: drips, not rain). */
+  density = 1;
 
   constructor(quality: RainQuality = 'medium') {
     this.count = { low: 2000, medium: 5000, high: 8000 }[quality];
@@ -52,7 +56,9 @@ export class Rain {
       off[i * 3 + 1] = oy;
       this._p.set(cp.x + ox, cp.y + oy, cp.z + oz);
       this._q.identity();
-      this._s.set(1, 1, 1);
+      let k = i < this.count * this.density ? 1 : 0;
+      if (k) for (let b = 0; b < this.interiors.length; b++) if (this.interiors[b]!.containsPoint(this._p)) { k = 0; break; }
+      this._s.set(k, k, k);
       this._m.compose(this._p, this._q, this._s);
       this.mesh.setMatrixAt(i, this._m);
     }

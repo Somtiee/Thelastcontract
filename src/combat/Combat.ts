@@ -1,7 +1,9 @@
 // Player combat state: Integrity (100, regenerates after 4 s quiet), Resonance meter (0..100, spent on Shockwave 35
-// and Overdrive 50), Aegis parry window (0.2 s / 0.35 s on Story), Pulse Strike 3-hit combo with light lock-assist,
-// hitstop 60 ms, enemy 3-frame flash and camera shake 0.15 (setting). All CPU-only; the FX pool draws the sparks and
-// rings, Prompt 10 plays the sounds hooked via events.
+// and Overdrive 50), Aegis parry window (0.2 s / 0.35 s on Story), Pulse Strike 3-hit combo.
+// Impact (Dec 2026 feel pass): a press starts the swing and steps Wraith in toward the target; damage lands on the
+// clip's contact frame (AnimationGraph.onStrikeHit), with hit-stop on Wraith and the target, knockback and a recoil
+// on the enemy, a directional camera kick, an impact flash, sparks and a shock ring at the fist or foot, and a slow
+// beat on the last kill of a fight. The Shockwave ring fires on the slam frame. Sounds hook `combat:*` events.
 
 import * as THREE from 'three';
 import { events } from '../core/Events';
@@ -34,10 +36,19 @@ export const COMBAT = {
   overdriveCost: 50,
   overdriveDur: 6.0,
   overdriveStrikeScale: 2.0,
-  hitstopMs: 60,
-  flashFrames: 3,
-  cameraShake: 0.15
+  hitstopMs: 75,
+  hitstopHeavyMs: 135,
+  flashFrames: 4,
+  cameraShake: 0.15,
+  /** Step-in: a target within this range in front pulls Wraith to striking distance. */
+  lungeRange: 3.6,
+  lungeStop: 1.15,
+  knock: 2.4,
+  knockHeavy: 5.5
 };
+
+/** Where the strike connected (for effects): the target's chest, nudged toward Wraith. */
+export interface Impact { at: THREE.Vector3; dir: THREE.Vector3; heavy: boolean; step: number; kill: boolean }
 
 export class Combat {
   readonly fx = new FxPool();
@@ -49,6 +60,14 @@ export class Combat {
   hitstopMs = 0;
   shakeMs = 0;
   shakeAmp = 0;
+  /** Direction of the last camera kick (world, horizontal): the camera is pushed along it. */
+  readonly shakeDir = new THREE.Vector3();
+  /** Slow-motion beat after the last enemy of a fight falls: for `slowLeft` game seconds the loop runs at `slowScale`. */
+  slowLeft = 0;
+  slowScale = 1;
+  /** The time scale the loop should run at now (1 outside a slow beat). */
+  timeScale(): number { return this.slowLeft > 0 ? this.slowScale : 1; }
+  private pendingShockwave = false;
   /** Simulation time since the last damage event. */
   private sinceDamage = 10;
   private strikeCooldown = 0;
@@ -94,40 +113,83 @@ export class Combat {
     return true;
   }
 
-  /** Player press: Pulse Strike. Chain-locked by `STRIKE_HIT`; here we schedule the resolution at the chain's hit
-   *  frame. For the simple CPU test we resolve on press. */
+  /** Player press: Pulse Strike. Starts the swing (the graph picks the clip) and steps in toward a target in front;
+   *  the damage lands on the clip's contact frame through landStrike(). */
   strike(): boolean {
     if (this.strikeCooldown > 0) return false;
-    this.strikeChainT = 0.5;
+    this.strikeChainT = 0.9;
     this.strikeCount = (this.strikeCount + 1);
-    const idx = Math.min(2, (this.strikeCount - 1) % 3);
-    const dmg = COMBAT.strikeDamage[idx]!;
     this.strikeCooldown = COMBAT.strikeCooldown * (this.overdrive ? 1 / COMBAT.overdriveStrikeScale : 1);
-    this.resolveStrike(dmg);
+    const t = this.findTarget(COMBAT.lungeRange, Math.PI / 2.2);
+    if (t) {
+      const to = t.position.clone().sub(this.controller.pos); to.y = 0;
+      const d = to.length();
+      const yaw = Math.atan2(to.x, to.z);
+      this.controller.lunge(to, Math.max(0, Math.min(1.6, d - COMBAT.lungeStop)), 0.1, yaw);
+    }
     return true;
   }
 
-  /** Player press: Shockwave. Uses the Resonance meter; a ring from Wraith's chest knocks every enemy in radius back
-   *  and stuns them briefly. */
+  /** The nearest live enemy within `range` whose bearing is within `arc` of Wraith's facing (or of the camera's). */
+  private findTarget(range: number, arc: number): Enemy | null {
+    const forward = new THREE.Vector3(Math.sin(this.controller.yaw), 0, Math.cos(this.controller.yaw));
+    let hit: Enemy | null = null; let best = Infinity;
+    for (const e of this.enemies) {
+      if (!e.alive) continue;
+      const to = e.position.clone().sub(this.controller.pos); to.y = 0;
+      const d = to.length();
+      if (d > range) continue;
+      const dot = d < 0.01 ? 1 : to.normalize().dot(forward);
+      if (dot < Math.cos(arc)) continue;
+      const score = d * (1.6 - dot);   // prefer what is ahead over what is merely close
+      if (score < best) { best = score; hit = e; }
+    }
+    return hit;
+  }
+
+  /** The contact frame of a strike clip (or the slam frame of the shockwave), from AnimationGraph.onStrikeHit. */
+  landStrike(name: string, step: number, heavy: boolean): void {
+    if (name === 'shockwave') { this.releaseShockwave(); return; }
+    const base = COMBAT.strikeDamage[Math.max(0, Math.min(2, step))]!;
+    this.resolveStrike(Math.round(base * (heavy ? 1.15 : 1)), step, heavy);
+  }
+
+  /** Player press: Shockwave. Spends the Resonance at once; the ring fires on the slam frame of the clip
+   *  (releaseShockwave), so a Shockwave pressed with no animation graph attached resolves in the same tick. */
   shockwave(): boolean {
     if (this.resonance < COMBAT.shockwaveCost) return false;
     this.resonance -= COMBAT.shockwaveCost;
     events.emit('player:resonance', { value: this.resonance, max: COMBAT.resonanceMax });
-    const at = this.controller.pos.clone().add(new THREE.Vector3(0, 1.1, 0));
-    this.fx.ring(at, 0x8fd0ff, 0.6);
+    this.pendingShockwave = true;
+    this.pendingShockwaveAt = this.time;
+    return true;
+  }
+  private pendingShockwaveAt = 0;
+
+  /** The Shockwave lands: a ring from Wraith's feet knocks every enemy in radius back and staggers them. */
+  releaseShockwave(): void {
+    if (!this.pendingShockwave) return;
+    this.pendingShockwave = false;
+    const at = this.controller.pos.clone().add(new THREE.Vector3(0, 0.15, 0));
+    this.fx.ring(at, 0x8fd0ff, 0.7);
+    this.fx.ring(at.clone().setY(at.y + 0.9), 0xcfefff, 0.45);
+    this.fx.impact(at.clone().setY(at.y + 0.3), new THREE.Vector3(0, 1, 0), true);
+    this.hitstopMs = COMBAT.hitstopHeavyMs;
+    this.graph.freeze(COMBAT.hitstopHeavyMs * 0.6);
+    this.shakeMs = 320; this.shakeAmp = COMBAT.cameraShake * 3.2; this.shakeDir.set(0, -1, 0);
     let knocked = 0;
     for (const e of this.enemies) {
       if (!e.alive) continue;
       const dp = e.position.clone().sub(this.controller.pos);
       const d = dp.length();
       if (d > COMBAT.shockwaveRadius || d < 0.01) continue;
-      dp.y = 0; dp.multiplyScalar(COMBAT.shockwaveKnock / Math.max(1, d));
-      e.position.addScaledVector(dp.normalize(), 1.5);
-      e.hurt(2, 'player');
+      dp.y = 0;
+      e.knock(dp.normalize(), COMBAT.knockHeavy * 1.2, true);
+      e.hurt(12, 'player');
+      e.freeze(COMBAT.hitstopHeavyMs);
       knocked++;
     }
     events.emit('hit:shockwave', { at: [at.x, at.y, at.z], count: knocked });
-    return true;
   }
 
   /** Player press: Overdrive (Resonance III). Doubled strike speed + auto-parry for 6 s. */
@@ -139,35 +201,41 @@ export class Combat {
     return true;
   }
 
-  private resolveStrike(dmg: number): void {
-    const origin = this.controller.pos.clone().add(new THREE.Vector3(0, 1.1, 0));
-    const forward = new THREE.Vector3(Math.sin(this.controller.yaw), 0, Math.cos(this.controller.yaw));
-    let hit: Enemy | null = null; let bd = Infinity;
-    for (const e of this.enemies) {
-      if (!e.alive) continue;
-      const to = e.position.clone().sub(this.controller.pos); to.y = 0;
-      const d = to.length();
-      if (d > COMBAT.strikeRange) continue;
-      const dot = to.normalize().dot(forward);
-      if (dot < Math.cos(COMBAT.strikeArc)) continue;
-      if (d < bd) { bd = d; hit = e; }
-    }
-    if (hit) {
-      hit.hurt(dmg, 'player');
-      this.flashEnemies.set(hit, COMBAT.flashFrames);
-      this.resonance = Math.min(COMBAT.resonanceMax, this.resonance + COMBAT.hitResonanceGain);
-      events.emit('player:resonance', { value: this.resonance, max: COMBAT.resonanceMax });
-      this.hitstopMs = COMBAT.hitstopMs;
-      this.shakeMs = 120; this.shakeAmp = COMBAT.cameraShake;
-      this.fx.sparkBurst(hit.position.clone().add(new THREE.Vector3(0, hit.height * 0.6, 0)), 8, hit.kind === 'hound' ? 0xff6a3a : 0xcfefff);
-      void origin;
-    }
+  private resolveStrike(dmg: number, step: number, heavy: boolean): void {
+    const hit = this.findTarget(COMBAT.strikeRange, COMBAT.strikeArc);
+    if (!hit) { events.emit('combat:whiff', { step, heavy }); return; }
+    const dir = hit.position.clone().sub(this.controller.pos); dir.y = 0;
+    if (dir.lengthSq() < 1e-6) dir.set(Math.sin(this.controller.yaw), 0, Math.cos(this.controller.yaw));
+    dir.normalize();
+    const wasAlive = hit.alive;
+    hit.hurt(dmg, 'player');
+    const kill = wasAlive && !hit.alive;
+    hit.knock(dir, heavy || kill ? COMBAT.knockHeavy : COMBAT.knock, heavy || kill);
+    this.flashEnemies.set(hit, COMBAT.flashFrames);
+    this.resonance = Math.min(COMBAT.resonanceMax, this.resonance + COMBAT.hitResonanceGain);
+    events.emit('player:resonance', { value: this.resonance, max: COMBAT.resonanceMax });
+    // Hit-stop: longer on the finisher and on a kill. Both bodies hold; the camera kicks along the blow.
+    const stop = heavy || kill ? COMBAT.hitstopHeavyMs : COMBAT.hitstopMs + step * 12;
+    this.hitstopMs = stop;
+    hit.freeze(stop);
+    this.graph.freeze(stop);
+    this.shakeMs = heavy || kill ? 260 : 150;
+    this.shakeAmp = COMBAT.cameraShake * (heavy || kill ? 2.6 : 1.4);
+    this.shakeDir.copy(dir);
+    const at = hit.position.clone().add(new THREE.Vector3(0, hit.height * 0.62, 0)).addScaledVector(dir, -0.25);
+    this.fx.impact(at, dir.clone().negate(), heavy || kill);
+    this.fx.sparkBurst(at, heavy ? 22 : 12, hit.kind === 'hound' ? 0xff6a3a : 0xcfefff, dir);
+    events.emit('combat:impact', { at: [at.x, at.y, at.z], step, heavy, kill, kind: hit.kind });
+    // The last enemy of a fight falls in a short slow beat.
+    if (kill && !this.enemies.some(e => e.alive)) { this.slowLeft = 0.18; this.slowScale = 0.3; }
   }
 
   /** Called by `Play.step` once per fixed tick. Advances cooldowns, drives enemies, resolves projectile and melee
    *  hits on the player, regenerates Integrity when quiet. */
   update(dt: number): void {
     this.time += dt;
+    // A Shockwave whose slam frame never came (no clip played, or it was cut off) still lands.
+    if (this.pendingShockwave && this.time - this.pendingShockwaveAt > 0.45) this.releaseShockwave();
     if (this.strikeCooldown > 0) this.strikeCooldown -= dt;
     if (this.strikeChainT > 0) { this.strikeChainT -= dt; if (this.strikeChainT <= 0) this.strikeCount = 0; }
     this.sinceDamage += dt;
@@ -218,6 +286,7 @@ export class Combat {
 
     if (this.hitstopMs > 0) this.hitstopMs = Math.max(0, this.hitstopMs - dt * 1000);
     if (this.shakeMs > 0) this.shakeMs = Math.max(0, this.shakeMs - dt * 1000);
+    if (this.slowLeft > 0) this.slowLeft = Math.max(0, this.slowLeft - dt);
 
     this.fx.update(dt);
 
@@ -227,7 +296,7 @@ export class Combat {
         const e = this.enemies[i]!; e.root.removeFromParent(); e.dispose(); this.enemies.splice(i, 1);
       }
     }
-    void this.graph; void this.wraith;
+    void this.wraith;
   }
 
   private enemyFlash(e: Enemy, on: boolean): void {

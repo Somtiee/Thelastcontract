@@ -16,6 +16,7 @@ import type { Level } from '../Level';
 import { events } from '../../core/Events';
 import type { Interactable } from '../Interactable';
 import { makeStateAnchors, type StateAnchors } from '../StateAnchors';
+import { room, shadeCeiling, pillar, shelving, pendant, desk, windowPane } from '../kit/interior';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -30,11 +31,50 @@ export function buildOldVeyra(): OldVeyraLevel {
   // Street slab 60 × 90 m under the rooftops.
   set.box('asphalt', [-30, STREET - 0.3, -30], [30, STREET, 60]);
 
-  // Civic Records Hall (C001): a sunken flooded chamber (26 × 20 × 6 m), reached by a stair from the street.
-  set.box('brick', [-13, STREET, -14], [13, STREET + 6, 14]);          // outer shell
+  // Civic Records Hall (C001): a flooded records hall (26 × 28 × 6 m) with a real interior. The roof is walkable (the
+  // tenants' watch stands on it); the main doors are on the +Z face beside the watch stair, a service door on -X.
+  // Inside: four pillars, shelving of boxed records along both long walls, clerestory windows lit by the street's
+  // sodium lamps, pendant lamps, Sera's desk on a pallet island above the water, and the clue tables.
+  set.material('hallCeiling', mats.concrete);
+  set.material('paper', new THREE.MeshStandardMaterial({ color: 0xcfc5ad, roughness: 0.92 }), 'wood', false);
+  set.material('recordBox', new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.9 }), 'wood', false);
+  set.material('hallPane', new THREE.MeshStandardMaterial({ color: 0x0c0806, emissive: 0xff9a3c, emissiveIntensity: 0.55, roughness: 0.4 }), 'glass', false);
+  const H0 = STREET, H1 = STREET + 6.0;
+  const hallOpenings = [
+    { side: '+z' as const, a: 4.0, b: 7.2, y0: 0, y1: 3.4 },        // main doors, beside the watch stair
+    { side: '-x' as const, a: -2.2, b: -0.4, y0: 0, y1: 2.6 },      // service door
+    ...[-10, -4.5, 4.5, 10].flatMap(z => [
+      { side: '+x' as const, a: z - 1.3, b: z + 1.3, y0: 3.4, y1: 5.0 },
+      { side: '-x' as const, a: z - 1.3, b: z + 1.3, y0: 3.4, y1: 5.0 }
+    ])
+  ];
+  const hallBox = room(set, { min: [-13, H0, -14], max: [13, H1, 14], wall: 'brick', ceiling: 'hallCeiling', thick: 0.5, openings: hallOpenings });
+  for (const o of hallOpenings) if (o.y0 > 0) windowPane(set, o, { min: [-13, H0, -14], max: [13, H1, 14] }, 'hallPane', 'metal', 0.5);
   set.box('asphalt', [-12.5, STREET + 0.4, -13.5], [12.5, STREET + 0.5, 13.5]); // inner floor
-  // Interior carve-out: four short perimeter walls (already have the outer shell + inner floor; we add interior walls
-  // for readable rooms by placing thinner walls).
+  set.box('concrete', [3.8, STREET, 14], [7.4, STREET + 0.25, 15.2]);           // door step
+  set.box('concrete', [-14.2, STREET, -2.4], [-13, STREET + 0.25, -0.2]);       // service step
+  for (const [px, pz] of [[-5.5, -6], [5.5, -6], [-5.5, 6], [5.5, 6]] as const) pillar(set, px, pz, STREET + 0.5, H1 - 0.5, 0.8, 'concrete', 'metal');
+  shelving(set, { axis: 'z', at: -12.5, from: -12.5, to: -3.4, y0: STREET + 0.5, h: 3.0, face: 1, box: 'recordBox', paper: 'paper', seed: 11 });
+  shelving(set, { axis: 'z', at: -12.5, from: 1.2, to: 12.5, y0: STREET + 0.5, h: 3.0, face: 1, box: 'recordBox', paper: 'paper', seed: 23 });
+  shelving(set, { axis: 'z', at: 12.5, from: -12.5, to: -7.5, y0: STREET + 0.5, h: 3.0, face: -1, box: 'recordBox', paper: 'paper', seed: 31 });
+  shelving(set, { axis: 'z', at: 12.5, from: -2.5, to: 12.5, y0: STREET + 0.5, h: 3.0, face: -1, box: 'recordBox', paper: 'paper', seed: 47 });
+  shelving(set, { axis: 'x', at: -13.5, from: -12, to: -2.5, y0: STREET + 0.5, h: 3.4, face: 1, box: 'recordBox', paper: 'paper', seed: 53 });
+  shelving(set, { axis: 'x', at: -13.5, from: 2.5, to: 12, y0: STREET + 0.5, h: 3.4, face: 1, box: 'recordBox', paper: 'paper', seed: 59 });
+  // Sera's island: pallets above the water, her desk, a lamp and her paper.
+  set.box('wood', [1.2, STREET + 0.5, -3.8], [4.8, STREET + 1.2, -0.6]);
+  desk(set, 3.0, -2.6, STREET + 1.2, 2.0, 0.9, { paper: 'paper', lampKey: 'accent.lamp' });
+  set.box('wood', [2.6, STREET + 1.2, -1.6], [3.2, STREET + 1.65, -1.1]);       // her stool
+  // Clue tables: the design sketch (clue 4) and the tenant's diary on a crate (clue 3).
+  desk(set, 6, -5, STREET + 0.5, 1.6, 0.8, { paper: 'paper' });
+  set.box('recordBox', [-6.5, STREET + 0.5, 7.5], [-5.5, STREET + 1.3, 8.5]);
+  set.box('paper', [-6.25, STREET + 1.3, 7.8], [-5.8, STREET + 1.34, 8.15]);
+  // Loose paper floating on the water.
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.39996, r = 2 + ((i * 37) % 10);
+    const px = Math.cos(a) * r, pz = Math.sin(a) * r * 1.05;
+    set.box('paper', [px - 0.15, STREET + 1.1, pz - 0.2], [px + 0.15, STREET + 1.112, pz + 0.2], a);
+  }
+  const hallLamps = [[-3, -9], [3, -9], [-3, 0], [3, 0.5], [-3, 9], [3, 9]].map(([x, z]) => pendant(set, x!, z!, H1 - 0.5, 1.6, 'accent.lamp'));
   // Water fills the inner space to +0.6 m above floor.
   const waterTopY = STREET + 1.1;
   set.box('water', [-12.5, STREET + 0.5, -13.5], [12.5, waterTopY, 13.5]);
@@ -45,7 +85,7 @@ export function buildOldVeyra(): OldVeyraLevel {
     set.box('accent.signTeal', [vx - 0.35, STREET + 1.3, vz - 0.05], [vx + 0.35, STREET + 1.4, vz + 0.05]);
     valves.push({ pos: V(vx, STREET + 1.3, vz), id });
   }
-  // Tenants' watch entrance (street): a small booth at the Records Hall's +Z face.
+  // Tenants' watch entrance (on the hall roof): a small booth at the Records Hall's +Z face.
   set.box('wood', [-2, STREET + 6, 14], [2, STREET + 8.4, 14.4]);
   set.box('accent.lamp', [-0.3, STREET + 6.6, 14.05], [0.3, STREET + 7.4, 14.08]);
   // Service route: a side door below street level on the -X face; stair goes down to it from street +X.
@@ -133,6 +173,9 @@ export function buildOldVeyra(): OldVeyraLevel {
   const cones = new THREE.Group(); cones.name = 'lightCones.root';
   lightCones(cones, [...rooftopLamps, ...streetLamps], 6, 2.4);
   root.add(cones);
+  // Hall pendants: shorter, warmer cones that stop at the water.
+  lightCones(root, hallLamps.map(l => ({ position: l.position, color: 0xffb070 })), 3.0, 1.2).name = 'hallCones';
+  shadeCeiling(root, 'hallCeiling');
 
   // ------------------------------------------------------------- state anchors
   const anchors = makeStateAnchors(root, {
@@ -187,6 +230,7 @@ export function buildOldVeyra(): OldVeyraLevel {
     },
     interactables,
     water,
+    interiors: [hallBox],
     killY: STREET - 8,
     look: { background: PALETTE_BG, fog: PALETTE_FOG, fogDensity: 0.012, hemiSky: 0x8a96b0, hemiGround: 0x2a160e, hemi: 1.0, sun: 1.4, sunColor: 0xffc79a, exposure: 1.05, rim: 2.6, rimColor: 0x9fd4ff },
     anchors,

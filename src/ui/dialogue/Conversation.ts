@@ -12,6 +12,7 @@ import { TwoShot, yawToward } from './TwoShot';
 import { stageConversation, stageFor, type Staged } from './Stage';
 import { loadGltf } from '../../render/Assets';
 import { npcUrl } from '../../world/Npc';
+import { voice } from '../../audio/Voice';
 
 export interface ConversationOptions {
   entry?: string;
@@ -60,6 +61,7 @@ export class Conversation {
 
   constructor(private play: Play, file: import('../../content/types').DialogueFile, private opts: ConversationOptions) {
     this.runner = new DialogueRunner(file);
+    voice.prefetch(file.nodes.filter(n => n.speaker && n.line).map(n => ({ speaker: n.speaker, line: n.line })));
     this.view = new DialogueView({ advance: () => this.advance(), choose: (id) => this.choose(id) });
     this.shot = new TwoShot(play.level.collision);
     this.finished = new Promise(r => { this.done = r; });

@@ -3,6 +3,7 @@
 // and City Ledger. This is DOM-only — Tier 2 (authored camera paths in engine) is the §14.4 cut-line
 // for this prompt if time is tight. The music cue is emitted as `ending:start` for Prompt 10 to pick up.
 
+import { voice } from '../../audio/Voice';
 import './endings.css';
 import { h, prefersReducedMotion, button } from '../kit';
 import { events } from '../../core/Events';
@@ -44,7 +45,8 @@ export async function playEndingSequence(id: EndingId): Promise<void> {
     const p = h('p', { class: 'endseq-narration' }, line);
     body.append(p);
     requestAnimationFrame(() => p.classList.add('in'));
-    await wait(calm ? 0 : 1100);
+    const d = voice.say('narrator', line);
+    await wait(calm ? 0 : Math.max(1100, (d ?? 0) * 1000 + 250));
   }
 
   // Cast-state-filtered spoken lines.
@@ -56,11 +58,13 @@ export async function playEndingSequence(id: EndingId): Promise<void> {
       h('span', { class: 'ln' }, l.line));
     lines.append(li);
     requestAnimationFrame(() => li.classList.add('in'));
-    await wait(calm ? 0 : 900);
+    const d = voice.say(l.speaker, l.line, { radio: !!l.radio });
+    await wait(calm ? 0 : Math.max(900, (d ?? 0) * 1000 + 300));
   }
 
   // One tap to continue to the epilogue.
   await oneTap(root, 'Continue to the epilogue');
+  voice.stop();
 
   // Epilogue cards.
   await playEpilogue(root);

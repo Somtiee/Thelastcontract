@@ -1,124 +1,125 @@
 {
-  "route": "fallback — designed stylised figures built in code on the shared rig (no generation service, no third-party mesh)",
-  "clips": "public/assets/models/humanoid-clips.glb (idle, talk_idle1, talk_idle2, gesture1, gesture2 used)",
-  "date": "2026-12-18",
-  "npcs": [
-    {
-      "id": "sera",
-      "name": "Dr. Sera Venn",
-      "file": "public/assets/models/npc-sera.glb",
-      "bytes": 45692,
-      "triangles": 5026,
-      "primitives": 1,
-      "scale": 0.9,
-      "props": [
-        "tags",
-        "glasses",
-        "wrench"
-      ]
-    },
-    {
-      "id": "lucien",
-      "name": "Lucien Vale",
-      "file": "public/assets/models/npc-lucien.glb",
-      "bytes": 46324,
-      "triangles": 4962,
-      "primitives": 2,
-      "scale": 1,
-      "props": [
-        "cane",
-        "rings",
-        "waistcoat"
-      ]
-    },
-    {
-      "id": "ivo",
-      "name": "Ivo Sen",
-      "file": "public/assets/models/npc-ivo.glb",
-      "bytes": 46216,
-      "triangles": 4896,
-      "primitives": 2,
-      "scale": 0.97,
-      "props": [
-        "umbrella",
-        "camera",
-        "canisters"
-      ]
-    },
-    {
-      "id": "rusk",
-      "name": "Anika Rusk",
-      "file": "public/assets/models/npc-rusk.glb",
-      "bytes": 43732,
-      "triangles": 4744,
-      "primitives": 2,
-      "scale": 0.96,
-      "props": [
-        "pin"
-      ]
-    },
-    {
-      "id": "mara",
-      "name": "Mara Voss",
-      "file": "public/assets/models/npc-mara.glb",
-      "bytes": 47080,
-      "triangles": 5094,
-      "primitives": 2,
-      "scale": 1.03,
-      "props": [
-        "eyering",
-        "epaulettes"
-      ]
-    },
-    {
-      "id": "nera",
-      "name": "Nera Quill",
-      "file": "public/assets/models/npc-nera.glb",
-      "bytes": 43704,
-      "triangles": 4676,
-      "primitives": 2,
-      "scale": 0.98,
-      "props": [
-        "pendant",
-        "insignia"
-      ]
-    },
-    {
-      "id": "tamsin",
-      "name": "Tamsin Oyelaran",
-      "file": "public/assets/models/npc-tamsin.glb",
-      "bytes": 40644,
-      "triangles": 4558,
-      "primitives": 1,
-      "scale": 0.95,
-      "props": [
-        "clipboard"
-      ]
-    },
-    {
-      "id": "ledger",
-      "name": "Ledger",
-      "file": "public/assets/models/npc-ledger.glb",
-      "bytes": 45948,
-      "triangles": 4902,
-      "primitives": 2,
-      "scale": 1,
-      "props": [
-        "ledger",
-        "glasses"
-      ]
-    },
-    {
-      "id": "steward",
-      "name": "Dominion Steward",
-      "file": "public/assets/models/npc-steward.glb",
-      "bytes": 41952,
-      "triangles": 4708,
-      "primitives": 1,
-      "scale": 1,
-      "props": [
-        "openUmbrella"
-      ]
-    }
-  ]
+ "route": "fallback \u2014 designed stylised figures built in code on the shared rig (no generation service, no third-party mesh); per-NPC \"route\" overrides it (Sera: Meshy)",
+ "clips": "public/assets/models/humanoid-clips.glb (idle, talk_idle1, talk_idle2, gesture1, gesture2 used)",
+ "date": "2026-12-24",
+ "npcs": [
+  {
+   "id": "sera",
+   "name": "Dr. Sera Venn",
+   "file": "public/assets/models/npc-sera.glb",
+   "bytes": 1456120,
+   "triangles": 12602,
+   "primitives": 1,
+   "scale": 1,
+   "props": [
+    "tags",
+    "glasses",
+    "tool belt"
+   ],
+   "route": "Meshy text-to-3d + auto-rig (batch npc-proof, 24 Dec 2026), re-skinned onto the shared rig by tools/fit-meshy-npc.mjs; height 1.58 m"
+  },
+  {
+   "id": "lucien",
+   "name": "Lucien Vale",
+   "file": "public/assets/models/npc-lucien.glb",
+   "bytes": 46324,
+   "triangles": 4962,
+   "primitives": 2,
+   "scale": 1,
+   "props": [
+    "cane",
+    "rings",
+    "waistcoat"
+   ]
+  },
+  {
+   "id": "ivo",
+   "name": "Ivo Sen",
+   "file": "public/assets/models/npc-ivo.glb",
+   "bytes": 46216,
+   "triangles": 4896,
+   "primitives": 2,
+   "scale": 0.97,
+   "props": [
+    "umbrella",
+    "camera",
+    "canisters"
+   ]
+  },
+  {
+   "id": "rusk",
+   "name": "Anika Rusk",
+   "file": "public/assets/models/npc-rusk.glb",
+   "bytes": 43732,
+   "triangles": 4744,
+   "primitives": 2,
+   "scale": 0.96,
+   "props": [
+    "pin"
+   ]
+  },
+  {
+   "id": "mara",
+   "name": "Mara Voss",
+   "file": "public/assets/models/npc-mara.glb",
+   "bytes": 47080,
+   "triangles": 5094,
+   "primitives": 2,
+   "scale": 1.03,
+   "props": [
+    "eyering",
+    "epaulettes"
+   ]
+  },
+  {
+   "id": "nera",
+   "name": "Nera Quill",
+   "file": "public/assets/models/npc-nera.glb",
+   "bytes": 43704,
+   "triangles": 4676,
+   "primitives": 2,
+   "scale": 0.98,
+   "props": [
+    "pendant",
+    "insignia"
+   ]
+  },
+  {
+   "id": "tamsin",
+   "name": "Tamsin Oyelaran",
+   "file": "public/assets/models/npc-tamsin.glb",
+   "bytes": 40644,
+   "triangles": 4558,
+   "primitives": 1,
+   "scale": 0.95,
+   "props": [
+    "clipboard"
+   ]
+  },
+  {
+   "id": "ledger",
+   "name": "Ledger",
+   "file": "public/assets/models/npc-ledger.glb",
+   "bytes": 45948,
+   "triangles": 4902,
+   "primitives": 2,
+   "scale": 1,
+   "props": [
+    "ledger",
+    "glasses"
+   ]
+  },
+  {
+   "id": "steward",
+   "name": "Dominion Steward",
+   "file": "public/assets/models/npc-steward.glb",
+   "bytes": 41952,
+   "triangles": 4708,
+   "primitives": 1,
+   "scale": 1,
+   "props": [
+    "openUmbrella"
+   ]
+  }
+ ]
 }

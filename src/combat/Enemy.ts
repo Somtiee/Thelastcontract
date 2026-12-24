@@ -1,5 +1,8 @@
 // Enemy: a machine with a readable state machine. Every enemy exposes `capsule` (centre, radius, half-height) for
-// hit tests, a `telegraph` on 0..1 that the HUD and SFX read, and a `die()` callback. Collapsing is a 1 s fade.
+// hit tests, a `telegraph` on 0..1 that the HUD and SFX read, and a `die()` callback.
+// A hit freezes the body for the hit-stop (it shudders in place), then knocks it back along the blow with a recoil
+// tilt that springs back. A kill throws the body: frames and hounds topple over backwards and slide, drones drop
+// and spin into the ground; then they sink away.
 //
 // Kinds (bible §8.3):
 //   • warden-drone: hovers and strafes; procedure beam, 0.6 s tell, 3 hits.
@@ -9,6 +12,8 @@
 
 import * as THREE from 'three';
 import { events } from '../core/Events';
+
+const _tq = new THREE.Quaternion();
 
 export type EnemyKind = 'warden-drone' | 'warden-frame' | 'hound' | 'warden-sentinel' | 'mara-duel';
 export type Faction = 'warden' | 'hound' | 'player' | 'duel';
@@ -146,6 +151,14 @@ export class Enemy {
   private pickedFoeId: string | null = null;
   private dieT = 0;
   private strikeFired = false;
+  private frozen = 0;
+  private readonly knockVel = new THREE.Vector3();
+  private recoil = 0;
+  private recoilV = 0;
+  private spin = 0;
+  private fallAxis = new THREE.Vector3(1, 0, 0);
+  private groundY = 0;
+  private toppled = 0;
 
   constructor(p: EnemyParams) {
     this.id = p.id;
@@ -159,7 +172,10 @@ export class Enemy {
     this.home = (p.home ?? p.position).clone();
     this.arena = p.arena ?? null;
     this.root.position.copy(this.position);
-    const hpByKind: Record<EnemyKind, number> = { 'warden-drone': 3, 'warden-frame': 6, 'hound': 5, 'warden-sentinel': 10, 'mara-duel': 12 };
+    // Health on the same scale as every damage number (Pulse Strike 8 / 10 / 14, a beam 18): a drone takes about three
+    // strikes, a Frame about six, a Hound five, a Sentinel ten, Mara's shell twelve (bible §8.3). (Before Dec 2026 these
+    // were hit counts against damage in tens, so every strike killed outright.)
+    const hpByKind: Record<EnemyKind, number> = { 'warden-drone': 26, 'warden-frame': 60, 'hound': 50, 'warden-sentinel': 100, 'mara-duel': 120 };
     this.hp = this.maxHp = hpByKind[p.kind];
     this.getTarget = p.getTarget;
     this.getFoes = p.getFoes;
@@ -191,6 +207,18 @@ export class Enemy {
     return best;
   }
 
+  /** Hold still for the hit-stop (`ms`). */
+  freeze(ms: number): void { this.frozen = Math.max(this.frozen, ms / 1000); }
+
+  /** Knock back along `dir` (horizontal) at `power` m/s, with a recoil tilt; heavy blows lift drones. */
+  knock(dir: THREE.Vector3, power: number, heavy: boolean): void {
+    if (this.kind === 'mara-duel') power *= 0.3;
+    this.knockVel.set(dir.x, 0, dir.z).normalize().multiplyScalar(power);
+    this.recoilV += heavy ? 9 : 5.5;
+    if (this.kind === 'warden-drone') this.spin += heavy ? 14 : 7;
+    this.fallAxis.set(dir.z, 0, -dir.x).normalize();   // topple away from the blow
+  }
+
   /** Apply damage. `source` is the faction of the attacker; it attributes the kill. */
   hurt(dmg: number, source: Faction = 'player'): void {
     if (!this.alive) return;
@@ -211,7 +239,7 @@ export class Enemy {
       void source;
       return;
     }
-    events.emit('hit:land', { who: this.id, kind: 'enemy', damage: dmg, at: [this.position.x, this.position.y + this.height * 0.5, this.position.z] });
+    events.emit('hit:land', { who: this.id, kind: 'enemy', damage: dmg, at: [this.position.x, this.position.y + this.height * 0.5, this.position.z], by: source });
     if (this.hp <= 0) {
       this.phase = 'die'; this.dieT = 0;
       events.emit('enemy:defeated', { kind: this.kind, at: [this.position.x, this.position.y + this.height * 0.5, this.position.z] });
@@ -222,13 +250,21 @@ export class Enemy {
   }
 
   update(dt: number): void {
-    if (this.phase === 'die') {
-      this.dieT += dt;
-      const k = Math.max(0, 1 - this.dieT);
-      this.root.scale.setScalar(Math.max(0.001, k));
-      this.root.rotation.y += dt * 2;
+    if (this.phase === 'die') { this.updateDeath(dt); return; }
+    // Hit-stop: shudder in place.
+    if (this.frozen > 0) {
+      this.frozen -= dt;
+      this.root.position.set(this.position.x + (Math.random() - 0.5) * 0.06, this.position.y + (Math.random() - 0.5) * 0.03, this.position.z + (Math.random() - 0.5) * 0.06);
       return;
     }
+    // Knockback slides and decays; the recoil tilt springs back.
+    if (this.knockVel.lengthSq() > 1e-4) {
+      this.position.addScaledVector(this.knockVel, dt);
+      this.knockVel.multiplyScalar(Math.exp(-dt * 7));
+    }
+    this.recoilV += (-this.recoil * 90 - this.recoilV * 11) * dt;
+    this.recoil += this.recoilV * dt;
+    this.spin *= Math.exp(-dt * 4);
     this.phaseT += dt;
     if (this.cool > 0) this.cool -= dt;
     if (this.phase === 'hurt' && this.phaseT > 0.12) this.phase = 'approach';
@@ -289,7 +325,36 @@ export class Enemy {
     }
 
     this.root.position.copy(this.position);
+    if (Math.abs(this.recoil) > 1e-3) this.root.rotateX(-this.recoil * 0.5);
+    if (Math.abs(this.spin) > 0.05) this.root.rotateY(this.spin * 0.05);
     this.setTelegraphVisual();
+  }
+
+  /** A thrown body: topple (or drop) along the last blow, slide, then sink into the ground and go. */
+  private updateDeath(dt: number): void {
+    if (this.dieT === 0) this.groundY = this.position.y;
+    this.dieT += dt;
+    if (this.frozen > 0) { this.frozen -= dt; return; }
+    this.position.addScaledVector(this.knockVel, dt);
+    this.knockVel.multiplyScalar(Math.exp(-dt * 3.5));
+    const k = Math.min(1, this.dieT / 0.55);
+    const ease = 1 - (1 - k) * (1 - k);
+    this.root.position.copy(this.position);
+    if (this.kind === 'warden-drone') {
+      // Drop to the deck and keep spinning, then roll still.
+      const fall = Math.min(1, this.dieT / 0.45);
+      this.root.position.y = this.groundY - Math.min(this.groundY - 0.35, 0.9) * fall * fall;
+      this.root.rotation.y += dt * (14 * (1 - k) + 1);
+      this.root.rotation.z = ease * 1.2;
+    } else {
+      // Topple about the feet, away from the blow, to flat on the ground.
+      const target = ease * (Math.PI / 2) * 0.96;
+      this.root.quaternion.premultiply(_tq.setFromAxisAngle(this.fallAxis, target - this.toppled));
+      this.toppled = target;
+    }
+    // Sink and shrink over the last half-second.
+    const sink = Math.max(0, (this.dieT - 1.2) / 0.5);
+    if (sink > 0) { this.root.position.y -= sink * 0.6; this.root.scale.setScalar(Math.max(0.001, 1 - sink)); }
   }
 
   private setTelegraphVisual(): void {
@@ -298,7 +363,7 @@ export class Enemy {
     m.emissiveIntensity = 0.3 + this.telegraph * 3.0;
   }
 
-  get removable(): boolean { return this.phase === 'die' && this.dieT >= 1; }
+  get removable(): boolean { return this.phase === 'die' && this.dieT >= 1.7; }
 
   dispose(): void {
     this.root.traverse(o => {

@@ -32,8 +32,9 @@ export function buildSpire(): SpireLevel {
     const cx = CENT[0] + Math.cos((a + a1) / 2) * RAD, cz = CENT[1] + Math.sin((a + a1) / 2) * RAD;
     set.box('concrete', [cx - 1.8, y0, cz - 1.8], [cx + 1.8, (y0 + y1) / 2 + 0.1, cz + 1.8]);
   }
-  // Central column (bone-white marble).
-  set.box('accent.bone', [-1.0, 0, -1.0], [1.0, 20, 1.0]);
+  // Central column (bone-white marble). Registered here so it is lit like stone rather than glowing flat.
+  set.material('column', new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.32, metalness: 0.05 }), 'concrete');
+  set.box('column', [-1.0, 0, -1.0], [1.0, 20, 1.0]);
 
   // Three landing arenas as wider circular slabs.
   for (const [y, r] of [[4, 11], [10, 11], [16, 11]] as const) {
@@ -45,26 +46,62 @@ export function buildSpire(): SpireLevel {
   }
 
   // ------------------------------------------------------------- Crown Chamber at the top (+20 m)
+  // Dec 2026: a closed chamber (it was an open ring of posts with rain falling in). A drum wall of 48 panels with
+  // tall night-blue windows and a doorway facing +Z, bone-marble ribs with gold sconces, a stepped coffered dome
+  // with an oculus, and a marble floor with gold radial inlay. The marble is lit, not glowing: only the inlay, the
+  // sconces and the core's seams emit.
   const T = 20;
-  // Circular chamber floor, radius 10, with gold radial trim.
+  set.material('marble', new THREE.MeshStandardMaterial({ color: 0xe6dfd2, roughness: 0.32, metalness: 0.05 }), 'concrete');
+  set.material('spireDome', new THREE.MeshStandardMaterial({ color: 0x141a2c, roughness: 0.7, metalness: 0.1 }), 'concrete');
+  set.material('nightPane', new THREE.MeshStandardMaterial({ color: 0x05070e, emissive: 0x2a3c6a, emissiveIntensity: 0.6, roughness: 0.2 }), 'glass', false);
+  const ring = (key: string, R: number, y0: number, y1: number, depth: number, n: number, skip?: (i: number) => boolean) => {
+    const w = (2 * Math.PI * R) / n + 0.08;
+    for (let i = 0; i < n; i++) {
+      if (skip?.(i)) continue;
+      const a = ((i + 0.5) / n) * Math.PI * 2, cx = Math.cos(a) * R, cz = Math.sin(a) * R;
+      set.box(key, [cx - w / 2, y0, cz - depth / 2], [cx + w / 2, y1, cz + depth / 2], -a - Math.PI / 2);
+    }
+  };
+  // Floor: marble disc (radial tiles) with gold inlay spokes and a gold ring.
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * Math.PI * 2, a1 = ((i + 1) / 48) * Math.PI * 2;
     const cx = Math.cos((a + a1) / 2) * 7.5, cz = Math.sin((a + a1) / 2) * 7.5;
-    set.box('accent.bone', [cx - 1.7, T - 0.2, cz - 1.7], [cx + 1.7, T, cz + 1.7]);
+    set.box('marble', [cx - 1.7, T - 0.2, cz - 1.7], [cx + 1.7, T, cz + 1.7]);
   }
-  // Crownfall core: a tall dormant cylinder on a gold plinth at the centre.
-  set.box('accent.gold', [-1.5, T, -1.5], [1.5, T + 0.6, 1.5]);
-  set.box('accent.bone', [-0.9, T + 0.6, -0.9], [0.9, T + 5.2, 0.9]);
-  // Shard socket: a slim open slot on top.
-  set.box('accent.gold', [-0.3, T + 5.2, -0.1], [0.3, T + 5.4, 0.1]);
-
-  // Chamber walls/panels (night blue fringes).
+  set.box('marble', [-6, T - 0.2, -6], [6, T, 6]);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
-    const cx = Math.cos(a) * 9.5, cz = Math.sin(a) * 9.5;
-    set.box('concrete', [cx - 0.3, T, cz - 0.3], [cx + 0.3, T + 6.0, cz + 0.3]);
+    set.box('accent.gold', [Math.cos(a) * 6 - 2.2, T, Math.sin(a) * 6 - 0.03], [Math.cos(a) * 6 + 2.2, T + 0.012, Math.sin(a) * 6 + 0.03], -a);
   }
-  rail(set, -9.8, T, -1.0, 1.0, 'metal');       // minimal rail segments; purely decorative
+  ring('accent.gold', 3.2, T, T + 0.012, 0.08, 32);
+  ring('accent.gold', 9.0, T, T + 0.012, 0.08, 48);
+  // Crownfall core: a tall dormant cylinder on a gold plinth at the centre, with lit seams.
+  set.box('accent.gold', [-1.5, T, -1.5], [1.5, T + 0.6, 1.5]);
+  set.box('marble', [-0.9, T + 0.6, -0.9], [0.9, T + 5.2, 0.9]);
+  for (const y of [1.6, 2.9, 4.2]) set.box('accent.bone', [-0.93, T + y, -0.93], [0.93, T + y + 0.05, 0.93]);
+  // Shard socket: a slim open slot on top.
+  set.box('accent.gold', [-0.3, T + 5.2, -0.1], [0.3, T + 5.4, 0.1]);
+  // The drum: 48 panels, windows in every fourth, a doorway at +Z (panels 11–12).
+  const RW = 10.2, door = (i: number) => i === 11 || i === 12;
+  ring('spireDome', RW, T, T + 9, 0.5, 48, i => i % 4 === 2 || door(i));
+  ring('spireDome', RW, T, T + 1.2, 0.5, 48, i => i % 4 !== 2);
+  ring('nightPane', RW, T + 1.2, T + 7.2, 0.1, 48, i => i % 4 !== 2);
+  ring('spireDome', RW, T + 7.2, T + 9, 0.5, 48, i => i % 4 !== 2);
+  ring('spireDome', RW, T + 3.6, T + 9, 0.5, 48, i => !door(i));
+  // Ribs: bone marble pilasters between the windows, each with a gold sconce.
+  for (let i = 0; i < 12; i++) {
+    const a = ((i * 4 + 0.5) / 48) * Math.PI * 2;
+    if (i === 3) continue;   // the doorway
+    const cx = Math.cos(a) * 9.75, cz = Math.sin(a) * 9.75;
+    set.box('marble', [cx - 0.3, T, cz - 0.3], [cx + 0.3, T + 9, cz + 0.3], -a);
+    const sx = Math.cos(a) * 9.35, sz = Math.sin(a) * 9.35;
+    set.box('accent.gold', [sx - 0.18, T + 3.0, sz - 0.08], [sx + 0.18, T + 3.5, sz + 0.08], -a - Math.PI / 2);
+  }
+  // Dome: stepped coffers closing to an oculus ringed in gold.
+  set.material('spireCeiling', new THREE.MeshStandardMaterial({ color: 0x10162a, roughness: 0.8 }), 'concrete');
+  for (let k = 0; k < 6; k++) ring('spireCeiling', 10.4 - k * 1.45, T + 9 + k * 0.75, T + 9.75 + k * 0.75, 1.9, 48);
+  ring('accent.gold', 2.9, T + 13.4, T + 13.6, 0.25, 32);
+  const chamberBox = new THREE.Box3(new THREE.Vector3(-10.5, T - 0.3, -10.5), new THREE.Vector3(10.5, T + 13.5, 10.5));
 
   // ------------------------------------------------------------- lamps
   const spireLamps = [
@@ -79,6 +116,7 @@ export function buildSpire(): SpireLevel {
   const cones = new THREE.Group(); cones.name = 'lightCones.root';
   lightCones(cones, spireLamps, 6, 2.4);
   root.add(cones);
+  const shade = root.getObjectByName('spireCeiling') as THREE.Mesh | undefined; if (shade) shade.castShadow = false;
 
   const anchors = makeStateAnchors(root, {
     lamps: { group: cones, kind: 'lamps' },
@@ -109,6 +147,7 @@ export function buildSpire(): SpireLevel {
     },
     interactables,
     water: [],
+    interiors: [chamberBox],
     killY: -8,
     look: { background: 0x060814, fog: 0x080c18, fogDensity: 0.016, hemiSky: 0x7a90c0, hemiGround: 0x0b1020, hemi: 1.0, sun: 0.9, sunColor: 0xeae0c8, exposure: 1.0, rim: 2.6, rimColor: 0xD8B25A },
     anchors,

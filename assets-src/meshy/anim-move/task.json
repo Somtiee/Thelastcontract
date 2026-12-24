@@ -1,0 +1,39 @@
+{
+  "job": "anim-move",
+  "batch": "anim1",
+  "kind": "animate",
+  "task_id": "01a2a8ee-3695-7479-931d-bd5329c01981",
+  "request": {
+    "rig_task_id": "01a2a8ed-e771-7734-8dbe-cfcc1699cfc2",
+    "action_ids": [
+      0,
+      16,
+      30,
+      156,
+      509,
+      429,
+      466,
+      502,
+      178,
+      138
+    ]
+  },
+  "actions": [
+    "Idle",
+    "Run Fast",
+    "Casual Walk",
+    "Stand Dodge",
+    "Lean Forward Sprint",
+    "Parkour Vault",
+    "Regular Jump",
+    "Fall 1",
+    "Hit Reaction",
+    "Block1"
+  ],
+  "created": "2026-12-24T16:41:53.765Z",
+  "credits_estimate": 30,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T16:43:52.957Z",
+  "consumed_credits": 30,
+  "bytes": 8346700
+}

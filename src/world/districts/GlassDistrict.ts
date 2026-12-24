@@ -3,6 +3,7 @@
 // duel). Palette: cyan, white, steel. Bible §3.5, §5.7, §5.8.
 
 import * as THREE from 'three';
+import { room, shadeCeiling } from '../kit/interior';
 import { BlockSet, registerMaterials, makeMaterials, buildingModule, lamps, rail, skyline, skylineWindows, lightCones, sign, stair } from '../kit/kit';
 import { CollisionWorld } from '../Collision';
 import type { Level } from '../Level';
@@ -46,15 +47,47 @@ export function buildGlassDistrict(): GlassLevel {
   for (const x of [-16, -24, -32, -40]) { set.box('concrete', [x - 0.3, 0, -0.3], [x + 0.3, BRY - 0.2, 0.3]); }
 
   // ------------------------------------------------------------- Rusk's office (top of the atrium at +Y)
-  // A room 12 × 12 at +10 m sitting above the atrium, reached by a flight of stairs from the -X gallery.
+  // A room 12 × 12 at +10 m above the atrium, reached by a flight of stairs from the -X gallery and a short landing to
+  // its door (Dec 2026: the stair used to end 4 m short, and the room had no roof, so it rained on her desk). Glass
+  // walls in steel frames, a ceiling with light panels, her desk and chair, two visitors' chairs, a wall of filing
+  // cabinets, a continuity map screen, and a credenza.
+  set.material('officeCeiling', new THREE.MeshStandardMaterial({ color: 0x4a5866, roughness: 0.7, metalness: 0.1 }), 'concrete');
+  set.material('steel', new THREE.MeshStandardMaterial({ color: 0x2b3440, roughness: 0.35, metalness: 0.8 }), 'metal');
+  set.material('leather', new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: 0.55 }), 'wood');
   stair(set, [-A + 2, 6.2, 0], 2, 10, 0.4, 0.4, 'concrete');
-  set.box('concrete', [AX - 6, 10.0, AZ - 6], [AX + 6, 10.3, AZ + 6]);
-  set.box('glass', [AX - 6, 10.3, AZ - 6], [AX + 6, 13.0, AZ - 5.95]);
-  set.box('glass', [AX - 6, 10.3, AZ + 5.95], [AX + 6, 13.0, AZ + 6]);
-  set.box('glass', [AX - 6, 10.3, AZ - 6], [AX - 5.95, 13.0, AZ + 6]);
-  set.box('glass', [AX + 5.95, 10.3, AZ - 6], [AX + 6, 13.0, AZ + 6]);
-  // Rusk's desk.
-  set.box('wood', [AX - 1.2, 10.3, AZ - 0.6], [AX + 1.2, 11.1, AZ + 0.6]);
+  set.box('concrete', [-A + 2, 10.0, 3.6], [AX - 6, 10.3, 5.8]);                        // landing to the door
+  set.box('concrete', [AX - 6, 10.0, AZ - 6], [AX + 6, 10.3, AZ + 6]);                   // floor
+  const officeBox = room(set, {
+    min: [AX - 6, 10.3, AZ - 6], max: [AX + 6, 13.6, AZ + 6], wall: 'glass', ceiling: 'officeCeiling', thick: 0.12,
+    openings: [{ side: '-x', a: 3.8, b: 5.6, y0: 0, y1: 2.4 }]
+  });
+  // Steel frame: corner posts, mullions every 2 m and a head rail.
+  for (const x of [-6, -4, -2, 0, 2, 4, 6]) for (const z of [-6, 6]) set.box('steel', [x - 0.05, 10.3, z - 0.06], [x + 0.05, 13.48, z + 0.06]);
+  for (const z of [-4, -2, 0, 2]) for (const x of [-6, 6]) set.box('steel', [x - 0.06, 10.3, z - 0.05], [x + 0.06, 13.48, z + 0.05]);
+  for (const z of [-6, 6]) set.box('steel', [-6, 13.3, z - 0.08], [6, 13.48, z + 0.08]);
+  for (const x of [-6, 6]) set.box('steel', [x - 0.08, 13.3, -6], [x + 0.08, 13.48, 6]);
+  // Ceiling light panels.
+  for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3]] as const) set.box('accent.white', [x - 1.0, 13.44, z - 0.5], [x + 1.0, 13.47, z + 0.5]);
+  // Her desk: a heavy wood slab on steel, a lamp, the papers squared to its edge; her chair behind it.
+  set.box('wood', [AX - 1.4, 11.06, AZ - 0.7], [AX + 1.4, 11.14, AZ + 0.7]);
+  set.box('steel', [AX - 1.3, 10.3, AZ - 0.6], [AX - 1.15, 11.06, AZ + 0.6]);
+  set.box('steel', [AX + 1.15, 10.3, AZ - 0.6], [AX + 1.3, 11.06, AZ + 0.6]);
+  set.box('accent.amber', [AX + 0.8, 11.42, AZ - 0.5], [AX + 1.1, 11.46, AZ - 0.3]);
+  set.box('steel', [AX + 0.93, 11.14, AZ - 0.43], [AX + 0.97, 11.42, AZ - 0.39]);
+  set.box('leather', [AX - 0.35, 10.3, AZ - 1.6], [AX + 0.35, 10.78, AZ - 1.0]);
+  set.box('leather', [AX - 0.35, 10.78, AZ - 1.68], [AX + 0.35, 11.7, AZ - 1.55]);
+  for (const x of [-0.9, 0.9]) {
+    set.box('leather', [x - 0.3, 10.3, AZ + 1.3], [x + 0.3, 10.75, AZ + 1.85]);
+    set.box('leather', [x - 0.3, 10.75, AZ + 1.8], [x + 0.3, 11.4, AZ + 1.9]);
+  }
+  // Filing cabinets along the -Z wall, a map screen above them, a credenza on +X.
+  for (let x = -5.6; x < 5.2; x += 0.9) {
+    set.box('steel', [x, 10.3, AZ - 5.88], [x + 0.85, 11.6, AZ - 5.25]);
+    for (const y of [10.6, 11.0, 11.4]) set.box('metal', [x + 0.3, y, AZ - 5.26], [x + 0.55, y + 0.04, AZ - 5.22]);
+  }
+  set.box('steel', [-3.2, 11.9, AZ - 5.9], [3.2, 13.1, AZ - 5.82]);
+  set.box('accent.cyan', [-3.0, 12.0, AZ - 5.83], [3.0, 13.0, AZ - 5.81]);
+  set.box('wood', [AX + 5.2, 10.3, -2.5], [AX + 5.88, 11.1, 2.5]);
 
   // ------------------------------------------------------------- Night Division hangar tower (-X), climb + landing deck
   const HX = -50, HZ = 0;
@@ -89,6 +122,7 @@ export function buildGlassDistrict(): GlassLevel {
   skylineWindows(root, [0, 0], 100, 40, 0x7FD8FF, 1.4, 17);
   const cones = new THREE.Group(); cones.name = 'lightCones.root';
   lightCones(cones, gstLamps, 7, 2.8);
+  shadeCeiling(root, 'officeCeiling');
   root.add(cones);
 
   const anchors = makeStateAnchors(root, {
@@ -129,6 +163,7 @@ export function buildGlassDistrict(): GlassLevel {
     },
     interactables,
     water: [],
+    interiors: [officeBox],
     killY: -10,
     look: { background: 0x0a0f18, fog: 0x0e1420, fogDensity: 0.012, hemiSky: 0x6390b4, hemiGround: 0x101a24, hemi: 1.0, sun: 1.1, sunColor: 0xcde6ff, exposure: 1.0, rim: 2.8, rimColor: 0x7FD8FF },
     anchors,

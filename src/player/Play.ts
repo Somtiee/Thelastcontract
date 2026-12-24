@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import './play.css';
 import { events } from '../core/Events';
+import { ambience } from '../audio/Ambience';
 import { settings } from '../core/Settings';
 import type { Input } from '../core/Input';
 import type { RendererBundle } from '../render/Renderer';
@@ -51,6 +52,9 @@ export class Play {
   private visualPos = new THREE.Vector3();
   private popOffset = new THREE.Vector3();
   private combatUntil = 0;
+  private readonly kick = new THREE.Vector3();
+  private readonly kickVel = new THREE.Vector3();
+  private fovPunch = 0;
   private steps = 0;
   private pendingInput: { step: number; at: number } | null = null;
   /** Input latency of the last movement press: simulation steps from the event to the step that used it, and ms. */
@@ -128,6 +132,17 @@ export class Play {
     for (const it of level.interactables) this.offs.push(this.interactions.register(it));
 
     wraith.graph.onFootstep = (foot, speed) => events.emit('player:footstep', { surface: this.surface(), foot, speed });
+    // Strikes land on their contact frame; the Shockwave on its slam frame.
+    wraith.graph.onStrikeHit = h => this.combat.landStrike(h.name, h.step, h.heavy);
+    wraith.graph.onSwing = (name, heavy) => events.emit('combat:swing', { name, heavy });
+    this.offs.push(events.on('combat:impact', ({ heavy, kill }) => {
+      // Camera kick along the blow (a spring), and a short lens punch.
+      const k = (heavy || kill ? 0.16 : 0.075) * (settings.get().cameraShake ? 1 : 0.25);
+      this.kickVel.addScaledVector(this.combat.shakeDir, k * 22);
+      this.kickVel.y -= k * 10;
+      this.fovPunch = heavy || kill ? -4.5 : -2;
+    }));
+    this.offs.push(events.on('hit:shockwave', () => { this.kickVel.y -= 3.2; this.fovPunch = 6; }));
     this.offs.push(
       events.on('input:action', ({ action, pressed }) => {
         if (!pressed) return;
@@ -166,6 +181,7 @@ export class Play {
     const [level, wraith] = await Promise.all([levelP, Wraith.load(r.renderer)]);
     const play = new Play(r, input, level, wraith);
     play.levelName = levelName;
+    events.emit('level:enter', { name: levelName });
     // Meshy city dressing, the Spire landmark and the enemy bodies load 1.5 s after the session starts, so they never
     // compete with the first playable frame; a session disposed before then skips them.
     setTimeout(() => {
@@ -196,6 +212,8 @@ export class Play {
   private async setupWeather(): Promise<void> {
     const { Rain } = await import('../render/Weather');
     this.rain = new Rain('medium');
+    this.rain.interiors = this.level.interiors ?? [];
+    this.rain.density = this.level.rainDensity ?? 1;
     this.scene.add(this.rain.mesh);
   }
 
@@ -428,7 +446,8 @@ export class Play {
 
     this.wraith.update(dt, {
       speed: c.horizontalSpeed(), grounded: c.grounded, vy: c.vel.y, mode: c.mode,
-      gliding: c.gliding, vaultProgress: c.vaultProgress(), fallSpeed: Math.max(0, -c.vel.y)
+      gliding: c.gliding, vaultProgress: c.vaultProgress(), fallSpeed: Math.max(0, -c.vel.y),
+      combat: !!this.encounters.active || c.time < this.combatUntil
     });
 
     // Step-ups move the capsule at once; the body eases over the difference (≈60 ms).
@@ -445,7 +464,11 @@ export class Play {
 
     this.fallGuard(dt);
     this.level.update?.(dt, c.time);
+    // Indoors (a roofed interior): the ambience muffles the street and brings up the room.
+    const head = this._head.set(c.pos.x, c.pos.y + 1.2, c.pos.z);
+    ambience.setIndoor(!!this.level.interiors?.some(b => b.containsPoint(head)));
   }
+  private _head = new THREE.Vector3();
 
   /** Per rendered frame: mouse look, interpolated body, camera, interaction focus. */
   view(alpha: number, dt: number, readMouse = true): void {
@@ -492,11 +515,20 @@ export class Play {
     }
     this.rain?.update(dt, this.r.camera);
 
-    // Camera shake honours the setting.
+    // Camera: a spring kick along the last blow, plus a decaying shake; both honour the setting.
+    this.kickVel.addScaledVector(this.kick, -260 * dt).multiplyScalar(Math.exp(-22 * dt));
+    this.kick.addScaledVector(this.kickVel, dt);
+    this.r.camera.position.add(this.kick);
     if (this.combat.shakeMs > 0 && settings.get().cameraShake) {
-      const s = this.combat.shakeAmp * (this.combat.shakeMs / 200);
-      this.r.camera.position.x += (Math.random() * 2 - 1) * s * 0.08;
-      this.r.camera.position.y += (Math.random() * 2 - 1) * s * 0.08;
+      const s = this.combat.shakeAmp * Math.min(1, this.combat.shakeMs / 160);
+      this.r.camera.position.x += (Math.random() * 2 - 1) * s * 0.22;
+      this.r.camera.position.y += (Math.random() * 2 - 1) * s * 0.22;
+      this.r.camera.position.z += (Math.random() * 2 - 1) * s * 0.12;
+    }
+    if (Math.abs(this.fovPunch) > 0.02) {
+      this.r.camera.fov += this.fovPunch;
+      this.r.camera.updateProjectionMatrix();
+      this.fovPunch *= Math.exp(-14 * dt);
     }
     // HUD objective distance.
     const d = this.missions.distanceToMarker();

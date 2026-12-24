@@ -1211,3 +1211,92 @@ node tools/trailer/audio.mjs <cut>
 node tools/trailer/edit.mjs <cut>
 node tools/trailer/check.mjs <cut>
 ```
+
+---
+
+# HANDOFF: Post-jam update 1 (player feedback, 24 Dec 2026)
+
+**Branch**: `claude/sharp-faraday-zdmre5`. **Not deployed.** The live release is still 8b66a95e. Deploying needs the creator's yes.
+
+A player's review (and the creator's notes) listed four problems:
+- no scene music, and nothing in the air but rain;
+- weak combat animation and hits;
+- unfinished places: Sera's hall had no walls, and rain fell indoors;
+- no voices.
+
+## What was built
+
+### Sound
+**Nobody has listened to any of this yet.** Every level below was measured, not heard.
+
+- **Score** (`src/audio/Music.ts`, `tools/music/`).
+  - 12 cues synthesised offline in numpy. No samples and no service.
+    - title;
+    - a talk underscore;
+    - five district themes, each with a combat stem that stays in sync and fades in during fights;
+    - the Mara duel;
+    - the finale reveal sting;
+    - one cue per ending.
+  - District loops are decoded and looped at sample level. Other cues stream from a media element through the music bus.
+  - Every base stem is mastered to −18 LUFS. Manifest: `src/content/music.json`.
+  - `score.install()` (the old procedural score) is no longer called in the game. `Score.ts` stays for the trailer tools.
+- **Ambience** (`src/audio/Ambience.ts`).
+  - Each district has its own soundscape, built live from noise buffers of coprime lengths (rain, wind, city, canal, room tone).
+  - The Underline has a crowd bed, and the Velvet Lock a club bed. Both are built from the game's own voice lines (`tools/music/crowd.py`).
+  - Spot sounds on random clocks: siren, tram bell, passing car, train under the slab, drips, the Directorate's PA chime, thunder, gusts.
+  - Indoors (`Level.interiors`), the street goes through a 650 Hz low-pass and the room tone comes up.
+- **Barks** (`src/ui/Barks.ts`).
+  - Wraith speaks on events, at a set chance with a shared 14 s cooldown.
+  - In districts, passers-by, tenants, stewards and the broadcast speak every 28–58 s when their `when` holds.
+  - Each bark shows as a subtitle.
+- **Master chain** (`AudioManager`): glue compressor, make-up gain, a limiter at −1.5 dB, then a soft clip with a ceiling at 0.95.
+- **Measured in the game's own output** (master-bus tap, dev builds only):
+
+  | Scene | Loudness |
+  |---|---|
+  | Exploring | −16.6 to −17.8 LUFS |
+  | Fights | −13.1 to −15.2 LUFS |
+  | Dialogue | −13.5 to −15.6 LUFS |
+  | Underline street | −17.8 LUFS |
+
+  Peaks are at or below −0.4 dBFS.
+
+### Combat
+- Meshy-rigged motion (batch anim1), retargeted onto the shared rig.
+- A three-hit chain with a lunge.
+- Contact-frame hit-stop, knockback and toppling deaths.
+- Spark streaks, impact flash, ring and light.
+- Camera kick and FOV punch; slow motion on the last kill.
+- Layered strike foley.
+
+### Environments
+Four real rooms, each with walls, ceiling, shelving and pendants:
+- the Civic Records Hall (Sera);
+- the Velvet Lock;
+- Rusk's office;
+- the Crown Chamber.
+
+Rain is culled inside each room's box (`Level.interiors`), and rain density is set per district. Sera's body is now a Meshy model (batch npc-proof, 20 credits), re-skinned onto the shared rig by `tools/fit-meshy-npc.mjs`.
+
+### Voices
+- 260 lines voiced locally with Kokoro-82M (Apache-2.0); one voice per speaker in `tools/voice/cast.json`.
+- Conversations, the endings and the barks play them.
+- Music and ambience duck under the voice.
+- The hollow and the broadcast go through a radio filter.
+
+## What passes
+- `npm run verify`: 148/148, budget 50.3 of 120 MiB, secret and URL scans clean.
+- Smoke: see the commit message.
+
+## Deferred
+- **Creator listening pass.** Nobody has listened yet to:
+  - the score;
+  - the ambience;
+  - the voices: the casting picks are still the creator's call;
+  - the combat foley.
+
+  The samples were sent in the session.
+- **Meshy npc-cast** (8 NPC bodies + rigs, 160 credits) is defined in `tools/meshy-batches.json` but not run: it waits for the creator's yes. After it runs:
+  - `node tools/fit-meshy-npc.mjs <id>` for each NPC;
+  - `node tools/shoot-portraits.mjs`.
+- Portraits still show the code-built Sera.

@@ -1,0 +1,18 @@
+{
+  "job": "npc-sera-rig",
+  "batch": "npc-proof",
+  "kind": "rig",
+  "task_id": "01a2a92b-2758-7788-8423-26072041ef67",
+  "request": {
+    "input_task_id": "01a2a929-e7bd-756e-9589-cafef2b11d6c",
+    "height_meters": 1.58,
+    "skeleton_template": "mixamo"
+  },
+  "actions": null,
+  "created": "2026-12-24T17:48:27.840Z",
+  "credits_estimate": 5,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T17:48:40.248Z",
+  "consumed_credits": 5,
+  "bytes": 26899912
+}

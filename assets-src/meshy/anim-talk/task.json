@@ -1,0 +1,39 @@
+{
+  "job": "anim-talk",
+  "batch": "anim1",
+  "kind": "animate",
+  "task_id": "01a2a8ee-3676-70da-b656-f1b3ee14d8ec",
+  "request": {
+    "rig_task_id": "01a2a8ed-e771-7734-8dbe-cfcc1699cfc2",
+    "action_ids": [
+      243,
+      313,
+      314,
+      308,
+      311,
+      47,
+      317,
+      365,
+      174,
+      187
+    ]
+  },
+  "actions": [
+    "Idle 3",
+    "Talk with Hands Open",
+    "Talk with Right Hand Open",
+    "Talk Passionately",
+    "Stand Talking Angry",
+    "Listening Gesture",
+    "Shrug",
+    "Kneel on One Knee and Stand",
+    "Face Punch Reaction",
+    "Knock Down"
+  ],
+  "created": "2026-12-24T16:41:53.737Z",
+  "credits_estimate": 30,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T16:46:44.528Z",
+  "consumed_credits": 30,
+  "bytes": 8787620
+}

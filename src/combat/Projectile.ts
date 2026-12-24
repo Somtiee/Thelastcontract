@@ -59,7 +59,7 @@ export class BeamPool {
     b.direction.multiplyScalar(-1);
     b.reflected = true;
     b.speed *= 1.6;
-    b.damage = 2;  // reflected beams always do enough to break a drone in 2 hits
+    b.damage = 14;  // a reflected beam breaks a drone in 2 hits
     b.max = Math.max(b.max, b.life + 0.9);
   }
 

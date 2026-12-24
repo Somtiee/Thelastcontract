@@ -148,6 +148,241 @@
           "target_polycount": 10000
         }
       ]
+    },
+    "anim1": {
+      "cap": 95,
+      "approved": "Creator, 24 Dec 2026: \"use our Meshy for necessary fixes\" (player feedback: combat animation weak).",
+      "purpose": "Rig the Wraith (Meshy auto-rig, Mixamo skeleton) and buy 30 library actions: a boxing combo set, movement and reactions, and dialogue gestures that every Mixamo-named NPC can share.",
+      "jobs": [
+        {
+          "id": "wraith-rig",
+          "kind": "rig",
+          "stage": 0,
+          "model_file": "assets-src/meshy/wraith-a/model.glb",
+          "height_meters": 1.8
+        },
+        {
+          "id": "anim-combat",
+          "kind": "animate",
+          "stage": 1,
+          "rig": "wraith-rig",
+          "action_ids": [
+            89,
+            191,
+            192,
+            193,
+            194,
+            206,
+            207,
+            212,
+            214,
+            127
+          ],
+          "actions": [
+            "Combat Idle",
+            "Left Jab from Guard",
+            "Right Jab from Guard",
+            "Left Hook from Guard",
+            "Right Uppercut from Guard",
+            "Spartan Kick",
+            "Roundhouse Kick",
+            "Elbow Strike",
+            "Punch Forward with Both Fists",
+            "Charged Ground Slam"
+          ]
+        },
+        {
+          "id": "anim-move",
+          "kind": "animate",
+          "stage": 1,
+          "rig": "wraith-rig",
+          "action_ids": [
+            0,
+            16,
+            30,
+            156,
+            509,
+            429,
+            466,
+            502,
+            178,
+            138
+          ],
+          "actions": [
+            "Idle",
+            "Run Fast",
+            "Casual Walk",
+            "Stand Dodge",
+            "Lean Forward Sprint",
+            "Parkour Vault",
+            "Regular Jump",
+            "Fall 1",
+            "Hit Reaction",
+            "Block1"
+          ]
+        },
+        {
+          "id": "anim-talk",
+          "kind": "animate",
+          "stage": 1,
+          "rig": "wraith-rig",
+          "action_ids": [
+            243,
+            313,
+            314,
+            308,
+            311,
+            47,
+            317,
+            365,
+            174,
+            187
+          ],
+          "actions": [
+            "Idle 3",
+            "Talk with Hands Open",
+            "Talk with Right Hand Open",
+            "Talk Passionately",
+            "Stand Talking Angry",
+            "Listening Gesture",
+            "Shrug",
+            "Kneel on One Knee and Stand",
+            "Face Punch Reaction",
+            "Knock Down"
+          ]
+        }
+      ]
+    },
+    "npc-proof": {
+      "cap": 20,
+      "approved": "creator, 24 Dec 2026: \"use our Meshy for necessary fixes\" (players called the NPCs unfinished); one character first to prove the route before the cast",
+      "purpose": "Sera Venn as a textured Meshy body, rigged by Meshy (mixamo skeleton) and re-skinned onto the shared 27-bone rig by tools/fit-meshy-npc.mjs so every clip plays on her.",
+      "jobs": [
+        {
+          "id": "npc-sera",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a small older woman, about 60, grey hair in two long braids, reading glasses on a chain, an oversized heavy olive-brown engineer's coat reaching the knees covered in small hand-written paper tags and pockets, a tool belt with a wrench at the hip, dark trousers, worn rubber boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Weathered olive-brown canvas coat with cream paper tags, grey braided hair, warm brown skin, brass glasses chain, dark trousers, black rubber boots, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-sera-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-sera",
+          "height_meters": 1.58
+        }
+      ]
+    },
+    "npc-cast": {
+      "cap": 160,
+      "approved": "creator, 24 Dec 2026: \"use our Meshy for necessary fixes\"; npc-proof (Sera) proved the route in game first",
+      "purpose": "The other eight speaking characters as textured Meshy bodies, rigged by Meshy and re-skinned onto the shared rig by tools/fit-meshy-npc.mjs (looks from characters.json and the bible's ages).",
+      "jobs": [
+        {
+          "id": "npc-lucien",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a handsome Black man, about 46, short neat black hair, warm brown eyes, an immaculate tailored oxblood three-piece suit with an open-collared cream shirt, gold rings, a gold pocket watch chain, polished oxblood shoes. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Rich oxblood wool suit, cream shirt, gold rings and watch chain, dark brown skin, polished shoes, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-lucien-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-lucien",
+          "height_meters": 1.8
+        },
+        {
+          "id": "npc-ivo",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a thin, wiry man, about 41, light brown skin, messy dark hair, stubble, tired eyes, an olive reporter's vest with many pockets holding film canisters over a rumpled grey shirt, an old film camera on a strap across his chest, ink-stained fingers, dark trousers, scuffed sneakers. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Olive canvas vest, rumpled grey shirt, black film camera, dark trousers, worn sneakers, ink stains, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-ivo-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-ivo",
+          "height_meters": 1.72
+        },
+        {
+          "id": "npc-rusk",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a composed woman, about 54, pale skin, a sharp grey bob haircut, an ivory high-necked tailored suit jacket and matching trousers, a small round metal pin on the lapel, low dark heels, perfectly upright posture. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Ivory wool suit, steel-grey hair, small silver lapel pin, pale skin, black heels, clean and severe, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-rusk-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-rusk",
+          "height_meters": 1.7
+        },
+        {
+          "id": "npc-mara",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a tall, strong woman, about 52, olive-brown skin, grey-black hair pulled back tight, a cybernetic left eye with a thin amber ring, a long midnight-blue military greatcoat with a high collar and brass buttons reaching the shins, dark trousers, black military boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Midnight-blue wool greatcoat, brass buttons, amber cyber-eye ring, olive-brown skin, black boots, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-mara-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-mara",
+          "height_meters": 1.85
+        },
+        {
+          "id": "npc-nera",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a fit woman, about 35, brown skin, a close-cropped silver-dyed undercut, a battered grey flight jacket with a torn-off patch, a dark t-shirt, a small brass lamp pendant on a cord, dark cargo trousers, black boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Worn grey nylon flight jacket, silver hair, brown skin, brass pendant, dark cargo trousers, boots, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-nera-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-nera",
+          "height_meters": 1.74
+        },
+        {
+          "id": "npc-tamsin",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a Black woman, about 40, a bright orange and teal patterned head-wrap, a slate-blue work jacket over a dark top, dark trousers, sturdy boots, a battered clipboard tucked under one arm. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Orange and teal patterned head-wrap, slate-blue work jacket, dark skin, dark trousers, worn boots, brown clipboard, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-tamsin-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-tamsin",
+          "height_meters": 1.68
+        },
+        {
+          "id": "npc-ledger",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a slim, neat man, about 50, light skin, short combed dark hair, rimless glasses, a narrow charcoal suit with a white shirt and thin black tie, a brass-cornered ledger book held flat against his chest, black shoes. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Charcoal suit, white shirt, thin black tie, brass-cornered leather ledger, rimless glasses, black shoes, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-ledger-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-ledger",
+          "height_meters": 1.78
+        },
+        {
+          "id": "npc-steward",
+          "stage": 0,
+          "prompt": "Full-body game character in A-pose: a broad-shouldered security man, about 35, dark brown skin, shaved head, a dark burgundy suit jacket over a crimson shirt, a small earpiece, dark trousers, black boots, standing straight like a doorman. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+          "texture_prompt": "Dark burgundy suit, crimson shirt, dark brown skin, black boots, small earpiece, low saturation, wet neo-noir city at night."
+        },
+        {
+          "id": "npc-steward-rig",
+          "kind": "rig",
+          "stage": 1,
+          "from": "npc-steward",
+          "height_meters": 1.8
+        }
+      ]
     }
   }
 }

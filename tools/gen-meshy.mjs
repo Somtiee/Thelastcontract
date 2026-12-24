@@ -30,7 +30,8 @@ const OUT = path.join(ROOT, 'assets-src', 'meshy');
 const BATCHES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'meshy-batches.json'), 'utf8'));
 
 // Credits per request, from https://docs.meshy.ai/api/pricing (read 18 Dec 2026).
-const PRICE = { 'text-to-3d': { 'meshy-t2.5': { mesh: 5, textured: 15 } }, rigging: 5, animationPerAction: 3 };
+// Read again 24 Dec 2026: rigging 5 per request, animation 3 per action, meshy-6 textured 30.
+const PRICE = { 'text-to-3d': { 'meshy-t2.5': { mesh: 5, textured: 15 }, 'meshy-6': { mesh: 20, textured: 30 } }, rigging: 5, animationPerAction: 3 };
 
 function readKey() {
   if (process.env.MESHY_API_KEY) return process.env.MESHY_API_KEY.trim();
@@ -61,6 +62,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function jobCost(job) {
   if (job.kind === 'text-to-3d') return PRICE['text-to-3d'][job.ai_model][job.texture_model ? 'textured' : 'mesh'];
+  if (job.kind === 'rig') return PRICE.rigging;
+  if (job.kind === 'animate') return PRICE.animationPerAction * job.action_ids.length;
   throw new Error(`unknown job kind ${job.kind}`);
 }
 
@@ -83,11 +86,51 @@ async function waitFor(id, first) {
   }
 }
 
+/** The finished Meshy task id of an earlier job in assets-src/meshy/<id>/task.json (a rig or a text-to-3d). */
+function taskIdOf(jobId) {
+  const f = path.join(OUT, jobId, 'task.json');
+  if (!fs.existsSync(f) || !fs.existsSync(path.join(OUT, jobId, 'model.glb'))) throw new Error(`job ${jobId} has not finished yet`);
+  return JSON.parse(fs.readFileSync(f, 'utf8')).task_id;
+}
+
+/**
+ * Rig (5 credits): a humanoid from an earlier text-to-3d job (`from`) or a local GLB (`model_file`, sent as a data
+ * URI). Saves the rigged GLB as model.glb plus Meshy's walking and running clips.
+ * Animate (3 credits per action): up to 10 library actions on a rig job's skeleton, saved as one GLB of clips.
+ */
+async function runRigOrAnimate(job, dir, glb) {
+  let route, body, files;
+  if (job.kind === 'rig') {
+    const src = job.from ? { input_task_id: taskIdOf(job.from) }
+      : { model_url: `data:model/gltf-binary;base64,${fs.readFileSync(path.join(ROOT, job.model_file)).toString('base64')}` };
+    route = '/rigging';
+    body = { ...src, height_meters: job.height_meters ?? 1.8, skeleton_template: job.skeleton_template ?? 'mixamo' };
+    files = t => [[t.output.rigged_character_glb_url, 'model.glb'], [t.output.basic_animations?.walking_glb_url, 'walking.glb'], [t.output.basic_animations?.running_glb_url, 'running.glb']];
+  } else {
+    route = '/animations';
+    body = { rig_task_id: taskIdOf(job.rig), action_ids: job.action_ids };
+    files = t => [[t.output.animation_glb_url, 'model.glb']];
+  }
+  console.log(`- ${job.id}: creating ${job.kind} (${jobCost(job)} credits)`);
+  const { json: created, retryAfter } = await api('POST', route, body);
+  const shown = { ...body }; if (shown.model_url) shown.model_url = `data URI of ${job.model_file}`;
+  const side = { job: job.id, batch: job.batch, kind: job.kind, task_id: created.id, request: shown, actions: job.actions ?? null, created: new Date().toISOString(), credits_estimate: jobCost(job), tool: 'Meshy API v2' };
+  fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify(side, null, 2) + '\n');
+  const t = await waitFor(created.id, retryAfter);
+  let bytes = 0;
+  for (const [u, name] of files(t)) if (u) bytes += await download(u, path.join(dir, name));
+  Object.assign(side, { finished: new Date(t.finished_at ?? Date.now()).toISOString(), consumed_credits: t.consumed_credits ?? null, bytes });
+  fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify(side, null, 2) + '\n');
+  console.log(`  saved ${path.relative(ROOT, glb)} (${(bytes / 1048576).toFixed(2)} MB)`);
+  return jobCost(job);
+}
+
 async function runJob(job) {
   const dir = path.join(OUT, job.id);
   const glb = path.join(dir, 'model.glb');
   if (fs.existsSync(glb)) { console.log(`- ${job.id}: cached, skipped`); return 0; }
   fs.mkdirSync(dir, { recursive: true });
+  if (job.kind === 'rig' || job.kind === 'animate') return runRigOrAnimate(job, dir, glb);
   const body = {
     prompt: job.prompt, ai_model: job.ai_model, target_polycount: job.target_polycount, ...(job.pose_mode ? { pose_mode: job.pose_mode } : {}),
     texture_model: job.texture_model, texture_prompt: job.texture_prompt, enable_pbr: job.enable_pbr,
@@ -116,6 +159,8 @@ async function resume(job) {
   const s = JSON.parse(fs.readFileSync(side, 'utf8'));
   console.log(`- ${job.id}: resuming task ${s.task_id}`);
   const t = await waitFor(s.task_id, 1);
+  if (job.kind === 'rig') { await download(t.output.rigged_character_glb_url, path.join(OUT, job.id, 'model.glb')); return true; }
+  if (job.kind === 'animate') { await download(t.output.animation_glb_url, path.join(OUT, job.id, 'model.glb')); return true; }
   await download(t.output.model_urls.glb, path.join(OUT, job.id, 'model.glb'));
   if (t.output.thumbnail_url) await download(t.output.thumbnail_url, path.join(OUT, job.id, 'thumb.png'));
   return true;
@@ -131,7 +176,8 @@ async function main() {
   const todo = jobs.filter(j => !fs.existsSync(path.join(OUT, j.id, 'model.glb')));
   const est = todo.reduce((a, j) => a + jobCost(j), 0);
   console.log(`batch ${name}: ${jobs.length} jobs, ${todo.length} to run, about ${est} credits (cap for this batch ${batch.cap})`);
-  for (const j of todo) console.log(`  ${j.id}: ${j.ai_model} / ${j.texture_model ?? 'untextured'}, ${j.target_polycount} faces, ${j.pose_mode ?? 'no pose'}`);
+  for (const j of todo) console.log(j.kind === 'text-to-3d' ? `  ${j.id}: ${j.ai_model} / ${j.texture_model ?? 'untextured'}, ${j.target_polycount} faces, ${j.pose_mode ?? 'no pose'}`
+    : `  ${j.id}: ${j.kind}${j.action_ids ? ` ${j.action_ids.length} actions` : ''} (${jobCost(j)} credits)`);
   let bal = null;
   try { bal = (await api('GET', '/balance')).json; console.log(`balance: ${bal.balance} credits`); }
   catch (e) { console.log(`balance: unavailable (${e.message})`); }
@@ -140,15 +186,18 @@ async function main() {
   if (bal && bal.balance < est) throw new Error(`balance ${bal.balance} < estimate ${est}`);
   let spent = 0;
   // Four at a time: same jobs and same credits, a quarter of the wall time.
-  const queue = [...todo];
+  // Stages: a rig waits for the model it rigs, an animation for its rig (job.stage, default 0).
   const failed = [];
-  const worker = async () => {
-    for (let j = queue.shift(); j; j = queue.shift()) {
-      try { if (await resume(j)) continue; spent += await runJob(j); }
-      catch (e) { failed.push(j.id); console.error(`\n[meshy] ${j.id}: ${e.message}`); }
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  for (const stage of [...new Set(todo.map(j => j.stage ?? 0))].sort((a, b) => a - b)) {
+    const queue = todo.filter(j => (j.stage ?? 0) === stage);
+    const worker = async () => {
+      for (let j = queue.shift(); j; j = queue.shift()) {
+        try { if (await resume(j)) continue; spent += await runJob(j); }
+        catch (e) { failed.push(j.id); console.error(`\n[meshy] ${j.id}: ${e.message}`); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  }
   if (failed.length) console.log(`failed: ${failed.join(', ')}`);
   console.log(`done: about ${spent} credits spent in this run`);
 }

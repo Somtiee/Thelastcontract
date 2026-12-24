@@ -1,0 +1,26 @@
+{
+  "job": "npc-sera",
+  "batch": "npc-proof",
+  "kind": "text-to-3d",
+  "task_id": "01a2a929-e7bd-756e-9589-cafef2b11d6c",
+  "request": {
+    "prompt": "Full-body game character in A-pose: a small older woman, about 60, grey hair in two long braids, reading glasses on a chain, an oversized heavy olive-brown engineer's coat reaching the knees covered in small hand-written paper tags and pockets, a tool belt with a wrench at the hip, dark trousers, worn rubber boots. Neo-noir, stylised realism, clean readable shapes, matte materials, grounded proportions. Empty hands, arms clear of the body.",
+    "ai_model": "meshy-t2.5",
+    "target_polycount": 12000,
+    "pose_mode": "a-pose",
+    "texture_model": "meshy-7",
+    "texture_prompt": "Weathered olive-brown canvas coat with cream paper tags, grey braided hair, warm brown skin, brass glasses chain, dark trousers, black rubber boots, low saturation, wet neo-noir city at night.",
+    "enable_pbr": true,
+    "texture_resolution": "2k",
+    "target_formats": [
+      "glb"
+    ],
+    "moderation": false
+  },
+  "created": "2026-12-24T17:47:10.099Z",
+  "credits_estimate": 15,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T17:48:24.606Z",
+  "face_count": 12602,
+  "glb_bytes": 8631564
+}

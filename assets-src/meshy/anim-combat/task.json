@@ -1,0 +1,39 @@
+{
+  "job": "anim-combat",
+  "batch": "anim1",
+  "kind": "animate",
+  "task_id": "01a2a8ee-368f-77ee-91a6-857146790594",
+  "request": {
+    "rig_task_id": "01a2a8ed-e771-7734-8dbe-cfcc1699cfc2",
+    "action_ids": [
+      89,
+      191,
+      192,
+      193,
+      194,
+      206,
+      207,
+      212,
+      214,
+      127
+    ]
+  },
+  "actions": [
+    "Combat Idle",
+    "Left Jab from Guard",
+    "Right Jab from Guard",
+    "Left Hook from Guard",
+    "Right Uppercut from Guard",
+    "Spartan Kick",
+    "Roundhouse Kick",
+    "Elbow Strike",
+    "Punch Forward with Both Fists",
+    "Charged Ground Slam"
+  ],
+  "created": "2026-12-24T16:41:53.822Z",
+  "credits_estimate": 30,
+  "tool": "Meshy API v2",
+  "finished": "2026-12-24T16:43:34.159Z",
+  "consumed_credits": 30,
+  "bytes": 8296016
+}

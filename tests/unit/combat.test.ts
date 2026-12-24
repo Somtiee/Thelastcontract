@@ -69,24 +69,32 @@ describe('ability tree costs', () => {
 });
 
 describe('enemy damage', () => {
+  // "Hits" are Pulse Strikes in combo order (8 / 10 / 14, repeating), the damage the player actually deals.
+  const strikes = (e: ReturnType<typeof buildStubEnemy>, n: number) => { for (let i = 0; i < n; i++) e.hurt(COMBAT.strikeDamage[i % 3]!); };
   it('warden-drone collapses in 3 hits', () => {
     const e = buildStubEnemy('warden-drone');
-    e.hurt(1); e.hurt(1); e.hurt(1);
+    strikes(e, 2); expect(e.alive).toBe(true);
+    e.hurt(COMBAT.strikeDamage[2]!);
     expect(e.alive).toBe(false);
   });
   it('warden-frame takes 6 hits', () => {
     const e = buildStubEnemy('warden-frame');
-    for (let i = 0; i < 5; i++) e.hurt(1);
+    strikes(e, 5);
     expect(e.alive).toBe(true);
-    e.hurt(1);
+    e.hurt(COMBAT.strikeDamage[2]!);
     expect(e.alive).toBe(false);
   });
   it('hound takes 5 hits', () => {
     const e = buildStubEnemy('hound');
-    for (let i = 0; i < 4; i++) e.hurt(1);
+    strikes(e, 4);
     expect(e.alive).toBe(true);
-    e.hurt(1);
+    e.hurt(COMBAT.strikeDamage[1]!);
     expect(e.alive).toBe(false);
+  });
+  it('no single strike kills anything but a weakened target', () => {
+    for (const k of ['warden-drone', 'warden-frame', 'hound'] as const) {
+      const e = buildStubEnemy(k); e.hurt(Math.max(...COMBAT.strikeDamage)); expect(e.alive).toBe(true);
+    }
   });
 });
 

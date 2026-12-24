@@ -1,0 +1,20 @@
+{
+  "$comment": "Voice casting (Dec 2026). Every voice is a stock Kokoro-82M voice (open weights, Apache-2.0) rendered offline by tools/voice/render-vo.py; nothing is cloned. `approved` stays false until the creator has listened to the casting samples and picked; until then the A candidate is used. semitones: a pitch shift after synthesis (tempo kept). radio: the line is played through the radio filter in game (HOLLOW, broadcasts).",
+  "voices": {
+    "wraith":    { "voice": "am_onyx",     "speed": 0.9,  "lang": "en-us", "semitones": -1,   "approved": false, "brief": "low baritone, dry, slight rasp, slow" },
+    "hollow":    { "voice": "af_kore",     "speed": 1.0,  "lang": "en-us", "semitones": -1,   "approved": false, "brief": "processed alto, granular radio" },
+    "mara":      { "voice": "bf_isabella", "speed": 0.92, "lang": "en-gb", "semitones": -2,   "approved": false, "brief": "low alto, gravel, short clauses" },
+    "nera":      { "voice": "af_heart",    "speed": 1.08, "lang": "en-us", "semitones": -0.5, "approved": false, "brief": "warm alto, fast" },
+    "sera":      { "voice": "bf_emma",     "speed": 1.05, "lang": "en-gb", "semitones": -1,   "approved": false, "brief": "older mezzo, crisp, quick bursts" },
+    "lucien":    { "voice": "bm_fable",    "speed": 0.92, "lang": "en-gb", "semitones": -1,   "approved": false, "brief": "rich warm baritone, smiling, slow" },
+    "ivo":       { "voice": "am_puck",     "speed": 1.2,  "lang": "en-us", "semitones": 0.5,  "approved": false, "brief": "light tenor, nasal, very fast" },
+    "rusk":      { "voice": "af_river",    "speed": 0.95, "lang": "en-us", "semitones": -1.5, "approved": false, "brief": "contralto, flat affect, measured" },
+    "broadcast": { "voice": "af_nova",     "speed": 1.0,  "lang": "en-us", "semitones": 0,    "approved": false, "brief": "bright synthetic announcer" },
+    "ledger":    { "voice": "bm_daniel",   "speed": 0.95, "lang": "en-gb", "semitones": -1,   "approved": false, "brief": "steady fixer" },
+    "tamsin":    { "voice": "af_jessica",  "speed": 1.0,  "lang": "en-us", "semitones": 0,    "approved": false, "brief": "tenants' watch, tired, blunt" },
+    "steward":   { "voice": "bm_lewis",    "speed": 0.95, "lang": "en-gb", "semitones": -1,   "approved": false, "brief": "old doorman" },
+    "tenant":    { "voice": "af_sarah",    "speed": 1.0,  "lang": "en-us", "semitones": -1,   "approved": false, "brief": "passer-by" },
+    "crowd":     { "voice": "am_eric",     "speed": 1.0,  "lang": "en-us", "semitones": 0,    "approved": false, "brief": "passer-by" },
+    "narrator":  { "voice": "bm_george",   "speed": 0.9,  "lang": "en-gb", "semitones": -1,   "approved": false, "brief": "endings narration" }
+  }
+}
