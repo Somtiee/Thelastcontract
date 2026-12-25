@@ -110,6 +110,78 @@ export class AudioManager {
       window.setTimeout(() => rec.stop(), ms);
     });
   }
+  // ── Lockstep capture (dev and capture builds only) ───────────────────────────────────────────────────────────
+  // Gameplay clips are rendered a frame at a time on the game clock, far slower than real time. To record the game's
+  // own sound in step with them, a tap after the master chain holds the audio render thread itself: it waits on a
+  // shared counter and renders only up to the sample the current frame allows, so the context's clock moves exactly
+  // with the game's (to one 128-sample quantum). Needs a cross-origin-isolated page (the clip tool adds the headers).
+  /** While true, streamed music decodes into buffers (a media element would play on while the render thread waits). */
+  lockstep = false;
+  private ls: { gate: Int32Array; got: number; pending: Int16Array[]; wait: { target: number; res: () => void } | null } | null = null;
+
+  async lockstepStart(): Promise<number> {
+    if (!__DEV_HOOKS__ || !this.ctx || !this.tap || !(window as unknown as { crossOriginIsolated?: boolean }).crossOriginIsolated) return 0;
+    const ctx = this.ctx;
+    const code = `class T extends AudioWorkletProcessor {
+      constructor(o) { super(); this.gate = new Int32Array(o.processorOptions.sab); this.done = 0; let w = 'wait'; try { Atomics.wait(this.gate, 1, 0, 0); } catch (e) { w = 'spin'; } this.port.postMessage({ mode: w }); }
+      process(ins) {
+        // Hold the render thread until the frame being captured allows this quantum (gate[0] = allowed samples).
+        while (Atomics.load(this.gate, 0) <= this.done) { try { Atomics.wait(this.gate, 0, Atomics.load(this.gate, 0), 50); } catch (e) { /* spin */ } }
+        this.done += 128;
+        const i = ins[0];
+        this.port.postMessage(i && i.length ? [i[0].slice(), (i[1] || i[0]).slice()] : null);
+        return true;
+      }
+    } registerProcessor('cf-lockstep', T);`;
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+    const sab = new SharedArrayBuffer(8);
+    const gate = new Int32Array(sab);
+    // Let the samples rendered so far through, so the tap starts at the context's present.
+    Atomics.store(gate, 0, 0);
+    const node = new AudioWorkletNode(ctx, 'cf-lockstep', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { sab } });
+    const sink = ctx.createGain(); sink.gain.value = 0;
+    this.tap.connect(node); node.connect(sink); sink.connect(ctx.destination);
+    const ls = { gate, got: 0, pending: [] as Int16Array[], wait: null as { target: number; res: () => void } | null };
+    node.port.onmessage = (e: MessageEvent<[Float32Array, Float32Array] | { mode: string } | null>) => {
+      if (e.data && !Array.isArray(e.data)) { console.log(`[lockstep] render thread ${e.data.mode}s`); return; }
+      const q = 128, out = new Int16Array(q * 2);
+      if (e.data) {
+        const [l, r] = e.data;
+        for (let i = 0; i < q; i++) {
+          out[i * 2] = Math.max(-32768, Math.min(32767, Math.round((l[i] ?? 0) * 32767)));
+          out[i * 2 + 1] = Math.max(-32768, Math.min(32767, Math.round((r[i] ?? 0) * 32767)));
+        }
+      }
+      ls.pending.push(out); ls.got += q;
+      if (ls.wait && ls.got >= ls.wait.target) { const w = ls.wait; ls.wait = null; w.res(); }
+    };
+    this.ls = ls;
+    this.lockstep = true;
+    return ctx.sampleRate;
+  }
+
+  /** Let the render thread run until `target` samples have been captured in all; returns the new samples as base64
+   *  PCM16 stereo. */
+  async lockstepAdvance(target: number): Promise<string> {
+    if (!__DEV_HOOKS__) return '';
+    const ls = this.ls;
+    if (!ls) return '';
+    if (ls.got < target) {
+      const done = new Promise<void>(res => { ls.wait = { target, res }; });
+      Atomics.store(ls.gate, 0, target);
+      Atomics.notify(ls.gate, 0);
+      await done;
+    }
+    const n = ls.pending.reduce((a, b) => a + b.length, 0);
+    const all = new Int16Array(n); let o = 0;
+    for (const p of ls.pending) { all.set(p, o); o += p.length; }
+    ls.pending = [];
+    const bytes = new Uint8Array(all.buffer);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+
   /** The running AudioContext, for long-lived synthesis (Score). Null before the first gesture. */
   context(): AudioContext | null { return this.started ? this.ctx : null; }
   /** The input node of a bus (after its duck gain), for long-lived synthesis. */

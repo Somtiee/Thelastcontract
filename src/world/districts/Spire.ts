@@ -18,32 +18,42 @@ export function buildSpire(): SpireLevel {
   const mats = makeMaterials('spire');
   const set = registerMaterials(new BlockSet(), mats);
 
-  // ------------------------------------------------------------- base and spiral stair
-  // A circular base platform, radius 16 m, with a spiral ramp of 3 full turns up to +18 m. Three landing arenas at
-  // +4, +10 and +16 m where encounters spawn.
+  // ------------------------------------------------------------- base and spiral ramp
+  // A base platform 32 m across, and a spiral ramp that climbs the outside of the landings to the Crown Chamber's door.
+  // Dec 2026 fix: the ramp used to rise 1.5 m a turn (4.5 m in all) inside the landing ring, and the landing markers
+  // stood over the ring's hollow centre, so nothing above the first landing could be reached on foot and the ending
+  // could not be played. Now: 2.5 turns at radius 12.5 m (outside the landings, inside the base), 20 m of rise, about
+  // an 8 % grade in 0.11 m steps. It passes each landing at that landing's height: +4 m at +Z, +10 m at +X, +16 m at
+  // -Z, and the chamber's doorway (+20 m, +Z); a short bridge joins it to each.
   set.box('concrete', [-16, -0.3, -16], [16, 0, 16]);                  // base floor
-
-  // Spiral: approximated as a chain of thin slabs around a central column.
-  const CENT: [number, number] = [0, 0];
-  const RAD = 8;
-  const turns = 3, segs = 48;
-  for (let i = 0; i < turns * segs; i++) {
-    const a = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
-    const y0 = (i / segs) * 1.5, y1 = ((i + 1) / segs) * 1.5;
-    const cx = CENT[0] + Math.cos((a + a1) / 2) * RAD, cz = CENT[1] + Math.sin((a + a1) / 2) * RAD;
-    set.box('concrete', [cx - 1.8, y0, cz - 1.8], [cx + 1.8, (y0 + y1) / 2 + 0.1, cz + 1.8]);
+  const RAMP_R = 12.5, RAMP_W = 3.4, RAMP_TURNS = 2.5, RAMP_SEGS = 72, RAMP_RISE = 20;
+  const RAMP_A0 = -Math.PI / 2;                                         // the foot of the ramp is at -Z
+  const rampN = Math.round(RAMP_TURNS * RAMP_SEGS);
+  for (let i = 0; i < rampN; i++) {
+    const a = RAMP_A0 + ((i + 0.5) / RAMP_SEGS) * Math.PI * 2;
+    const top = ((i + 1) / rampN) * RAMP_RISE;
+    const w = (2 * Math.PI * RAMP_R) / RAMP_SEGS + 0.12;
+    const cx = Math.cos(a) * RAMP_R, cz = Math.sin(a) * RAMP_R;
+    set.box('concrete', [cx - w / 2, Math.max(0, top - 0.45), cz - RAMP_W / 2], [cx + w / 2, top, cz + RAMP_W / 2], -a - Math.PI / 2);
   }
+  // Bridges from the ramp's inner edge onto each landing, and the porch at the chamber door.
+  set.box('concrete', [-1.7, 3.8, 9.4], [1.7, 4.0, 11.4]);             // landing 1 (+4 m, +Z)
+  set.box('concrete', [9.4, 9.8, -1.7], [11.4, 10.0, 1.7]);            // landing 2 (+10 m, +X)
+  set.box('concrete', [-1.7, 15.8, -11.4], [1.7, 16.0, -9.4]);         // landing 3 (+16 m, -Z)
+  set.box('concrete', [-1.7, 19.8, 9.0], [1.7, 20.0, 14.2]);           // porch at the Crown Chamber door (+20 m, +Z)
   // Central column (bone-white marble). Registered here so it is lit like stone rather than glowing flat.
   set.material('column', new THREE.MeshStandardMaterial({ color: 0xffffff, map: marbleTexture('#e4ddcf', 2, 3, false), roughness: 0.3, metalness: 0.05 }), 'concrete');
   set.box('column', [-1.0, 0, -1.0], [1.0, 20, 1.0]);
 
-  // Three landing arenas as wider circular slabs.
+  // Three landing arenas: solid discs about 20 m across round the column (a ring of slabs on a square core), so a
+  // fight cannot drop a player through the middle.
   for (const [y, r] of [[4, 11], [10, 11], [16, 11]] as const) {
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2, a1 = ((i + 1) / 24) * Math.PI * 2;
       const cx = Math.cos((a + a1) / 2) * r * 0.75, cz = Math.sin((a + a1) / 2) * r * 0.75;
       set.box('concrete', [cx - 2.0, y - 0.2, cz - 2.0], [cx + 2.0, y, cz + 2.0]);
     }
+    set.box('concrete', [-6.6, y - 0.2, -6.6], [6.6, y, 6.6]);
   }
 
   // ------------------------------------------------------------- Crown Chamber at the top (+20 m)
@@ -127,8 +137,8 @@ export function buildSpire(): SpireLevel {
 
   // ------------------------------------------------------------- lamps
   const spireLamps = [
-    ...lamps(set, [-12, -12], [-12, 12], 0, 6, 'accent.gold'),
-    ...lamps(set, [12, -12], [12, 12], 0, 6, 'accent.gold')
+    ...lamps(set, [-15.4, -12], [-15.4, 12], 0, 6, 'accent.gold'),   // at the base's rim, clear of the ramp
+    ...lamps(set, [15.4, -12], [15.4, 12], 0, 6, 'accent.gold')
   ];
 
   const root = set.build();
@@ -164,9 +174,9 @@ export function buildSpire(): SpireLevel {
     spawn: { pos: V(0, 0.2, 7), yaw: Math.PI },   // in front of the central bone column (x, z within ±1 m is solid)
     points: {
       spire_base: { pos: V(0, 0.2, 4), yaw: Math.PI },
-      spire_arena1: { pos: V(5, 4.2, -2), yaw: 0 },
-      spire_arena2: { pos: V(-5, 10.2, 2), yaw: Math.PI },
-      spire_arena3: { pos: V(2, 16.2, -5), yaw: 0 },
+      spire_arena1: { pos: V(0, 4.2, 5), yaw: Math.PI },               // on each landing, beside its bridge
+      spire_arena2: { pos: V(5, 10.2, 0), yaw: -Math.PI / 2 },
+      spire_arena3: { pos: V(0, 16.2, -5), yaw: 0 },
       spire_chamber: { pos: V(0, T + 0.2, -4), yaw: 0 },
       spire_shard_socket: { pos: V(0, T + 5.5, 0), yaw: 0 }
     },

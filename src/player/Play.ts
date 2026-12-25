@@ -70,6 +70,8 @@ export class Play {
   private hintTimer = 0;
   /** Set by the capture hooks: the page's own frames only draw, and the test drives step + view. */
   manual = false;
+  /** Capture only: while manual, the render loop leaves drawing to the clip tool (one draw per captured frame). */
+  holdDraw = false;
   defeated = false;
   /** Set while a conversation holds the scene (Prompt 07): movement and combat input are ignored, mouse look is off. */
   cinematic = false;

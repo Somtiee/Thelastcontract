@@ -72,7 +72,7 @@ export function startApp(root: HTMLElement = document.body): App {
       if (play && sm.state === 'game') {
         loop.setSlow(play.combat.timeScale());
         if (!play.manual && !loop.isPaused()) play.view(interp, frameDt);
-        play.draw();
+        if (!(__DEV_HOOKS__ && play.manual && play.holdDraw)) play.draw();   // clip capture draws once per frame itself
       } else if (renderer && (sm.state === 'game' || sm.state === 'ending')) renderer.renderer.render(renderer.scene, renderer.camera);
       input.endFrame();
     }
@@ -188,6 +188,7 @@ export function startApp(root: HTMLElement = document.body): App {
     subs: (size: 'small' | 'medium' | 'large') => settings.set('subtitleSize', size),
     mute: (bus: 'music' | 'ambience' | 'sfx' | 'voice', on: boolean) => { const g = audio.busInput(bus) as GainNode | null; if (g) g.gain.value = on ? 0 : 1; },
     emit: (n: string, p: unknown) => (events.emit as (n: string, p: unknown) => void)(n, p), bark: () => barks.last, narration: () => narration.played.slice(), ctx: () => audio.state(),
+    lockstepStart: () => audio.lockstepStart(), lockstepAdvance: (target: number) => audio.lockstepAdvance(target),
     record: async (ms: number) => { const b = await audio.record(ms); if (!b) return null; const r = new FileReader(); return new Promise<string>(ok => { r.onload = () => ok(String(r.result)); r.readAsDataURL(b); }); }
   })).catch(() => {});
   function setPaused(p: boolean): void {

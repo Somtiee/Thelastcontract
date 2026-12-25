@@ -81,3 +81,51 @@ describe('all 12 clues register as interactables', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+// Dec 2026: the Spire's ramp stopped at 4.5 m and its landing markers stood over the hollow centre of each landing,
+// so the Crown Chamber (and the ending) could not be reached on foot. These checks walk the geometry as a capsule
+// would: floor under every marker at its own height, and a ramp from the base to the chamber door with no step over
+// the controller's 0.35 m, head room all the way, and a bridge onto each landing.
+describe('the Spire can be climbed on foot', () => {
+  const l = built['spire']!;
+  const down = new THREE.Vector3(0, -1, 0), up = new THREE.Vector3(0, 1, 0);
+  const floorAt = (x: number, z: number, fromY: number): number | null => {
+    const h = l.collision.raycast(new THREE.Vector3(x, fromY, z), down, 6);
+    return h ? h.point.y : null;
+  };
+  it('every landing marker and the chamber stand on floor at their own height', () => {
+    for (const n of ['spire_base', 'spire_arena1', 'spire_arena2', 'spire_arena3', 'spire_chamber']) {
+      const p = l.points[n]!.pos;
+      const y = floorAt(p.x, p.z, p.y + 1);
+      expect(y, `${n} has floor under it`).not.toBeNull();
+      expect(Math.abs(y! - (p.y - 0.2)), `${n} floor is at its height`).toBeLessThan(0.3);
+    }
+  });
+  it('the ramp climbs from the base to the chamber door in steps a capsule can take, with head room', () => {
+    const R = 12.5, A0 = -Math.PI / 2, turns = 2.5, rise = 20, n = 900;
+    let last = 0, highest = 0;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, a = A0 + t * turns * Math.PI * 2;
+      const x = Math.cos(a) * R, z = Math.sin(a) * R;
+      const y = floorAt(x, z, t * rise + 1.2);
+      expect(y, `floor on the ramp at ${(t * 100).toFixed(0)} %`).not.toBeNull();
+      expect(y! - last, `step at ${(t * 100).toFixed(0)} %`).toBeLessThan(0.35);
+      const roof = l.collision.raycast(new THREE.Vector3(x, y! + 0.05, z), up, 2.2);
+      expect(roof, `head room on the ramp at ${(t * 100).toFixed(0)} %`).toBeNull();
+      last = y!; highest = Math.max(highest, y!);
+    }
+    expect(highest).toBeGreaterThan(19.7);
+  });
+  it('a bridge joins the ramp to each landing and to the chamber door', () => {
+    const legs: [number, number, number, string][] = [[0, 12.5, 4, 'spire_arena1'], [12.5, 0, 10, 'spire_arena2'], [0, -12.5, 16, 'spire_arena3'], [0, 12.5, 20, 'spire_chamber']];
+    for (const [x0, z0, y, n] of legs) {
+      const p = l.points[n]!.pos;
+      for (let k = 0; k <= 20; k++) {
+        const x = x0 + (p.x - x0) * k / 20, z = z0 + (p.z - z0) * k / 20;
+        const f = floorAt(x, z, y + 1.2);
+        expect(f, `floor from the ramp to ${n} (${k}/20)`).not.toBeNull();
+        expect(Math.abs(f! - y), `level from the ramp to ${n} (${k}/20)`).toBeLessThan(0.35);
+      }
+    }
+  });
+});

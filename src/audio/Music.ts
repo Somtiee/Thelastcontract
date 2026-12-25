@@ -25,7 +25,7 @@ const LAME_DELAY = 1105 / 44100;
 const TRIM: Record<string, number> = { glass: 0.75 };
 
 interface Layer { id: string; base: GainNode; combat: GainNode; tone: BiquadFilterNode; srcs: AudioBufferSourceNode[] }
-interface Stream { id: string; el: HTMLAudioElement; gain: GainNode; node: MediaElementAudioSourceNode }
+interface Stream { id: string; el: HTMLAudioElement | null; gain: GainNode; node: AudioNode }
 
 class Music {
   private ctx: AudioContext | null = null;
@@ -70,7 +70,7 @@ class Music {
     this.ctx = ctx;
     this.out = ctx.createGain(); this.out.gain.value = LEVEL; this.out.connect(bus);
     // A media element refused by the browser's autoplay policy restarts on the next gesture.
-    const retry = (): void => { for (const s of this.streams) if (s.el.paused && !s.el.ended) void s.el.play().catch(() => { this.refused++; }); };
+    const retry = (): void => { for (const s of this.streams) if (s.el && s.el.paused && !s.el.ended) void s.el.play().catch(() => { this.refused++; }); };
     window.addEventListener('pointerdown', retry, true);
     window.addEventListener('keydown', retry, true);
     this.offs.push(() => { window.removeEventListener('pointerdown', retry, true); window.removeEventListener('keydown', retry, true); });
@@ -88,12 +88,27 @@ class Music {
   private play(id: string, { loop, level = 1, fade = 1.2 }: { loop: boolean; level?: number; fade?: number }): Stream | null {
     const ctx = this.ctx, info = MANIFEST[id];
     if (!ctx || !this.out || !info) return null;
+    const gain = ctx.createGain(); gain.gain.value = 0;
+    gain.connect(this.out);
+    gain.gain.setTargetAtTime(level, ctx.currentTime, fade / 3);
+    if (__DEV_HOOKS__ && audio.lockstep) {
+      // Lockstep capture holds the context between frames; a media element would play on regardless, so the cue is
+      // decoded into a buffer and plays on the context's clock instead.
+      const s: Stream = { id, el: null, gain, node: gain };
+      this.streams.push(s);
+      void this.decode(info.stems.base!.file).then(b => {
+        if (!b || !this.streams.includes(s) || !this.ctx) return;
+        const src = this.ctx.createBufferSource(); src.buffer = b; src.loop = loop;
+        src.connect(gain); src.start();
+        src.onended = () => this.drop(s, 0.05);
+        s.node = src;
+      });
+      return s;
+    }
     const el = new Audio(this.url(info.stems.base!.file));
     el.loop = loop; el.preload = 'auto';
     const node = ctx.createMediaElementSource(el);
-    const gain = ctx.createGain(); gain.gain.value = 0;
-    node.connect(gain); gain.connect(this.out);
-    gain.gain.setTargetAtTime(level, ctx.currentTime, fade / 3);
+    node.connect(gain);
     const s: Stream = { id, el, gain, node };
     this.streams.push(s);
     el.addEventListener('ended', () => this.drop(s, 0.05));
@@ -106,7 +121,11 @@ class Music {
     if (i < 0) return;
     this.streams.splice(i, 1);
     this.ramp(s.gain, 0, fade / 3);
-    window.setTimeout(() => { s.el.pause(); s.el.removeAttribute('src'); s.el.load(); s.node.disconnect(); s.gain.disconnect(); }, fade * 1000 + 200);
+    window.setTimeout(() => {
+      if (s.el) { s.el.pause(); s.el.removeAttribute('src'); s.el.load(); }
+      else try { (s.node as AudioBufferSourceNode).stop?.(); } catch { /* not started */ }
+      s.node.disconnect(); s.gain.disconnect();
+    }, fade * 1000 + 200);
   }
 
   private stopStreams(except?: string, fade = 1.5): void { for (const s of [...this.streams]) if (s.id !== except) this.drop(s, fade); }

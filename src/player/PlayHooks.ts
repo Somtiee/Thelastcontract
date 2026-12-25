@@ -13,6 +13,9 @@ import { showResolution } from '../ui/resolution/ResolutionScreen';
 import { TITLES, SUBJECTS, labelFor, diegeticClosure } from '../narrative/ContractDirector';
 import { saves, type AbilityId } from '../core/Save';
 import type { Play } from './Play';
+import { activeConversation } from '../ui/dialogue/Conversation';
+import { voice } from '../audio/Voice';
+import contractsJson from '../content/contracts.json';
 
 const DT = 1 / 60;
 type V3 = [number, number, number];
@@ -35,6 +38,7 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
     points: Object.fromEntries(Object.entries(play.level.points).map(([k, s]) => [k, { pos: v(s.pos), yaw: s.yaw }])),
     /** Freeze the page clock and hand stepping to the test. */
     manual(on = true) { play.manual = on; loop.setTimeScale(on ? 0 : 1); },
+    holdDraw(on = true) { play.holdDraw = on; },
     /** n simulation steps, each followed by a view update; returns per-step samples when asked. */
     tick(n = 1, opts: { camera?: boolean; draw?: boolean } = {}) {
       const out: { pos: V3; vel: V3; grounded: boolean; mode: string; clear?: boolean; arm?: number; iframes: boolean }[] = [];
@@ -76,6 +80,8 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
       return play.gates();
     },
     /** Set campaign progress for a shot (resolutions, flags): the real save, patched in place. */
+    /** Write part of the save (rep, rel, testimony, resolutions, flags …) through the game's own save store. */
+    savePatch(patch: Record<string, unknown>) { saves.patch(patch as Parameters<typeof saves.patch>[0]); return narrative.state(); },
     story(resolutions: Record<string, string>, flags: Record<string, boolean | string> = {}) {
       const st = narrative.state();
       saves.patch({ resolutions: { ...st.resolutions, ...resolutions } as typeof st.resolutions, flags: { ...st.flags, ...flags } });
@@ -187,6 +193,19 @@ export function installPlayHooks(play: Play, loop: Loop, input: Input): void {
     restartAtCheckpoint() { play.restartAtCheckpoint(); },
     forceDefeat() { play.combat.takeDamage(999); },
     /** What the maps show, and how long the district's map took to draw. */
+    /** The running conversation as the player sees it (clip capture plays it with real keys). */
+    talk() {
+      const c = activeConversation(); const v = c?.runner.view ?? null;
+      return c ? { id: c.runner.file.id, node: v?.nodeId ?? null, speaker: v?.speaker ?? null, text: v?.text ?? null, typing: c.view.isTyping(),
+        choices: v?.choices?.map(x => ({ id: x.id, available: x.available, tone: x.tone, label: x.label })) ?? null } : null;
+    },
+    voiceBusy() { return voice.busy(); },
+    /** Start a contract exactly as New Game / Continue does (the Prologue replays its cold open). */
+    beginContract(id: string, step: string | null = null) {
+      const c = (contractsJson as unknown as import('../narrative/Missions').Contract[]).find(x => x.id === id);
+      if (!c) return false;
+      play.beginContract(c, step); return true;
+    },
     map() { return { bakeMs: play.minimap.bakeMs, marks: play.mapMarks(), shown: !play.minimap.el.classList.contains('off') }; }
   };
   registerHook('player', hook);

@@ -87,8 +87,9 @@ test.describe('Signature spaces (bible §3.5)', () => {
 
   test('Spire: base, Crown Chamber', async ({ page }) => {
     await play(page, 'spire');
-    await P(page, 'teleport', 'spire_base', 0);
-    await P(page, 'setLook', 0, 0.2);
+    // The foot of the outer ramp (-Z), looking along its climb past the first landing.
+    await P(page, 'teleport', [-4, 0.2, -12.5], Math.PI / 2);
+    await P(page, 'setLook', Math.PI / 2 - 0.35, 0.05);
     await P(page, 'tick', 10);
     await shot(page, '11-spire-stair');
 
@@ -158,5 +159,39 @@ test.describe('Route walks (real controller)', () => {
   test('Spire route', async ({ page }) => {
     await play(page, 'spire');
     await walkBetween(page, ['spire_base', 'spire_arena1', 'spire_arena2', 'spire_arena3', 'spire_chamber']);
+    // Each landing marker must hold Wraith at its own height (they once stood over the hollow centre and dropped him
+    // to the base, which still counted as "landed on something").
+    for (const n of ['spire_arena1', 'spire_arena2', 'spire_arena3', 'spire_chamber']) {
+      await P(page, 'teleport', n, 0); await P(page, 'tick', 90);
+      const st: any = await P(page, 'state');
+      const want = await page.evaluate((k) => (window as any).__crownfall.player.points[k].pos[1], n);
+      expect(Math.abs(st.pos[1] - want), `${n} holds Wraith at its height`).toBeLessThan(0.5);
+    }
+  });
+  test('Spire: walk the ramp from the base into the Crown Chamber with real keys', async ({ page }) => {
+    await play(page, 'spire');
+    await P(page, 'holdDraw', true);                           // simulation only: no frame is drawn between steps
+    await P(page, 'teleport', [0, 0.2, -12.5], Math.PI / 2);   // the foot of the ramp (-Z), facing along it
+    await page.keyboard.down('KeyW'); await page.keyboard.down('ShiftLeft');
+    let phase: 'ramp' | 'door' | 'round' = 'ramp', maxY = 0, st: any = null;
+    for (let k = 0; k < 700; k++) {
+      st = await P(page, 'state');
+      maxY = Math.max(maxY, st.pos[1]);
+      const ang = Math.atan2(st.pos[2], st.pos[0]);
+      if (phase === 'ramp' && st.pos[1] > 19.6 && ang > 1.2 && ang < 1.9) phase = 'door';
+      if (phase === 'door' && st.pos[2] < 4) phase = 'round';
+      // Up the ramp: aim a little ahead along the circle. Through the door, then round the core to Nera's mark.
+      const a = ang + 0.3;
+      const tgt = phase === 'ramp' ? [Math.cos(a) * 12.5, Math.sin(a) * 12.5] : phase === 'door' ? [0, 2] : [-3, -3.2];
+      await P(page, 'setLook', Math.atan2(tgt[0]! - st.pos[0], tgt[1]! - st.pos[2]), 0);
+      await P(page, 'tick', 6);
+      if (phase === 'round' && Math.hypot(st.pos[0], st.pos[2] + 4) < 4) break;
+    }
+    await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+    console.log(`[spire walk] ended ${phase} at ${st.pos.map((n: number) => n.toFixed(1)).join(',')}, highest ${maxY.toFixed(1)}`);
+    expect(maxY, 'climbed to the chamber floor').toBeGreaterThan(19.6);
+    const chamber = await page.evaluate(() => (window as any).__crownfall.player.points.spire_chamber.pos);
+    expect(Math.hypot(st.pos[0] - chamber[0], st.pos[2] - chamber[2]), 'within talking range of Nera\'s mark').toBeLessThan(4);
+    expect(Math.abs(st.pos[1] - chamber[1])).toBeLessThan(0.6);
   });
 });
