@@ -95,7 +95,7 @@ function spireNav(page, K) {
 
 /** Fight what is in front of Wraith: face the nearest foe, Aegis a beam about to land, close in and strike, dash out
  *  of a telegraphed blow, and spend a full Resonance on a Shockwave when two or more are close. */
-function fighter(page, K, { strikeEvery = 8, faction, bounds = null } = {}) {
+function fighter(page, K, { strikeEvery = 8, faction, bounds = null, stand = false } = {}) {
   let lastStrike = -99, lastParry = -99, lastDash = -99, frame = 0, seen = false;
   const held = [];
   const click = async (button) => { await page.mouse.down({ button }); held.push(button); };   // released next frame
@@ -120,6 +120,12 @@ function fighter(page, K, { strikeEvery = 8, faction, bounds = null } = {}) {
     const yaw = yawTo(st.pos, f.pos);
     // Out of a telegraphed blow at arm's length: a sidestep dash to whichever side stays on the roof.
     const telegraphing = foes.find(e => e.telegraph && dist2(st.pos, e.pos) < 2.9);
+    // Holding ground: face the nearest, parry what it fires, strike only what comes within reach.
+    if (stand) {
+      await K.set([]);
+      if (d < 2.6 && frame - lastStrike >= strikeEvery) { await click('left'); lastStrike = frame; }
+      return { c };
+    }
     if (telegraphing && st.dashReady && frame - lastDash > 24) {
       const opts = [['KeyA', Math.cos(yaw), -Math.sin(yaw)], ['KeyD', -Math.cos(yaw), Math.sin(yaw)], ['KeyS', -Math.sin(yaw), -Math.cos(yaw)]];
       const ok = opts.find(([, x, z]) => inside(st.pos[0] + x * 4, st.pos[2] + z * 4, -0.6));
@@ -178,6 +184,9 @@ async function campaign(page, saveJson, contract, step) {
   const s = JSON.parse(saveJson);
   await P(page, 'savePatch', { rep: s.rep, rel: s.rel, insight: s.insight, resolutions: s.resolutions, testimony: s.testimony, unlockedAbilities: s.unlockedAbilities, flags: s.flags });
   if (contract) await P(page, 'beginContract', contract, step);
+  // A resumed contract opens with HOLLOW's intro and its staging moves Wraith: play it through off camera.
+  await page.waitForTimeout(800);
+  for (let n = 0; n < 400 && await P(page, 'talk'); n++) { await page.keyboard.press('Space'); await page.waitForTimeout(120); }
 }
 async function begin(page, name, query, opts = {}) {
   await open(page, query, opts);
@@ -214,17 +223,17 @@ const CLIPS = {
     await P(page, 'teleport', [pt[0] - Math.sin(yaw) * back, pt[1], pt[2] - Math.cos(yaw) * back], yaw); await P(page, 'setLook', yaw, -0.1);
     log('patrol marker', m.marker, pt);
     await c.start();
-    const fight = fighter(page, K, { bounds: [-6.2, 6.2, -11.2, 11.0] });
+    const fight = fighter(page, K, { bounds: [-6.2, 6.2, -11.2, 11.0], stand: true });
     let doneAt = -1;
-    await c.run(14 * FPS, async (i) => {
+    await c.run(20 * FPS, async (i) => {
       if (doneAt >= 0) { await K.set([]); return; }
-      const alive = (await P(page, 'combat')).enemies.some(e => e.alive);
-      if (!alive && i < 4 * FPS) { await turn(page, yaw); await K.set(['KeyW']); return; }
+      const [alive, st] = await Promise.all([P(page, 'combat').then(cb => cb.enemies.some(e => e.alive)), P(page, 'state')]);
+      if (!alive && i < 6 * FPS && Math.hypot(st.pos[0] - pt[0], st.pos[2] - pt[2]) > 2.6) { await turn(page, yaw); await K.set(['KeyW']); return; }   // walk in, stop mid-roof
       const r = await fight();
       if (r.done) { doneAt = i; log('patrol down at', (i / FPS).toFixed(1), 's'); }
     }, () => doneAt >= 0 && c.frame > doneAt + 45);
     await K.release();
-    return c.finish({ what: 'Prologue patrol (prologue.patrol): walk in, Aegis parry, strikes', input: 'bot: W in; then face, RMB parry for beams inside 2.6 m, LMB strike' });
+    return c.finish({ what: 'Prologue patrol (prologue.patrol): walk in, Aegis parry, strikes', input: 'bot: W in to mid-roof; then hold ground, face the nearest drone, RMB parry for beams inside 2.6 m, LMB strike within reach' });
   },
 
   // 3 · Rooftop run: sprint, dash, jump off the edge and glide down to the laundry roofs (≈15 s).
@@ -240,8 +249,7 @@ const CLIPS = {
       const s = await P(page, 'state');
       if (i % 15 === 0) path.push([i, s.gliding ? 'G' : s.mode, ...s.pos.map(n => +n.toFixed(1))]);
       if (i < 12) return;                                                    // a beat on the roof first
-      await turn(page, yawTo(s.pos, [0.5, 0, 70]), { pitch: -0.1 });
-      if (stopAt < 0) await K.set(['KeyW', 'ShiftLeft']);
+      if (stopAt < 0) { await turn(page, yawTo(s.pos, [0.5, 0, 70]), { pitch: -0.1 }); await K.set(['KeyW', 'ShiftLeft']); }
       // Roof A → B: a 3 m gap, jump off the open front edge.
       if (jumped1 < 0 && s.pos[2] > 10.6) { jumped1 = i; await key(page, 'Space', true); }
       if (jumped1 >= 0 && i === jumped1 + 4) await key(page, 'Space', false);
@@ -251,9 +259,10 @@ const CLIPS = {
       if (jumped2 >= 0 && i === jumped2 + 4) await key(page, 'Space', false);
       if (jumped2 >= 0 && i === jumped2 + 8) await key(page, 'Space', true);
       if (jumped2 >= 0 && i > jumped2 + 8 && s.grounded) await key(page, 'Space', false);
-      if (stopAt < 0 && s.pos[2] > 56) { stopAt = i; await K.set([]); }
-      if (stopAt >= 0 && i > stopAt) { const l = await P(page, 'look'); await P(page, 'setLook', l.yaw + 0.01, l.pitch); }
-    }, () => stopAt >= 0 && c.frame > stopAt + 60);
+      // Roof C's far block stands at z ≈ 56: stop short of it, then turn to the skyline.
+      if (stopAt < 0 && s.pos[2] > 53.5) { stopAt = i; await K.set([]); }
+      if (stopAt >= 0 && i > stopAt + 8) { const l = await P(page, 'look'); await P(page, 'setLook', l.yaw + 0.018, Math.min(0.08, l.pitch + 0.004)); }
+    }, () => stopAt >= 0 && c.frame > stopAt + 80);
     await key(page, 'Space', false); await K.release();
     log('path', JSON.stringify(path));
     return c.finish({ what: 'Old Veyra prologue roofs A → B → C: sprint, dash, gap jump, jump-glide across the 6 m gap', path });
@@ -297,18 +306,19 @@ const CLIPS = {
     await c.start();
     // Out of the Velvet Lock's west door (x −11…−6 at z −44), round the first stall (x −8.5…−5.5), then down the west
     // promenade (x −14…−4.4) past the market toward the pump cathedral at z 30.
-    const walk = walker(page, K, [[-8.5, 0, -49], [-8.5, 0, -44.2], [-11, 0, -41.5], [-11, 0, -22], [-11, 0, 0], [-11, 0, 18], [-8, 0, 25]], { sprint: false, radius: 1.1 });
-    let mapOpen = false;
+    const walk = walker(page, K, [[-8.5, 0, -49], [-8.5, 0, -44.2], [-11, 0, -41.5], [-11, 0, -22], [-11, 0, 0], [-11, 0, 18]], { sprint: false, radius: 1.1 });
+    let mapOpen = false, arrived = -1;
     const path = [];
-    await c.run(30 * FPS, async (i) => {
-      if (i === 14 * FPS) { await K.set([]); await page.keyboard.press('KeyM'); mapOpen = true; }
-      if (i === 18 * FPS) { await page.keyboard.press('KeyM'); mapOpen = false; }
-      if (!mapOpen) await walk();
+    await c.run(26 * FPS, async (i) => {
+      if (i === 5 * FPS) { await K.set([]); await page.keyboard.press('KeyM'); mapOpen = true; }
+      if (i === Math.round(8.5 * FPS)) { await page.keyboard.press('KeyM'); mapOpen = false; }
+      if (!mapOpen && arrived < 0 && await walk()) arrived = i;
+      if (arrived >= 0) { const l = await P(page, 'look'); await P(page, 'setLook', l.yaw + 0.012, l.pitch); }   // look across the canal
       if (i % 30 === 0) { const s = await P(page, 'state'); path.push([i, ...s.pos.map(n => +n.toFixed(1))]); }
-    });
+    }, () => arrived >= 0 && c.frame > arrived + 2.5 * FPS);
     await K.release();
     log('path', JSON.stringify(path));
-    return c.finish({ what: 'The Underline: canal market walk, minimap, full map open 14–18 s', path });
+    return c.finish({ what: 'The Underline: canal market walk, minimap, full map open 5–8.5 s', path });
   },
 
   // 7 · Rusk's office: the Directorate man who expected Wraith three years ago (≈35 s).
@@ -325,8 +335,9 @@ const CLIPS = {
   async '08-mara-duel'(page) {
     const c = await begin(page, '08-mara-duel', 'district=glass', { settings: STORY });
     const K = keys(page);
+    await campaign(page, AFTER_C004, 'c005', 'duel');                   // resuming puts Wraith at the contract's start
+    await P(page, 'tick', 2);
     await P(page, 'teleport', 'c005_hangar_deck', Math.PI); await P(page, 'setLook', Math.PI, -0.1);
-    await campaign(page, AFTER_C004, 'c005', 'duel');
     await c.start();
     const fight = fighter(page, K, { strikeEvery: 12 });
     const talk = talker(page);
@@ -349,10 +360,11 @@ const CLIPS = {
   async '09-spire'(page) {
     const c = await begin(page, '09-spire', 'district=spire', { settings: STORY });
     const K = keys(page);
-    await P(page, 'teleport', [-4, 0.2, -9], Math.PI * 0.9); await P(page, 'setLook', Math.PI * 0.9, -0.05);
     await campaign(page, AFTER_C005, 'finale', 'ascent1');
+    await P(page, 'tick', 2);
+    await P(page, 'teleport', [-4, 0.2, -9], Math.PI * 0.9); await P(page, 'setLook', Math.PI * 0.9, -0.05);
     await c.start();
-    const fight = fighter(page, K);
+    const fight = fighter(page, K, { bounds: [-7.2, 7.2, -7.2, 7.2] });   // inside a landing's disc (r ≈ 10 m)
     const nav = spireNav(page, K);
     const talk = talker(page);
     const steps = [];
@@ -363,12 +375,12 @@ const CLIPS = {
       if (m && m.id !== last) { last = m.id; steps.push([+(i / FPS).toFixed(1), m.id, m.kind]); log('step', m.id, 'at', (i / FPS).toFixed(1), 's'); }
       const cb = await P(page, 'combat');
       const st = await P(page, 'state');
-      // Fight foes on Wraith's own level; climb to the marker otherwise.
-      if (cb.enemies.some(e => e.alive && Math.abs(e.pos[1] - st.pos[1]) < 2.5)) { await fight(); return; }
-      if (m?.marker) {
-        const pt = await page.evaluate(n => window.__crownfall.player.points[n]?.pos, m.marker);
-        if (pt) await nav(pt, { radius: m.kind === 'encounter' ? 3 : 1.4 });
-      } else await K.set([]);
+      // Climb to the arena's landing first; fight once Wraith stands on it.
+      const pt = m?.marker ? await page.evaluate(n => window.__crownfall.player.points[n]?.pos, m.marker) : null;
+      const onLevel = pt && Math.abs(st.pos[1] - pt[1]) < 1.2 && Math.hypot(st.pos[0], st.pos[2]) < 10.2;
+      if (cb.enemies.some(e => e.alive) && (onLevel || !pt)) { await fight(); return; }
+      if (pt) await nav(pt, { radius: m.kind === 'encounter' ? 3 : 1.4 });
+      else await K.set([]);
     });
     await K.release();
     log('steps', JSON.stringify(steps));
@@ -379,27 +391,35 @@ const CLIPS = {
   async '10-ending'(page) {
     const c = await begin(page, '10-ending', 'district=spire');
     const K = keys(page);
-    await P(page, 'teleport', [0, 20.2, 12.5], Math.PI); await P(page, 'setLook', Math.PI, -0.05);   // on the porch outside the chamber door
     await campaign(page, AFTER_C005, 'finale', 'chamber');
+    await P(page, 'tick', 2);
+    await P(page, 'teleport', [0, 20.2, 12.5], Math.PI); await P(page, 'setLook', Math.PI, -0.05);   // on the porch outside the chamber door
     await c.start();
-    const talk = talker(page);
+    const talk = talker(page, { picks: { core: 'free' } });        // the Free City: split the Shard (Ending C)
     const walkIn = walker(page, K, [[0, 20, 2.5], [-3, 20, -2.8]], { sprint: false, radius: 1.0 });   // in at the door, round the core
     let walked = false;
     const marks = [];
-    let crownAt = -1, tapAt = -1, endAt = -1;
-    await c.run(150 * FPS, async (i) => {
+    let crownAt = -1, tapAt = -1, endAt = -1, contLabel = null;
+    await c.run(260 * FPS, async (i) => {
       if (endAt >= 0) return;
       if (await talk()) return;
-      const ui = await page.evaluate(() => ({
-        crown: !!document.querySelector('.crown-root .crown-opt-a'), ending: !!document.querySelector('.endseq-title'),
-        tap: [...document.querySelectorAll('.endseq-root button, .endseq button')].some(b => b.offsetParent),
-        title: !!document.querySelector('.title-tagline')
-      }));
-      if (ui.crown) { if (crownAt < 0) { crownAt = i; marks.push(['crown', i / FPS]); } if (i - crownAt === 75) await page.keyboard.press('Digit3'); return; }
-      if (ui.tap) { if (tapAt < 0 || i - tapAt > 200) { tapAt = i; marks.push(['tap', i / FPS]); } if (i - tapAt === 45) await page.keyboard.press('Enter'); return; }
-      if (ui.title && marks.length) { endAt = i; marks.push(['title', i / FPS]); return; }
+      const ui = await page.evaluate(() => {
+        const vis = (e) => !!e && e.offsetParent !== null;
+        const cont = document.querySelector('.endseq-continue');
+        return { crown: vis(document.querySelector('.crown-root .crown-opt-a')), ending: !!document.querySelector('.endseq-title'), cont: vis(cont) ? cont.textContent.trim() : null };
+      });
+      if (ui.crown) { if (crownAt < 0) { crownAt = i; marks.push(['crown', +(i / FPS).toFixed(1)]); } if (i - crownAt === 75) await page.keyboard.press('Digit3'); return; }
+      if (ui.ending && !marks.some(m => m[0] === 'ending')) marks.push(['ending', +(i / FPS).toFixed(1)]);
+      if (ui.cont) {
+        if (ui.cont !== contLabel) { contLabel = ui.cont; tapAt = i; marks.push([ui.cont, +(i / FPS).toFixed(1)]); }
+        // Read each page as a player would, then press Enter; stay on the credits.
+        const hold = /epilogue/i.test(ui.cont) ? 45 : /Ledger/i.test(ui.cont) ? 150 : /Credits/i.test(ui.cont) ? 150 : -1;
+        if (hold > 0 && i - tapAt === hold) await page.keyboard.press('Enter');
+        if (hold < 0 && i - tapAt > 75) endAt = i;
+        return;
+      }
       if (!ui.ending && !walked) walked = await walkIn();
-    }, () => endAt >= 0 && c.frame > endAt + 2 * FPS);
+    }, () => endAt >= 0);
     await K.release();
     log('marks', JSON.stringify(marks));
     return c.finish({ what: 'Finale: Nera in the Crown Chamber, the Crown Shard choice (C), Ending C and its epilogue', marks });
